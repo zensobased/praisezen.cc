@@ -665,3 +665,160 @@ body.music-page {
     animation: none;
   }
 }
+body.music-page {
+  background: #070708;
+}
+
+body.music-page .music {
+  width: min(640px, 100%);
+  gap: 26px;
+}
+
+body.music-page .music-nav {
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+body.music-page .back {
+  height: 30px;
+  padding: 0 10px 0 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(9, 9, 10, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: rgba(239, 236, 228, 0.55);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+body.music-page .back:hover {
+  color: var(--fg);
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.music-page .nav-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: rgba(239, 236, 228, 0.34);
+}
+
+body.music-page .nav-tag::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(215, 255, 92, 0.7);
+}
+
+body.music-page .now {
+  gap: 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(19, 19, 21, 0.74), rgba(9, 9, 10, 0.66));
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
+  box-shadow: 0 50px 110px -60px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+}
+
+body.music-page .now-art {
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.music-page .eyebrow {
+  font-size: 9px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(239, 236, 228, 0.5);
+}
+
+body.music-page .bars i {
+  background: var(--accent);
+}
+
+body.music-page .now-title {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--fg);
+}
+
+body.music-page .now-artist {
+  color: rgba(239, 236, 228, 0.6);
+}
+
+body.music-page .now-album {
+  color: rgba(239, 236, 228, 0.32);
+}
+
+body.music-page .now-link {
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--fg);
+}
+
+body.music-page .top-title {
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  color: rgba(239, 236, 228, 0.4);
+}
+
+body.music-page .periods {
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(9, 9, 10, 0.5);
+}
+
+body.music-page .periods button {
+  border-radius: 3px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(239, 236, 228, 0.45);
+}
+
+body.music-page .periods button:hover {
+  color: var(--fg);
+}
+
+body.music-page .periods button.is-active {
+  background: var(--accent);
+  color: #0b0d04;
+  font-weight: 600;
+}
+
+body.music-page .track {
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+body.music-page .track:hover {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+body.music-page .music-foot {
+  color: rgba(239, 236, 228, 0.3);
+  letter-spacing: 0.04em;
+}
+
+body.music-page .music-foot a {
+  color: rgba(239, 236, 228, 0.58);
+  border-bottom-color: rgba(215, 255, 92, 0.35);
+}
+
+body.music-page .music-foot a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+body.music-page .note {
+  color: rgba(239, 236, 228, 0.4);
+}
