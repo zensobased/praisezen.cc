@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiX, FiHome, FiTrendingUp, FiCalendar, FiClock, FiSettings, FiLogIn, FiUserPlus } from 'react-icons/fi';
+import { FiX, FiHome, FiTrendingUp, FiCalendar, FiClock, FiSettings, FiLogIn } from 'react-icons/fi';
 import { useTheme } from '../ThemeContext';
-import { useAuth } from '../../client/useAuth';
 import { useAuth as useSupabaseAuth } from '../../hooks/useAuth';
 import { avatarUrl, defaultAvatar } from '../../lib/avatars';
 import { BRAND_LOGO } from '../../lib/brand';
@@ -31,7 +30,6 @@ const NAV_ITEMS = [
 const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
   const location = useLocation();
   const { theme, setTheme } = useTheme();
-  const { isLoggedIn, userData } = useAuth();
   // Supabase account state (null outside provider = guest)
   const supabaseAuth = useSupabaseAuth();
   const supabaseUser = supabaseAuth?.user ?? null;
@@ -68,8 +66,8 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
       )}
       <div className={`sideMenu ${isOpen ? 'open' : ''}`} role="dialog" aria-label="Side Menu">
         <div className="sideMenuHeader">
-          <Link to="/" className="sideMenuLogo" onClick={onClose} title="Aniraku">
-            <img src={BRAND_LOGO} alt="Aniraku" />
+          <Link to="/" className="sideMenuLogo" onClick={onClose} title="Zen">
+            <img src={BRAND_LOGO} alt="Zen" />
           </Link>
           <button
             className="sideMenuClose"
@@ -88,7 +86,6 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
               : [
                   ...NAV_ITEMS,
                   { name: 'Login', path: '/login', icon: FiLogIn },
-                  { name: 'Sign-up', path: '/signup', icon: FiUserPlus },
                 ]
             ).map((item) => {
               const Icon = item.icon;
@@ -144,13 +141,6 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
                   className="profileAvatar"
                   referrerPolicy="no-referrer"
                 />
-              ) : isLoggedIn && userData?.avatar ? (
-                <img
-                  src={userData.avatar.large}
-                  alt={userData.name || 'Profile'}
-                  className="profileAvatar"
-                  referrerPolicy="no-referrer"
-                />
               ) : (
                 <img src={BRAND_LOGO} alt="" className="profileFallback" />
               )}
@@ -160,10 +150,10 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
                     ? supabaseProfile?.display_name ||
                       supabaseProfile?.username ||
                       'Profile'
-                    : userData?.name || 'Profile'}
+                    : 'Profile'}
                 </span>
                 {supabaseUser && (
-                  <span className="profileMeta">Signed in to Aniraku</span>
+                  <span className="profileMeta">Signed in to Zen</span>
                 )}
               </div>
             </Link>

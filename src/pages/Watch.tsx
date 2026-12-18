@@ -34,12 +34,7 @@ import { Episode } from '../index';
 import { Comments } from '../components/Watch/Comments';
 // Immediate history upload after the first-playback record: a thin wrapper
 // over the 10s flush engine (guests no-op, idempotent diff-upsert).
-import {
-  publishHistoryNow,
-  getSessionUserId,
-  PROVIDER_LABELS,
-} from '../lib/sync';
-import { showToast } from '../components/Toaster';
+import { publishHistoryNow, getSessionUserId } from '../lib/sync';
 // Unreleased-title/episode fallback copy.
 import {
   UNRELEASED_ANIME_MESSAGE,
@@ -48,9 +43,8 @@ import {
   isMovieFormat,
   isUnreleasedStatus,
 } from '../lib/upcomingMessages';
-// Item 2 (episode ratings) — transport + averaged provider-score push.
+// Item 2 (episode ratings) — transport.
 import {
-  averageRating,
   fetchEpisodeRatings,
   mergeGuestRatingsOnLogin,
   normalizeScore,
@@ -58,8 +52,6 @@ import {
   saveEpisodeRating,
   writeGuestRatings,
 } from '../lib/episodeRatings';
-import { syncAverageScore } from '../lib/providerSync';
-import { syncedScoreMessage } from '../lib/ratingScore';
 import { resolveDisplayTitle } from '../lib/displayLanguage';
 import { useTitleLogo } from '../lib/titleLogo';
 import { recordWatchEvent } from '../lib/watchEvents';
@@ -1059,10 +1051,9 @@ const WatchInner: React.FC = () => {
   const [languageChanged, setLanguageChanged] = useState(false);
 
   // Episode ratings (own, 1-10).
-  // Transport = lib/episodeRatings (import-only): authed saves go to the
-  // backend, guests keep LS `aniraku-episode-ratings-{animeId}`; after a
-  // successful save the score push below fires for every CONNECTED sync
-  // provider. Display = the `.watch-rating` row in the slot content.
+  // Transport = lib/episodeRatings: authed saves go to the backend, guests
+  // keep LS `aniraku-episode-ratings-{animeId}`. Display = the
+  // `.watch-rating` row in the slot content.
   const [epRatings, setEpRatings] = useState<Record<number, number>>({});
   const [epRatingSaving, setEpRatingSaving] = useState(false);
   const [epRatingSaved, setEpRatingSaved] = useState(false);
@@ -1162,7 +1153,7 @@ const WatchInner: React.FC = () => {
           language,
           genreKey || undefined,
         ).catch((e) => {
-          console.error('Error fetching Aniraku servers:', e);
+          console.error('Error fetching Zen servers:', e);
           return [];
         });
 
@@ -1186,7 +1177,7 @@ const WatchInner: React.FC = () => {
               other,
               genreKey || undefined,
             ).catch((e) => {
-              console.error('Error fetching Aniraku servers:', e);
+              console.error('Error fetching Zen servers:', e);
               return [];
             });
 
@@ -1213,7 +1204,7 @@ const WatchInner: React.FC = () => {
           }
         }
       } catch (error) {
-        console.error('Error fetching Aniraku servers:', error);
+        console.error('Error fetching Zen servers:', error);
       }
       // Both languages settled → stamp the episode key; the gate may now
       // open (the auto-select effect below resolves the selection first).
@@ -1441,7 +1432,7 @@ const WatchInner: React.FC = () => {
   // keys (last-watched-*) stay ungated so playback position still resumes.
   // Series total is authoritative (AniList `episodes`, 0/unknown → null):
   // NEVER the loaded-list length — a truncated/ongoing list would derive
-  // a false COMPLETED and export it to every provider.
+  // a false COMPLETED status.
   const updateWatchedEpisodes = (episode: Episode) => {
     if (!animeId) return;
     const seriesTotal =
@@ -1987,10 +1978,10 @@ const WatchInner: React.FC = () => {
     : seoPathname;
   useSeo({
     title: animeInfo
-      ? `Watch ${watchSeoTitle} Episode ${watchEpNum} Online Free — Aniraku`
-      : 'Anime — Aniraku',
+      ? `Watch ${watchSeoTitle} Episode ${watchEpNum} Online Free — Zen`
+      : 'Anime — Zen',
     description: animeInfo
-      ? `Watch ${watchSeoTitle} Episode ${watchEpNum} online for free on Aniraku. Stream in HD with subtitles and dub support.`
+      ? `Watch ${watchSeoTitle} Episode ${watchEpNum} online for free on Zen. Stream in HD with subtitles and dub support.`
       : undefined,
     canonicalPath: watchCanonicalPath,
     image: watchImage,
@@ -2001,7 +1992,7 @@ const WatchInner: React.FC = () => {
             '@context': 'https://schema.org',
             '@type': 'VideoObject',
             name: `${watchSeoTitle} — Episode ${watchEpNum}`,
-            description: `Watch ${watchSeoTitle} Episode ${watchEpNum} online on Aniraku. Free anime streaming with subtitles and dub support.`,
+            description: `Watch ${watchSeoTitle} Episode ${watchEpNum} online on Zen. Free anime streaming with subtitles and dub support.`,
             thumbnailUrl: watchImage,
             embedUrl: `${SITE_URL}${watchEpisodePath}`,
             ...(animeInfo.duration
@@ -2013,7 +2004,7 @@ const WatchInner: React.FC = () => {
             },
             provider: {
               '@type': 'Organization',
-              name: 'Aniraku',
+              name: 'Zen',
               url: SITE_URL,
             },
             isPartOf: {
@@ -2067,9 +2058,6 @@ const WatchInner: React.FC = () => {
 
   // Save an episode rating.
   // authed → saveEpisodeRating (server); guest → LS `…-{animeId}`.
-  // On success, push the AVERAGE of all episode ratings as the provider
-  // anime score (providers only support anime-level scores) via the shared
-  // providerSync helper (connected+configured predicate + status cache).
   const saveRating = useCallback(
     async (score: number) => {
       if (epRatingSaving || !animeId || !currentEpisode.number) return;
@@ -2080,34 +2068,14 @@ const WatchInner: React.FC = () => {
       setEpRatingSaved(false);
       const next = { ...epRatings, [epNumber]: selectedScore };
       setEpRatings(next);
-      let ok = false;
       const userId = await getSessionUserId().catch(() => null);
       if (userId) {
-        ok = await saveEpisodeRating(animeId, epNumber, selectedScore);
+        await saveEpisodeRating(animeId, epNumber, selectedScore);
       } else {
         try {
           writeGuestRatings(animeId, next);
-          ok = true;
         } catch {
           // storage unavailable
-        }
-      }
-      if (ok) {
-        const avg = averageRating(next);
-        if (avg !== null) {
-          void syncAverageScore(animeId, next).then(({ synced }) => {
-            if (synced.length > 0) {
-              showToast(
-                syncedScoreMessage(
-                  next,
-                  epNumber,
-                  selectedScore,
-                  synced.map((p) => PROVIDER_LABELS[p] ?? p),
-                ),
-                { type: 'success' },
-              );
-            }
-          });
         }
       }
       setEpRatingSaving(false);

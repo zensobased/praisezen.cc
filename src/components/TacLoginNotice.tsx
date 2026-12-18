@@ -150,7 +150,7 @@ export default function TacLoginNotice() {
           <FaComments aria-hidden="true" /> Comments need a separate sign-in
         </Title>
         <Body>
-          You&apos;re logged in to <strong>Aniraku</strong>, but comments are
+          You&apos;re logged in to <strong>Zen</strong>, but comments are
           powered by <strong>The Anime Community</strong> — sign in there once
           on <strong>this device</strong> to post and get your comment history
           back. You&apos;ll need to do it again on any new device.

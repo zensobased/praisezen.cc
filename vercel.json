@@ -72,7 +72,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-uzw9TZ0UFJiwE8eYvfXaceNkU0+pToewO3Ldiw6iBcE=' 'sha256-UUAsrPsuCXKya1pLkEs9TburmEg/8uulZKyguodBTv4=' 'sha256-OQ2XhkCMSXPiZNBnsPnVcB17JxJqU1imrEcljtHm2mU=' 'sha256-V09suJF90YOBnd4AuDm/dqRRmFsnqM92p+sF5UjoohI=' https://www.googletagmanager.com https://static.cloudflareinsights.com https://theanimecommunity.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://theanimecommunity.com; font-src 'self' https://fonts.gstatic.com https://theanimecommunity.com data:; img-src 'self' data: https:; media-src 'self' blob: data: https:; connect-src 'self' https: data: blob: wss://*.supabase.co; frame-src 'self' https:; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-VNBZua9LxSBilae85NunzkfMFR3c5ighEj9CbTMlgBc=' 'sha256-tLPx1ij0vF6czEo5OVfvRz3OH/qeUF2JKGAH/6i/7FU=' 'sha256-6DGnXdnqvORL1/zs11JOPUWwoM5OzByG/D3FJsrpQa8=' 'sha256-jZ/aB5+HIdU2tc70h4x0wcNinE/O2dhRrIkxhdY91Kk=' https://www.googletagmanager.com https://static.cloudflareinsights.com https://theanimecommunity.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://theanimecommunity.com; font-src 'self' https://fonts.gstatic.com https://theanimecommunity.com data:; img-src 'self' data: https:; media-src 'self' blob: data: https:; connect-src 'self' https: data: blob: wss://*.supabase.co; frame-src 'self' https:; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'self'"
         }
       ]
     },

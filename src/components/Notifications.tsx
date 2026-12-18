@@ -311,7 +311,7 @@ const Notifications = ({ isOpen, onClose }: NotificationsProps) => {
               ) : (
                 <>
                   <span style={{ flex: 1 }}>
-                    Get OS alerts when new episodes drop — even while Aniraku
+                    Get OS alerts when new episodes drop — even while Zen
                     is in a background tab.
                   </span>
                   <button

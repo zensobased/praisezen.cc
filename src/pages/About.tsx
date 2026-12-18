@@ -1,10 +1,4 @@
-import { useState } from 'react';
-import { FaCheckCircle, FaCopy } from 'react-icons/fa';
-import {
-  PATREON_URL,
-  USDT_BSC_ADDRESS,
-  USDT_BSC_NETWORK,
-} from '../lib/support';
+import { FaCheckCircle } from 'react-icons/fa';
 import { useSeo, breadcrumbLd } from '../utils/seo';
 
 const FEATURES = [
@@ -34,57 +28,11 @@ const FEATURES = [
   },
 ];
 
-function DonateBlock() {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(USDT_BSC_ADDRESS);
-      }
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  };
-
-  return (
-    <div className='supportPanel'>
-      <div className='supportCopy'>
-        <p className='supportMethod'>Patreon</p>
-        <p>
-          Support ongoing hosting and development on{' '}
-          <a href={PATREON_URL} target='_blank' rel='noreferrer'>
-            Patreon
-          </a>
-          .
-        </p>
-        <p className='supportMethod'>{USDT_BSC_NETWORK}</p>
-        <div className='supportUid'>
-          <code>{USDT_BSC_ADDRESS}</code>
-          <button type='button' onClick={() => void copy()}>
-            <FaCopy aria-hidden='true' />
-            {copied ? 'Copied' : 'Copy address'}
-          </button>
-        </div>
-        <p className='supportWarning'>
-          Send USDT on BSC (BEP20) only. Any other coin or network can be lost
-          permanently.
-        </p>
-        <p>
-          Want a title added?{' '}
-          <a href='mailto:sho.islam0311@proton.me'>Send a request</a>.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 const About = () => {
   useSeo({
-    title: 'About Aniraku — Open-Source Anime Streaming',
+    title: 'About Zen — Open-Source Anime Streaming',
     description:
-      'What Aniraku is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no required account.',
+      'What Zen is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no required account.',
     canonicalPath: '/about',
     jsonLd: breadcrumbLd('About', '/about'),
   });
@@ -92,11 +40,11 @@ const About = () => {
   return (
     <div className='pageShell editorialPage'>
       <header className='pageIntro editorialIntro'>
-        <p className='pageKicker'>About Aniraku</p>
+        <p className='pageKicker'>About Zen</p>
         <h1 className='pageTitle'>A quieter place to watch anime.</h1>
         <p className='pageLede'>
-          Aniraku is a free, open-source client for finding and watching anime.
-          It is built around the catalog, not the clutter: one clear shelf, a
+          Zen is a free, open-source client for finding and watching anime. It
+          is built around the catalog, not the clutter: one clear shelf, a
           player that stays out of the way, and an account you only need when
           you want one.
         </p>
@@ -106,7 +54,7 @@ const About = () => {
         <section className='editorialCard'>
           <h2>What this is</h2>
           <p>
-            Aniraku is an anime streaming site where you can watch in HD with
+            Zen is an anime streaming site where you can watch in HD with
             English subtitles or dubbing, and download titles without creating
             an account. Titles, artwork, scores and airing data come from
             AniList; playback comes from third-party sources.
@@ -126,15 +74,13 @@ const About = () => {
           </p>
         </section>
 
-        <aside className='editorialCard supportCard'>
-          <p className='pageKicker'>Support the project</p>
-          <h2>Keep the lights on</h2>
+        <aside className='editorialCard infoCard'>
+          <p className='pageKicker'>Open source</p>
+          <h2>Built in public</h2>
           <p>
-            Hosting, streaming and sync run on paid infrastructure. If you want
-            Aniraku to stay online, a small contribution goes directly to the
-            monthly bill.
+            The client is public on GitHub under AGPL-3.0. Read it, run it, or
+            improve it.
           </p>
-          <DonateBlock />
         </aside>
       </div>
 

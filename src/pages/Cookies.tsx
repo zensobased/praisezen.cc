@@ -15,9 +15,9 @@ const sections = [
 
 const Cookies = () => {
   useSeo({
-    title: 'Cookie Policy | Aniraku',
+    title: 'Cookie Policy | Zen',
     description:
-      'What Aniraku stores in your browser: one cookie for player preferences, local storage for your library and settings, no advertising or tracking cookies, and how to clear it.',
+      'What Zen stores in your browser: one cookie for player preferences, local storage for your library and settings, no advertising or tracking cookies, and how to clear it.',
     canonicalPath: '/cookies',
     jsonLd: breadcrumbLd('Cookie Policy', '/cookies'),
   });
@@ -27,13 +27,13 @@ const Cookies = () => {
       title='Cookie Policy'
       eyebrow='Cookies & browser storage'
       revision='December 13, 2026'
-      intro='This page lists what Aniraku itself stores in your browser, why it is there, and how long it stays. In short: Aniraku sets a single cookie, it only remembers your player settings, and nothing on the site advertises to you or follows you around the web.'
+      intro='This page lists what Zen itself stores in your browser, why it is there, and how long it stays. In short: Zen sets a single cookie, it only remembers your player settings, and nothing on the site advertises to you or follows you around the web.'
       sections={sections}
     >
       <h2 id='summary'>1. At a glance</h2>
       <ul>
         <li>
-          <strong>One cookie, and it is necessary.</strong> Aniraku’s own code
+          <strong>One cookie, and it is necessary.</strong> Zen’s own code
           sets a single cookie. It remembers player settings such as volume and
           playback speed.
         </li>
@@ -44,12 +44,12 @@ const Cookies = () => {
           in and sync.
         </li>
         <li>
-          <strong>No ads and no tracking.</strong> Aniraku does not use
+          <strong>No ads and no tracking.</strong> Zen does not use
           advertising cookies, analytics cookies, cross-site trackers or
           fingerprinting.
         </li>
         <li>
-          <strong>So there is no consent banner.</strong> Everything Aniraku
+          <strong>So there is no consent banner.</strong> Everything Zen
           itself stores is needed for a feature you are using. There is nothing
           optional to opt out of.
         </li>
@@ -60,7 +60,7 @@ const Cookies = () => {
         </li>
       </ul>
 
-      <h2 id='cookie'>2. The cookie Aniraku sets</h2>
+      <h2 id='cookie'>2. The cookie Zen sets</h2>
       <ul>
         <li>
           <strong>Name:</strong> <code>aniraku-player-preferences-v1</code>
@@ -93,7 +93,7 @@ const Cookies = () => {
       <p>
         Local storage, session storage and the browser’s cache hold more than
         any cookie could, and are never sent with requests the way cookies are.
-        Aniraku uses them for:
+        Zen uses them for:
       </p>
       <ul>
         <li>
@@ -127,7 +127,7 @@ const Cookies = () => {
 
       <h2 id='third-party'>4. Third-party services</h2>
       <p>
-        Aniraku does not set third-party cookies itself. The services below are
+        Zen does not set third-party cookies itself. The services below are
         contacted by your browser or device, and each applies its own privacy
         policy:
       </p>
@@ -168,7 +168,7 @@ const Cookies = () => {
       <h2 id='no-tracking'>5. No ads, no tracking</h2>
       <p>
         As of this revision, the site’s own code loads no advertising scripts,
-        no analytics scripts and no trackers. Aniraku does not sell data, build
+        no analytics scripts and no trackers. Zen does not sell data, build
         advertising profiles, or read what you do on other sites. Watch history
         is used to show your own progress and nothing more.
       </p>
@@ -181,8 +181,8 @@ const Cookies = () => {
       <h2 id='choices'>6. Your choices</h2>
       <p>
         Your browser can show, block and delete cookies and site data for{' '}
-        <code>aniraku.tech</code> at any time, and private or incognito windows
-        keep none of it after they close. Aniraku does not detect or work around
+        <code>praisezen.cc</code> at any time, and private or incognito windows
+        keep none of it after they close. Zen does not detect or work around
         those settings, so a consequence to know about:
       </p>
       <ul>

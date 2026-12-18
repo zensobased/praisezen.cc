@@ -1,21 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiBell,
+  FiBookmark,
   FiCalendar,
   FiClock,
-  FiHeart,
+  FiFilm,
+  FiHome,
   FiLogIn,
   FiSearch,
   FiSettings,
   FiShuffle,
+  FiTv,
   FiUser,
-  FiUserPlus,
   FiVideo,
 } from 'react-icons/fi';
-import { FaDiscord, FaTelegram } from 'react-icons/fa';
 import Notifications, { useNotifications } from '../Notifications';
-import { useAuth } from '../../client/useAuth';
 import { useAuth as useSupabaseAuth } from '../../hooks/useAuth';
 import { avatarUrl, defaultAvatar } from '../../lib/avatars';
 import { BRAND_LOGO } from '../../lib/brand';
@@ -24,18 +24,16 @@ import { setUnreadFavicon } from '../../lib/faviconBadge';
 import { infoPathFor } from '../../utils/animePaths';
 import { showToast } from '../Toaster';
 
-// Public-facing chrome: a brand lockup on the left and one floating nav
-// island on the right. The island mirrors the page architecture users
-// expect from a modern film/TV service while keeping Aniraku's routes,
-// account state and notification drawer intact.
+// Public chrome: brand at left, glass pill navigation centered, search pill
+// and icon cluster at right. The layout follows the clean streaming-shell
+// language of modern anime sites while keeping Zen's routes and account menu.
 
 const PRIMARY_LINKS = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/movies', label: 'Movies' },
-  { to: '/series', label: 'Shows' },
+  { to: '/', label: 'Home', icon: FiHome, end: true },
+  { to: '/movies', label: 'Movies', icon: FiFilm },
+  { to: '/series', label: 'Shows', icon: FiTv },
+  { to: '/lists', label: 'My List', icon: FiBookmark },
 ];
-
-const LIST_LINK = { to: '/lists', label: 'My List' };
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -44,9 +42,9 @@ const Navbar = () => {
   const [showSettings, setShowSettings] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [pickingRandom, setPickingRandom] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const settingsRef = useRef<HTMLDivElement>(null);
 
-  const { isLoggedIn, userData } = useAuth();
   const supabaseAuth = useSupabaseAuth();
   const supabaseUser = supabaseAuth?.user ?? null;
   const supabaseProfile = supabaseAuth?.profile ?? null;
@@ -60,17 +58,15 @@ const Navbar = () => {
   const displayName =
     supabaseProfile?.display_name ||
     supabaseProfile?.username ||
-    userData?.name ||
-    'Aniraku member';
+    'Zen member';
   const displayEmail = supabaseUser?.email || '';
   const avatar =
     (supabaseUser &&
       (supabaseAuth?.uploadedAvatarUrl ||
         avatarUrl(supabaseProfile?.avatar_url) ||
         defaultAvatar(supabaseUser.id).url)) ||
-    userData?.avatar?.large ||
     null;
-  const signedIn = Boolean(supabaseUser || isLoggedIn);
+  const signedIn = Boolean(supabaseUser);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -78,6 +74,12 @@ const Navbar = () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (location.pathname === '/search') {
+      setSearchQuery(new URLSearchParams(location.search).get('query') || '');
+    }
+  }, [location.pathname, location.search]);
 
   const handleRandom = async () => {
     if (pickingRandom) return;
@@ -99,6 +101,13 @@ const Navbar = () => {
     } finally {
       setPickingRandom(false);
     }
+  };
+
+  const submitSearch = (event: FormEvent) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    setShowSettings(false);
+    navigate(query ? `/search?query=${encodeURIComponent(query)}` : '/search');
   };
 
   useEffect(() => {
@@ -152,55 +161,58 @@ const Navbar = () => {
   return (
     <>
       <header className={`topBar${scrolled ? ' scrolled' : ''}`}>
-        <Link to='/' className='brandLockup' aria-label='Aniraku home'>
-          <img src={BRAND_LOGO} alt='' width='35' height='35' />
-          <span>Aniraku</span>
+        <Link to='/' className='brandLockup' aria-label='Zen home'>
+          <img src={BRAND_LOGO} alt='' width='32' height='32' />
+          <span>Zen</span>
         </Link>
 
         <div className='navIsland'>
           <nav className='navPrimary' aria-label='Primary'>
-            {PRIMARY_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.end}
-                className={({ isActive }) =>
-                  `navLink${isActive ? ' active' : ''}`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-            <button
-              type='button'
-              className='navLink navRandom'
-              onClick={() => void handleRandom()}
-              onPointerEnter={() => void warmRandomPool().catch(() => {})}
-              onFocus={() => void warmRandomPool().catch(() => {})}
-              disabled={pickingRandom}
-              title='Pick a random anime'
-            >
-              <FiShuffle
-                aria-hidden='true'
-                className={pickingRandom ? 'is-spinning' : undefined}
-              />
-              Random
-            </button>
-            <NavLink
-              to={LIST_LINK.to}
-              end
-              className={({ isActive }) =>
-                `navLink${isActive ? ' active' : ''}`
-              }
-            >
-              {LIST_LINK.label}
-            </NavLink>
+            {PRIMARY_LINKS.map((link) => {
+              const Icon = link.icon;
+              return (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.end}
+                  className={({ isActive }) =>
+                    `navLink${isActive ? ' active' : ''}`
+                  }
+                >
+                  <Icon aria-hidden='true' />
+                  <span>{link.label}</span>
+                </NavLink>
+              );
+            })}
           </nav>
+        </div>
+
+        <div className='topActions'>
+          <form className='navSearch' role='search' onSubmit={submitSearch}>
+            <FiSearch aria-hidden='true' />
+            <input
+              type='search'
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder='Search anime...'
+              aria-label='Search anime'
+              autoComplete='off'
+            />
+          </form>
 
           <div className='navActions'>
             <button
               type='button'
-              className='navIconButton navRandomMobile'
+              className='navIconButton navSearchMobile'
+              aria-label='Search'
+              title='Search'
+              onClick={() => navigate('/search')}
+            >
+              <FiSearch aria-hidden='true' />
+            </button>
+            <button
+              type='button'
+              className='navIconButton'
               aria-label='Pick a random anime'
               title='Pick a random anime'
               onClick={() => void handleRandom()}
@@ -213,35 +225,26 @@ const Navbar = () => {
                 className={pickingRandom ? 'is-spinning' : undefined}
               />
             </button>
-            <button
-              type='button'
-              className='navIconButton'
-              aria-label='Search'
-              onClick={() => navigate('/search')}
-            >
-              <FiSearch aria-hidden='true' />
-            </button>
-            <a
-              className='navIconButton navDiscordIcon'
-              href='https://discord.com/invite/kFajq9R9Ft'
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label='Join the Aniraku Discord'
-              title='Join the Aniraku Discord'
-            >
-              <FaDiscord aria-hidden='true' />
-            </a>
-            <a
-              className='navIconButton navTelegramIcon'
-              href='https://t.me/aniraku_updates'
-              target='_blank'
-              rel='noopener noreferrer'
-              aria-label='Join Aniraku on Telegram'
-              title='Join Aniraku on Telegram'
-            >
-              <FaTelegram aria-hidden='true' />
-            </a>
 
+            <Link
+              to={signedIn ? '/profile' : '/login'}
+              className='navIconButton navProfileButton'
+              aria-label={signedIn ? 'Profile' : 'Sign in'}
+              title={signedIn ? 'Profile' : 'Sign in'}
+            >
+              {signedIn && avatar ? (
+                <img
+                  src={avatar}
+                  alt=''
+                  referrerPolicy='no-referrer'
+                  className='navAvatar'
+                />
+              ) : signedIn ? (
+                <FiUser aria-hidden='true' />
+              ) : (
+                <FiLogIn aria-hidden='true' />
+              )}
+            </Link>
 
             <div className='settingsWrap' ref={settingsRef}>
               <button
@@ -284,7 +287,7 @@ const Navbar = () => {
                     </span>
                   )}
                   <div className='menuAccountText'>
-                    <strong>{signedIn ? displayName : 'Welcome to Aniraku'}</strong>
+                    <strong>{signedIn ? displayName : 'Welcome to Zen'}</strong>
                     <span>
                       {signedIn
                         ? displayEmail || 'Signed in'
@@ -299,24 +302,14 @@ const Navbar = () => {
                     Profile
                   </Link>
                 ) : (
-                  <>
-                    <Link
-                      to='/login'
-                      className='menuItem'
-                      role='menuitem'
-                    >
-                      <FiLogIn aria-hidden='true' />
-                      Login
-                    </Link>
-                    <Link
-                      to='/signup'
-                      className='menuItem'
-                      role='menuitem'
-                    >
-                      <FiUserPlus aria-hidden='true' />
-                      Create account
-                    </Link>
-                  </>
+                  <Link
+                    to='/login'
+                    className='menuItem'
+                    role='menuitem'
+                  >
+                    <FiLogIn aria-hidden='true' />
+                    Sign in
+                  </Link>
                 )}
 
                 <button
@@ -337,26 +330,6 @@ const Navbar = () => {
                     </span>
                   )}
                 </button>
-                <a
-                  href='https://discord.com/invite/kFajq9R9Ft'
-                  className='menuItem menuDiscord'
-                  role='menuitem'
-                  target='_blank'
-                  rel='noopener noreferrer'
-                >
-                  <FaDiscord aria-hidden='true' />
-                  Join our Discord
-                </a>
-                <a
-                  href='https://t.me/aniraku_updates'
-                  className='menuItem menuTelegram'
-                  role='menuitem'
-                  target='_blank'
-                  rel='noopener noreferrer'
-                >
-                  <FaTelegram aria-hidden='true' />
-                  Join Aniraku on Telegram
-                </a>
                 <div className='menuDivider' />
                 <Link to='/settings' className='menuItem' role='menuitem'>
                   <FiSettings aria-hidden='true' />
@@ -374,19 +347,6 @@ const Navbar = () => {
                   <FiVideo aria-hidden='true' />
                   Shorts
                 </Link>
-                <div className='menuDivider' />
-                <button
-                  type='button'
-                  className='menuItem'
-                  role='menuitem'
-                  onClick={() => {
-                    setShowSettings(false);
-                    window.dispatchEvent(new Event('aniraku:open-support'));
-                  }}
-                >
-                  <FiHeart aria-hidden='true' />
-                  Support Aniraku
-                </button>
               </div>
             </div>
           </div>

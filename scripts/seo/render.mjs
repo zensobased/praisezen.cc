@@ -40,7 +40,7 @@ export const ROOT_EMPTY = '<div id="root"></div>';
  * hash it once. On prerendered pages it is a no-op (the canonical already
  * equals the requested path).
  */
-export const CANONICAL_RESOLVER = `<script>(function(){try{var p=location.pathname.replace(/\\/+$/,"")||"/";var u="https://www.aniraku.tech"+(p==="/"?"/":p);var h=document.head;var c=document.getElementById("canonical-link");if(!c){c=document.createElement("link");c.id="canonical-link";c.rel="canonical";h.appendChild(c);}if(c.getAttribute("href")!==u)c.setAttribute("href",u);var o=document.querySelector('meta[property="og:url"]');if(!o){o=document.createElement("meta");o.setAttribute("property","og:url");h.appendChild(o);}o.setAttribute("content",u);}catch(e){}})();</script>`;
+export const CANONICAL_RESOLVER = `<script>(function(){try{var p=location.pathname.replace(/\\/+$/,"")||"/";var u="https://praisezen.cc"+(p==="/"?"/":p);var h=document.head;var c=document.getElementById("canonical-link");if(!c){c=document.createElement("link");c.id="canonical-link";c.rel="canonical";h.appendChild(c);}if(c.getAttribute("href")!==u)c.setAttribute("href",u);var o=document.querySelector('meta[property="og:url"]');if(!o){o=document.createElement("meta");o.setAttribute("property","og:url");h.appendChild(o);}o.setAttribute("content",u);}catch(e){}})();</script>`;
 
 const INDEX_ROBOTS =
   'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -83,9 +83,9 @@ export function renderHead(page) {
   const imageType = page.imageType || 'image/png';
   const imageAlt =
     page.imageAlt ||
-    (page.title.includes('Aniraku')
+    (page.title.includes('Zen')
       ? page.title
-      : `${page.title} — Aniraku`);
+      : `${page.title} — Zen`);
   const ogType = page.ogType || 'website';
   // A fallback shell is one document served for many URLs, so it has no
   // canonical of its own. The inline resolver below writes the requested
@@ -107,8 +107,8 @@ export function renderHead(page) {
     <meta name="description" content="${esc(page.description)}" />
     <meta name="robots" content="${robots}" />
     <meta name="googlebot" content="${robots}" />
-    <meta name="author" content="Aniraku Contributors" />
-    <meta name="application-name" content="Aniraku" />
+    <meta name="author" content="Zen Contributors" />
+    <meta name="application-name" content="Zen" />
     <meta name="generator" content="Vite + React" />
     <meta name="referrer" content="origin-when-cross-origin" />
     <meta name="format-detection" content="telephone=no, email=no, address=no" />
@@ -124,7 +124,7 @@ ${page.keywords ? `    <meta name="keywords" content="${esc(page.keywords)}" />\
     <meta property="og:image:type" content="${esc(imageType)}" />
     <meta property="og:image:alt" content="${esc(imageAlt)}" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:site_name" content="Aniraku" />
+    <meta property="og:site_name" content="Zen" />
 ${omitCanonical ? '' : `    <meta property="og:url" content="${esc(canonical)}" />\n`}
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -218,11 +218,11 @@ export const SITE_LINKS = [
 ];
 
 export function siteFooter() {
-  return `<footer><nav aria-label="Aniraku"><ul class="akx__links">${SITE_LINKS.map(
+  return `<footer><nav aria-label="Zen"><ul class="akx__links">${SITE_LINKS.map(
     (link) => `<li><a href="${esc(link.path)}">${esc(link.label)}</a></li>`,
   ).join(
     '',
-  )}</ul><p>Aniraku is a free, open-source anime streaming client. Catalog data from AniList. Not affiliated with any anime studio or streaming service.</p></footer>`;
+  )}</ul><p>Zen is a free, open-source anime streaming client. Catalog data from AniList. Not affiliated with any anime studio or streaming service.</p></footer>`;
 }
 
 /**
@@ -292,7 +292,7 @@ export function renderStaticBody(
 
   const body = [
     BREADCRUMB(crumbs),
-    `<p class="akx__kicker">${esc(page.kicker || 'Aniraku')}</p>`,
+    `<p class="akx__kicker">${esc(page.kicker || 'Zen')}</p>`,
     `<h1>${esc(page.h1)}</h1>`,
     `<p class="akx__lede">${esc(page.lede || page.description)}</p>`,
     ...(page.revision
@@ -382,7 +382,7 @@ function animeFaqs(item) {
     {
       id: 'free-to-watch',
       question: `Is ${title} free to watch?`,
-      answer: `Yes. ${title} is free to watch on Aniraku, with no subscription and no payment details. Subtitled and dubbed versions are listed whenever a source provides them.`,
+      answer: `Yes. ${title} is free to watch on Zen, with no subscription and no payment details. Subtitled and dubbed versions are listed whenever a source provides them.`,
     },
   ];
 
@@ -456,7 +456,7 @@ export function animePageData(item) {
     item.studio ? ['Studio', item.studio] : null,
     item.score ? ['AniList score', `${item.score} / 100`] : null,
     genres ? ['Genres', genres] : null,
-    ['Streaming', 'Free on Aniraku, with subtitles and dub when available'],
+    ['Streaming', 'Free on Zen, with subtitles and dub when available'],
   ].filter(Boolean);
 
   const detailList = `<dl>${details
@@ -525,12 +525,12 @@ export function renderAnimeBody(item, pageKind, related = []) {
     : `Watch ${data.title} online`;
 
   const intro = isWatch
-    ? `<p class="akx__lede">Watch ${esc(data.title)} online free on Aniraku. Stream ${
+    ? `<p class="akx__lede">Watch ${esc(data.title)} online free on Zen. Stream ${
         item.episodes
           ? `all ${item.episodes} episodes`
           : 'the available episodes'
       } in HD with subtitles or an English dub, and pick up where you left off.</p>`
-    : `<p class="akx__lede">Watch ${esc(data.title)} online free on Aniraku. ${esc(
+    : `<p class="akx__lede">Watch ${esc(data.title)} online free on Zen. ${esc(
         formatLabel(item.format),
       )}${
         item.episodes ? ` · ${item.episodes} episodes` : ''
@@ -540,12 +540,12 @@ export function renderAnimeBody(item, pageKind, related = []) {
 
   const sections = isWatch
     ? `<h2>${esc(data.title)} episodes</h2>${data.episodeHtml}
-       <h2>How to watch ${esc(data.title)} on Aniraku</h2>
+       <h2>How to watch ${esc(data.title)} on Zen</h2>
        <ol><li>Open the series page to check the synopsis, score and episode count.</li>
        <li>Start an episode from the player; subtitled and dubbed sources are listed separately when available.</li>
        <li>Use the episode list to continue, and the watch-history page to resume later.</li></ol>`
     : `<h2>${esc(data.title)} synopsis</h2><p>${esc(
-        data.desc || `${data.title} is listed in the Aniraku catalog.`,
+        data.desc || `${data.title} is listed in the Zen catalog.`,
       )}</p>
        <h2>${esc(data.title)}: details</h2>${data.detailList}
        <h2>Episodes</h2>${data.episodeHtml}
@@ -593,16 +593,16 @@ export function renderAnimeHead(item, pageKind, suffix = '') {
 
   const name = suffix ? `${data.title}${suffix}` : data.title;
   const title = isWatch
-    ? `Watch ${name} Online Free — Episodes & Dub | Aniraku`
-    : `${name} — Watch ${formatLabel(item.format)} Online Free | Aniraku`;
+    ? `Watch ${name} Online Free — Episodes & Dub | Zen`
+    : `${name} — Watch ${formatLabel(item.format)} Online Free | Zen`;
 
   const rawDescription = isWatch
-    ? `Watch ${data.title} online free on Aniraku. Stream ${
+    ? `Watch ${data.title} online free on Zen. Stream ${
         item.episodes
           ? `all ${item.episodes} episodes`
           : 'the available episodes'
       } in HD with subtitles or an English dub.`
-    : `Watch ${data.title} online for free on Aniraku. ${formatLabel(item.format)}${
+    : `Watch ${data.title} online for free on Zen. ${formatLabel(item.format)}${
         item.episodes ? ` · ${item.episodes} episodes` : ''
       }${data.genres ? ` · ${data.genres}` : ''}. Stream in HD with subtitles and dub.`;
   const description = truncate(rawDescription, 158);
@@ -668,7 +668,7 @@ export function renderAnimeHead(item, pageKind, suffix = '') {
       // image/png type and fixed 1200x630 dimensions it didn't have.
       image: `https://img.anili.st/media/${item.id}`,
       imageType: 'image/jpeg',
-      imageAlt: `${data.title} — Aniraku`,
+      imageAlt: `${data.title} — Zen`,
       ogDescription: truncate(data.desc, 200) || description,
       keywords,
       jsonLd: baseJsonLd({
@@ -692,11 +692,11 @@ export function renderFallbackBody() {
     [
       BREADCRUMB([
         { name: 'Home', path: '/' },
-        { name: 'Aniraku', path: null },
+        { name: 'Zen', path: null },
       ]),
-      '<p class="akx__kicker">Aniraku</p>',
-      '<h1>Aniraku — free anime streaming</h1>',
-      '<p class="akx__lede">Aniraku is a free, open-source anime streaming client. Browse series and movies, check the airing schedule, and watch in HD with subtitles or an English dub.</p>',
+      '<p class="akx__kicker">Zen</p>',
+      '<h1>Zen — free anime streaming</h1>',
+      '<p class="akx__lede">Zen is a free, open-source anime streaming client. Browse series and movies, check the airing schedule, and watch in HD with subtitles or an English dub.</p>',
       '<p>This page is loading the catalog. If the app does not start, use the links below.</p>',
       `<nav aria-label="Site"><ul class="akx__links">${SITE_LINKS.map(
         (link) => `<li><a href="${esc(link.path)}">${esc(link.label)}</a></li>`,
@@ -707,9 +707,9 @@ export function renderFallbackBody() {
 }
 
 export function renderFallbackHead() {
-  const title = 'Aniraku — Anime Streaming Catalog';
+  const title = 'Zen — Anime Streaming Catalog';
   const description =
-    'Aniraku is a free, open-source anime streaming client. Watch anime online in HD with subtitles and dubs, browse series and movies, and check the airing schedule.';
+    'Zen is a free, open-source anime streaming client. Watch anime online in HD with subtitles and dubs, browse series and movies, and check the airing schedule.';
   // No WebPage node here: this document is served for many different URLs,
   // so a fixed page URL in its JSON-LD would contradict the requested URL.
   // The client injects the real route schema after hydration.
@@ -739,9 +739,9 @@ export function renderFallbackHead() {
  * It must never declare a canonical and is always `noindex`.
  */
 export function renderNotFoundHead() {
-  const title = 'Page not found — Aniraku';
+  const title = 'Page not found — Zen';
   const description =
-    'The page you requested does not exist. Browse anime series, movies and the airing schedule on Aniraku.';
+    'The page you requested does not exist. Browse anime series, movies and the airing schedule on Zen.';
   return {
     title,
     description,

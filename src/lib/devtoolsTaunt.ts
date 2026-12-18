@@ -21,7 +21,7 @@ const BANNER = [
 
 const CLICKBAIT = [
   '🕵️ Endpoint hunters, we need to talk.',
-  '🚨 LEAKED: Aniraku internal API docs (2026) (REAL) (NOT CLICKBAIT)',
+  '🚨 LEAKED: Zen internal API docs (2026) (REAL) (NOT CLICKBAIT)',
   '💎 Developers HATE this trick: opening the Network tab.',
   '🔥 You are the 1,000,000th visitor — your prize is below 👇',
 ];
@@ -30,7 +30,7 @@ const TAUNTS = [
   'Fun fact: the endpoints are assembled at runtime, salted, and the bundle is full of decoys.',
   'Fun fact #2: the decoys are not real. They were never real. They just wanted to feel included.',
   'Fun fact #3: everything here streams from third-party CDNs anyway — "sources" are a team sport.',
-  'Fun fact #4: Aniraku is open source (AGPL-3.0) — github.com/Aniraku/Aniraku. You could have just… read it. Like a lawyer.',
+  'Fun fact #4: Zen is open source (AGPL-3.0). You could have just… read it. Like a lawyer.',
 ];
 
 // Decoy "leaked key" — base64 of the sacred lyrics. Paste-decoders get
@@ -72,7 +72,7 @@ export function initDevtoolsTaunt(): void {
   const muted = 'color:#9aa0a6;font-style:italic;';
   const clickbait = 'color:#ff5c8a;font-weight:bold;font-size:15px;';
 
-  console.group('%c🕵️ Aniraku — welcome, endpoint hunter', accent);
+  console.group('%c🕵️ Zen — welcome, endpoint hunter', accent);
   BANNER.forEach((line) => console.log(`%c${line}`, 'color:#ff5c3d;'));
 
   // Clickbait phase
@@ -118,17 +118,6 @@ export function initDevtoolsTaunt(): void {
       muted,
     );
   }, 20_000);
-
-  // For the ones who come back for seconds: a little extra mockery.
-  window.addEventListener(
-    'aniraku:open-support',
-    () => {
-      console.log('%c💘 You opened the Support modal after ALL that snooping? ', accent);
-      console.log('%cWe knew there was a good person in there somewhere.', muted);
-      console.log('%cNever gonna let you down. (Donate. jk. unless?)', muted);
-    },
-    { once: true },
-  );
 
   // — NEXT LEVEL: devtools-open detection + bait network requests —
   // When DevTools opens, their Network tab gets a show: dramatic "leaked

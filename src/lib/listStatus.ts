@@ -56,57 +56,6 @@ export function normalizeListStatus(value: unknown): ListStatus | null {
   return legacy[upper] ?? null;
 }
 
-/** AniList MediaListStatus → canonical (REPEATING preserved, not folded). */
-export function anilistToListStatus(value: unknown): ListStatus | null {
-  if (typeof value !== 'string') return null;
-  const upper = value.trim().toUpperCase();
-  if ((LIST_STATUSES as readonly string[]).includes(upper)) {
-    return upper as ListStatus;
-  }
-  return null;
-}
-
-/** MAL list_status → canonical (MAL has no rewatching state). */
-export function malToListStatus(value: unknown): ListStatus | null {
-  if (typeof value !== 'string') return null;
-  switch (value.trim().toLowerCase()) {
-    case 'watching':
-      return 'CURRENT';
-    case 'completed':
-      return 'COMPLETED';
-    case 'on_hold':
-      return 'PAUSED';
-    case 'dropped':
-      return 'DROPPED';
-    case 'plan_to_watch':
-      return 'PLANNING';
-    default:
-      return null;
-  }
-}
-
-/** Canonical → AniList mutation status. */
-export function listStatusToAnilist(status: ListStatus): string {
-  return status;
-}
-
-/** Canonical → MAL PATCH status (no rewatching flag — stays `watching`). */
-export function listStatusToMal(status: ListStatus): string {
-  switch (status) {
-    case 'CURRENT':
-    case 'REPEATING':
-      return 'watching';
-    case 'COMPLETED':
-      return 'completed';
-    case 'PAUSED':
-      return 'on_hold';
-    case 'DROPPED':
-      return 'dropped';
-    case 'PLANNING':
-      return 'plan_to_watch';
-  }
-}
-
 export interface StatusDerivationInput {
   /** Previously stored status (null = unknown / legacy row). */
   previous: ListStatus | null;

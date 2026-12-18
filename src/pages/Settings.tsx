@@ -16,12 +16,9 @@ import {
   FaCheck,
   FaHistory,
   FaKey,
-  FaLink,
   FaLock,
   FaSignOutAlt,
-  FaSync,
   FaTrash,
-  FaUnlink,
 } from 'react-icons/fa';
 import { useSettings } from '../components/Profile/SettingsProvider';
 import { useTheme } from '../components/ThemeContext';
@@ -30,7 +27,6 @@ import { useAuth } from '../hooks/useAuth';
 import { useNsfw } from '../hooks/useNsfw';
 import { supabase } from '../lib/supabase';
 import { showToast } from '../components/Toaster';
-import ProviderIcon from '../components/ProviderIcon';
 import {
   LOCAL_HISTORY_KEYS,
   clearWatchHistory,
@@ -43,17 +39,10 @@ import {
   ANIRAKU_BOOKMARKS_KEY,
   BOOKMARKS_KEY,
   EPISODE_TRACK_KEY,
-  PROVIDER_LABELS,
-  getSyncStatus,
   readLocalBookmarks,
-  syncAuthorize,
-  syncDisconnect,
-  syncProviderStatus,
-  tokenHealth,
   upsertHistoryRows,
   writeLocalBookmarks,
   type BookmarkEntry,
-  type SyncStatus,
 } from '../lib/sync';
 import { EPISODE_WATCH_TIMES_KEY } from '../lib/episodeWatchTimes';
 
@@ -86,8 +75,6 @@ interface Preferences {
   openKeyboardShortcuts: string;
   spoilerProtection: string;
   comments: string;
-  autoSync: string;
-  syncThreshold: string;
   autoskipIntroOutro: string;
   autoPlay: string;
   autoNext: string;
@@ -710,26 +697,6 @@ const MEDIA_ROWS: RowConfig[] = [
     options: YES_NO,
   },
   {
-    key: 'autoSync',
-    label: 'Auto Sync with AniList',
-    description:
-      'Automatically sync progress for Watching entries. Embedded players are not supported.',
-    options: YES_NO,
-  },
-  {
-    key: 'syncThreshold',
-    label: 'Sync threshold',
-    description: 'Minimum episode progress to update AniList. Default: 80%.',
-    options: [
-      { value: '50', label: '50%' },
-      { value: '60', label: '60%' },
-      { value: '70', label: '70%' },
-      { value: '80', label: '80%' },
-      { value: '90', label: '90%' },
-      { value: '100', label: '100%' },
-    ],
-  },
-  {
     key: 'autoskipIntroOutro',
     label: 'Auto-skip intro & outro',
     description: 'Skip intros and outros when timestamps are available.',
@@ -844,8 +811,8 @@ export const Settings: React.FC = () => {
   // Settings is account-only state: never a search result, and never left
   // holding the previous page's canonical after a client-side navigation.
   useSeo({
-    title: 'Settings — Aniraku',
-    description: 'Player, subtitle, theme and account settings for Aniraku.',
+    title: 'Settings — Zen',
+    description: 'Player, subtitle, theme and account settings for Zen.',
     canonicalPath: '/settings',
     noindex: true,
   });
@@ -863,68 +830,6 @@ export const Settings: React.FC = () => {
   // NSFW toggle (Aniraku Settings Content card)
   const { nsfwEnabled, updateNsfw } = useNsfw();
   const [nsfwSaving, setNsfwSaving] = useState(false);
-
-  // MAL / AniList watch-progress sync.
-  const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
-  const [syncBusy, setSyncBusy] = useState<Record<string, boolean>>({});
-  const [syncVersion, setSyncVersion] = useState(0);
-  const [syncCheckedAt, setSyncCheckedAt] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    void getSyncStatus().then((data) => {
-      if (cancelled) return;
-      if (data) setSyncStatus(data);
-      setSyncCheckedAt(Date.now());
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [user, syncVersion]);
-
-  // syncProviderStatus + tokenHealth are shared with the Profile Library
-  // rows and the settings modal (lib/sync.ts).
-  const connectedProviders = syncStatus
-    ? Object.keys(PROVIDER_LABELS).filter(
-        (provider) =>
-          syncProviderStatus(syncStatus[provider]).connected,
-      )
-    : [];
-
-  // Aniraku fetches the authorize URL first (a bare redirect can't carry the
-  // Bearer header), then hands the browser off — SAME TAB (location.href).
-  const handleConnect = async (provider: string): Promise<void> => {
-    if (syncBusy[provider]) return;
-    setSyncBusy((busy) => ({ ...busy, [provider]: true }));
-    try {
-      const url = await syncAuthorize(provider);
-      if (!url) {
-        showToast('Sync is not set up on the server yet', {
-          type: 'warning',
-        });
-        return;
-      }
-      window.location.href = url;
-    } finally {
-      setSyncBusy((busy) => ({ ...busy, [provider]: false }));
-    }
-  };
-
-  const handleDisconnect = async (provider: string): Promise<void> => {
-    if (syncBusy[provider]) return;
-    setSyncBusy((busy) => ({ ...busy, [provider]: true }));
-    const ok = await syncDisconnect(provider);
-    setSyncBusy((busy) => ({ ...busy, [provider]: false }));
-    if (ok) {
-      setSyncVersion((version) => version + 1);
-      showToast(`${PROVIDER_LABELS[provider]} disconnected`, {
-        type: 'success',
-      });
-    } else {
-      showToast('Could not disconnect — try again', { type: 'error' });
-    }
-  };
 
   // Change password.
   const canChangePassword = Boolean(user?.email);
@@ -989,8 +894,6 @@ export const Settings: React.FC = () => {
     openKeyboardShortcuts: 'Open',
     spoilerProtection: settings.hideSpoiler ? 'Enabled' : 'Disabled',
     comments: settings.comments ? 'Enabled' : 'Disabled',
-    autoSync: settings.autoSync ? 'Enabled' : 'Disabled',
-    syncThreshold: String(settings.syncThreshold ?? 80),
     autoskipIntroOutro: settings.autoSkip ? 'Enabled' : 'Disabled',
     autoPlay: settings.autoPlay ? 'Enabled' : 'Disabled',
     autoNext: settings.autoNext ? 'Enabled' : 'Disabled',
@@ -1007,8 +910,6 @@ export const Settings: React.FC = () => {
       characterNameLanguage: characterLabelFor(settings.characterNameLanguage),
       spoilerProtection: settings.hideSpoiler ? 'Enabled' : 'Disabled',
       comments: settings.comments ? 'Enabled' : 'Disabled',
-      autoSync: settings.autoSync ? 'Enabled' : 'Disabled',
-      syncThreshold: String(settings.syncThreshold ?? 80),
       autoskipIntroOutro: settings.autoSkip ? 'Enabled' : 'Disabled',
       autoPlay: settings.autoPlay ? 'Enabled' : 'Disabled',
       autoNext: settings.autoNext ? 'Enabled' : 'Disabled',
@@ -1030,14 +931,6 @@ export const Settings: React.FC = () => {
         break;
       case 'comments':
         setSettings({ comments: value === 'Enabled' });
-        break;
-      case 'autoSync':
-        setSettings({ autoSync: value === 'Enabled' });
-        break;
-      case 'syncThreshold':
-        setSettings({
-          syncThreshold: Math.max(0, Math.min(100, Number(value) || 80)),
-        });
         break;
       case 'autoskipIntroOutro':
         setSettings({ autoSkip: value === 'Enabled' });
@@ -1091,8 +984,6 @@ export const Settings: React.FC = () => {
       openKeyboardShortcuts: 'Open',
       spoilerProtection: 'Disabled',
       comments: 'Enabled',
-      autoSync: 'Enabled',
-      syncThreshold: '80',
       autoskipIntroOutro: 'Enabled',
       autoPlay: 'Disabled',
       autoNext: 'Enabled',
@@ -1465,7 +1356,7 @@ export const Settings: React.FC = () => {
 
       if (!rpcOk && !wipedClean) {
         showToast(
-          'Signed out — some account data could not be removed. Please contact support to finish deleting the account.',
+          'Signed out — some account data could not be removed. Please contact the site admin to finish deleting the account.',
           { type: 'warning', duration: 8000 },
         );
       } else if (!rpcOk) {
@@ -1554,117 +1445,6 @@ export const Settings: React.FC = () => {
           </RowLabel>
         </Row>
       )}
-    </PreferencesTable>
-  );
-
-  const renderSyncCard = () => (
-    <PreferencesTable>
-      <SectionTitle>Library Sync</SectionTitle>
-      <Row>
-        <RowLabel>
-          <RowDescription>
-            Keep Aniraku in step with your MyAnimeList and AniList libraries.
-            When you finish an episode here, your progress is pushed to every
-            connected service automatically.
-          </RowDescription>
-        </RowLabel>
-      </Row>
-      {!user ? (
-        <Row>
-          <RowLabel>
-            <RowTitle>
-              <FaLock size={12} aria-hidden='true' /> Sync needs an account
-            </RowTitle>
-            <RowDescription>
-              Log in to connect your library and push watch progress
-              automatically.
-            </RowDescription>
-          </RowLabel>
-          <StyledButton onClick={() => navigate('/login')}>Log in</StyledButton>
-        </Row>
-      ) : (
-        <>
-          {(['mal', 'anilist'] as const).map((provider) => {
-            const { connected, username, reason, expiresAt } =
-              syncProviderStatus(syncStatus?.[provider]);
-            const busy = Boolean(syncBusy[provider]);
-            return (
-              <Row key={provider}>
-                <RowLabel>
-                  <RowTitle
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.5rem',
-                    }}
-                  >
-                    <ProviderIcon provider={provider} size={16} />
-                    <span>{PROVIDER_LABELS[provider]}</span>
-                    <Badge $ok={connected}>
-                      {connected ? 'Connected' : 'Off'}
-                    </Badge>
-                  </RowTitle>
-                  {connected && username && (
-                    <RowDescription>Syncing as {username}</RowDescription>
-                  )}
-                  {connected && (
-                    <RowDescription>{tokenHealth(expiresAt)}</RowDescription>
-                  )}
-                  {!connected && reason && (
-                    <RowDescription style={{ color: '#fca5a5' }}>
-                      {reason}
-                    </RowDescription>
-                  )}
-                </RowLabel>
-                {connected ? (
-                  <StyledButton
-                    disabled={busy}
-                    onClick={() => handleDisconnect(provider)}
-                  >
-                    <FaUnlink size={11} aria-hidden='true' />{' '}
-                    {busy ? 'Disconnecting…' : 'Disconnect'}
-                  </StyledButton>
-                ) : (
-                  <StyledButton
-                    disabled={busy}
-                    onClick={() => handleConnect(provider)}
-                  >
-                    <FaLink size={11} aria-hidden='true' /> Connect
-                  </StyledButton>
-                )}
-              </Row>
-            );
-          })}
-          <Row>
-            <RowLabel>
-              <RowTitle>
-                {connectedProviders.length
-                  ? `${connectedProviders.length} service${connectedProviders.length > 1 ? 's' : ''} connected`
-                  : 'No services connected yet'}
-              </RowTitle>
-              <RowDescription>
-                {syncCheckedAt
-                  ? `Checked ${new Date(syncCheckedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                  : 'Checking status…'}
-              </RowDescription>
-            </RowLabel>
-            <StyledButton
-              onClick={() => setSyncVersion((version) => version + 1)}
-            >
-              <FaSync size={11} aria-hidden='true' /> Refresh
-            </StyledButton>
-          </Row>
-        </>
-      )}
-      <Row>
-        <RowLabel>
-          <RowDescription>
-            Connecting opens {PROVIDER_LABELS.mal} / {PROVIDER_LABELS.anilist}{' '}
-            and asks only for permission to update your library list — no
-            password is ever shared with Aniraku.
-          </RowDescription>
-        </RowLabel>
-      </Row>
     </PreferencesTable>
   );
 
@@ -1924,7 +1704,7 @@ export const Settings: React.FC = () => {
               Deleting runs from your browser: if the server&apos;s
               account-deletion function is unavailable, every row this app can
               write is removed and you are signed out — the login record itself,
-              and any uploaded avatars, may then need to be removed by support.
+              and any uploaded avatars, may then need to be removed by the site admin.
             </RowDescription>
           </RowLabel>
           {!confirmArmed ? (
@@ -2105,7 +1885,6 @@ export const Settings: React.FC = () => {
               <>
                 <PaneTitle>Account & Data</PaneTitle>
                 {renderContentCard()}
-                {renderSyncCard()}
                 {renderAccountCard()}
                 {renderDataCard()}
                 {renderDangerCard()}

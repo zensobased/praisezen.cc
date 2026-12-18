@@ -66,7 +66,7 @@ const ShortcutsPopup: React.FC<ShortcutsPopupProps> = ({
         </button>
 
         <div className="popupHeader">
-          <h2>Aniraku</h2>
+          <h2>Zen</h2>
           <span className="subtitle">Free Anime Streaming</span>
         </div>
 

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { FaDiscord, FaGithub, FaTelegram } from 'react-icons/fa';
+import { FaGithub } from 'react-icons/fa';
 import { BRAND_LOGO } from '../../lib/brand';
 import { useTheme } from '../ThemeContext';
 
@@ -17,78 +17,68 @@ const Footer = () => {
 
   return (
     <footer className='siteFooter'>
-      <Link to='/' className='footerBrand' aria-label='Aniraku home'>
-        <img src={BRAND_LOGO} alt='' width='40' height='40' />
-        <span>Aniraku</span>
-      </Link>
+      <div className='footerTop'>
+        <Link to='/' className='footerBrand' aria-label='Zen home'>
+          <img src={BRAND_LOGO} alt='' width='32' height='32' />
+          <span>Zen</span>
+        </Link>
 
-      <p className='footerDisclaimer'>
-        Aniraku does not host, store, or distribute media files. All content is
-        linked from third-party providers. Open-source anime catalog and watch
-        client.
-      </p>
+        <nav className='footerNav' aria-label='Footer'>
+          <Link to='/about'>About</Link>
+          <Link to='/faq'>FAQ</Link>
+          <Link to='/privacy'>Privacy</Link>
+          <Link to='/cookies'>Cookies</Link>
+          <Link to='/terms'>Terms</Link>
+          <Link to='/dmca'>DMCA</Link>
+          <Link to='/license'>License</Link>
+          <Link to='/community-guidelines'>Guidelines</Link>
+        </nav>
 
-      <nav className='footerNav' aria-label='Footer'>
-        <Link to='/about'>About</Link>
-        <Link to='/faq'>FAQ</Link>
-        <Link to='/privacy'>Privacy</Link>
-        <Link to='/cookies'>Cookies</Link>
-        <Link to='/terms'>Terms</Link>
-        <Link to='/dmca'>DMCA</Link>
-        <Link to='/license'>AGPL License</Link>
-        <Link to='/community-guidelines'>Community Guidelines</Link>
-      </nav>
+        <div className='footerMeta'>
+          <a href='mailto:sho.islam0311@proton.me'>Contact</a>
+          <a
+            href='https://github.com/zensobased/praisezen.cc'
+            target='_blank'
+            rel='noreferrer'
+          >
+            <FaGithub aria-hidden='true' />
+            GitHub
+          </a>
+          <a
+            href='https://github.com/zensobased/praisezen.cc/issues'
+            target='_blank'
+            rel='noreferrer'
+          >
+            Report an issue
+          </a>
+          <details className='footerTheme'>
+            <summary>Theme</summary>
+            <div className='footerThemeOptions'>
+              {THEMES.map((name) => (
+                <button
+                  key={name}
+                  type='button'
+                  onClick={() => setTheme(name as never)}
+                  data-current={theme === name}
+                  aria-pressed={theme === name}
+                >
+                  {THEME_LABELS[name]}
+                </button>
+              ))}
+            </div>
+          </details>
+        </div>
+      </div>
 
-      <div className='footerMeta'>
-        <span>© 2026 Aniraku Contributors · AGPL-3.0 · v2.1.0</span>
-        <a href='mailto:sho.islam0311@proton.me'>Contact</a>
-        <a
-          href='https://discord.com/invite/kFajq9R9Ft'
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          <FaDiscord aria-hidden='true' />
-          Discord
-        </a>
-        <a
-          href='https://t.me/aniraku_updates'
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          <FaTelegram aria-hidden='true' />
-          Telegram
-        </a>
-        <a
-          href='https://github.com/Aniraku/Aniraku'
-          target='_blank'
-          rel='noreferrer'
-        >
-          <FaGithub aria-hidden='true' />
-          GitHub
-        </a>
-        <a
-          href='https://github.com/Aniraku/Aniraku/issues'
-          target='_blank'
-          rel='noreferrer'
-        >
-          Report an issue
-        </a>
-        <details className='footerTheme'>
-          <summary>Theme</summary>
-          <div className='footerThemeOptions'>
-            {THEMES.map((name) => (
-              <button
-                key={name}
-                type='button'
-                onClick={() => setTheme(name as never)}
-                data-current={theme === name}
-                aria-pressed={theme === name}
-              >
-                {THEME_LABELS[name]}
-              </button>
-            ))}
-          </div>
-        </details>
+      <div className='footerBottom'>
+        <p className='footerDisclaimer'>
+          Zen does not host, store, or distribute media files. All content is
+          linked from third-party providers. Open-source anime catalog and watch
+          client.
+        </p>
+        <span className='footerCopyright'>
+          © 2026 Zen Contributors · AGPL-3.0 · v2.1.0
+        </span>
       </div>
 
       <p className='footerAttribution'>

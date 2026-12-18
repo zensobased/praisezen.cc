@@ -16,7 +16,7 @@ import {
 import { readLocalHistoryRows, type HistoryRow } from './watchHistory';
 
 export interface AccountExportPayload {
-  app: 'Aniraku';
+  app: 'Zen';
   exportedAt: string;
   account: {
     id: string;
@@ -86,7 +86,7 @@ export async function buildAccountExport(): Promise<AccountExportPayload> {
   }
 
   return {
-    app: 'Aniraku',
+    app: 'Zen',
     exportedAt: new Date().toISOString(),
     account: user
       ? {
@@ -122,7 +122,7 @@ export function downloadAccountExport(payload: AccountExportPayload): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = `aniraku-data-${date}.json`;
+  anchor.download = `zen-data-${date}.json`;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

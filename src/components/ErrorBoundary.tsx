@@ -197,7 +197,7 @@ function openCrashEmail(
   componentStack: string | null,
 ): void {
   const message = error?.message || 'An unexpected error occurred.';
-  const subject = `[Aniraku Crash] ${firstLine(message).slice(0, 120)}`;
+  const subject = `[Zen Crash] ${firstLine(message).slice(0, 120)}`;
   const lines = [
     `Error: ${message}`,
     ``,
@@ -268,7 +268,7 @@ export class ErrorBoundary extends React.Component<
           <Message>{firstLine(message)}</Message>
           <Note>
             No account or playback data was changed. Reload to retry, or
-            report this diagnostic to the Aniraku project.
+            report this diagnostic to the Zen project.
           </Note>
           <Details>
             <summary>Error details</summary>

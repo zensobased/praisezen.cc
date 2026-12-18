@@ -10,7 +10,6 @@ import './BottomNav.css';
 
 const FOCUSED_ROUTES = new Set([
   '/login',
-  '/signup',
   '/auth/forgot-password',
   '/auth/new-password',
   '/privacy',

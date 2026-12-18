@@ -148,7 +148,7 @@ interface AuthErrorLike {
 const NewPassword = () => {
   // User-specific / transient route — keep crawlers out so the index
   // stays free of per-account duplicates.
-  useSeo({ title: 'Reset Password — Aniraku', noindex: true });
+  useSeo({ title: 'Reset Password — Zen', noindex: true });
   const navigate = useNavigate();
   const [phase, setPhase] = useState<'verifying' | 'ready' | 'invalid' | 'complete'>('verifying');
   const [password, setPassword] = useState('');
@@ -162,10 +162,10 @@ const NewPassword = () => {
     return hash.get('type') === 'recovery' || query.get('type') === 'recovery';
   }, []);
 
-  // Aniraku route title.
+  // Zen route title.
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'Choose a New Password · Aniraku';
+    document.title = 'Choose a New Password · Zen';
     return () => {
       document.title = previousTitle;
     };

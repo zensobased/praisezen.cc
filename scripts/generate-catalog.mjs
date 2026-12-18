@@ -32,7 +32,7 @@ const MAX_ATTEMPTS = 6;
 const BACKOFF_BASE_MS = 5000;
 const BACKOFF_CAP_MS = 120000;
 const USER_AGENT =
-  'AnirakuCatalog/1.0 (+https://www.aniraku.tech; contact via repo issues)';
+  'AnirakuCatalog/1.0 (+https://praisezen.cc; contact via repo issues)';
 
 const OUT_FILE = path.resolve('content/anime-catalog.json');
 const META_FILE = path.resolve('content/anime-catalog.meta.json');

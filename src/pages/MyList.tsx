@@ -18,9 +18,9 @@ const MyList = () => {
   const [statusFilter, setStatusFilter] = useState<ListStatus | 'ALL'>('ALL');
 
   useSeo({
-    title: 'My List — Saved Anime | Aniraku',
+    title: 'My List — Saved Anime | Zen',
     description:
-      'Your saved anime, films and series on Aniraku. Keep a watchlist and pick up where you left off.',
+      'Your saved anime, films and series on Zen. Keep a watchlist and pick up where you left off.',
     canonicalPath: '/lists',
     // Personal saved-list state — no unique content for crawlers.
     noindex: true,

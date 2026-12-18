@@ -36,7 +36,7 @@ const BrowseCollection = ({ mode }: BrowseCollectionProps) => {
   const isMovies = mode === 'movies';
   const pageTitle = isMovies ? 'Movies' : 'Shows';
   const pageLede = isMovies
-    ? 'Feature films from the Aniraku catalog — hand-picked worlds, long-form stories, one sitting.'
+    ? 'Feature films from the Zen catalog — hand-picked worlds, long-form stories, one sitting.'
     : 'Ongoing and complete series, ordered by what people are watching now.';
   const format = isMovies ? 'MOVIE' : 'TV';
 
@@ -150,11 +150,11 @@ const BrowseCollection = ({ mode }: BrowseCollectionProps) => {
   // runtime title made /series and /movies show up under the wrong name.
   useSeo({
     title: isMovies
-      ? 'Anime Movies — Watch Anime Films Online Free | Aniraku'
-      : 'Anime Series — Watch TV Anime Online Free | Aniraku',
+      ? 'Anime Movies — Watch Anime Films Online Free | Zen'
+      : 'Anime Series — Watch TV Anime Online Free | Zen',
     description: isMovies
-      ? 'Browse anime films on Aniraku — feature-length stories from the AniList catalog, streaming free in HD with subtitles and dubs. Every film links to its synopsis and player.'
-      : 'Browse ongoing and complete anime series on Aniraku. Ongoing shows and finished classics, ordered by popularity, score or release date, streaming free in HD with subtitles and dubs.',
+      ? 'Browse anime films on Zen — feature-length stories from the AniList catalog, streaming free in HD with subtitles and dubs. Every film links to its synopsis and player.'
+      : 'Browse ongoing and complete anime series on Zen. Ongoing shows and finished classics, ordered by popularity, score or release date, streaming free in HD with subtitles and dubs.',
     canonicalPath: `/${mode}`,
     jsonLd: breadcrumbLd(pageTitle, `/${mode}`),
   });

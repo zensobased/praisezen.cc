@@ -1,7 +1,7 @@
 {
-  "name": "Aniraku — Free Anime Streaming | Watch Sub & Dub Online",
-  "short_name": "Aniraku",
-  "description": "Watch anime online for free on Aniraku. Stream the latest anime episodes in HD with subtitles and dubs. Browse top airing, most popular, and trending anime series and movies.",
+  "name": "Zen — Free Anime Streaming | Watch Sub & Dub Online",
+  "short_name": "Zen",
+  "description": "Watch anime online for free on Zen. Stream the latest anime episodes in HD with subtitles and dubs. Browse top airing, most popular, and trending anime series and movies.",
   "start_url": "/",
   "id": "/",
   "scope": "/",
@@ -82,7 +82,7 @@
       "sizes": "1200x630",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Aniraku — anime without the noise"
+      "label": "Zen — anime without the noise"
     }
   ]
 }

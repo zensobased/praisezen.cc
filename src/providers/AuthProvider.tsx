@@ -3,7 +3,7 @@
 // PASSWORD_RECOVERY / recovery-marker exception), a race-safe profile seed
 // (insert-once, 23505 re-read, never overwrite an existing
 // name/username/bio), the is_admin rpc, updateProfile with an auth
-// user_metadata mirror, signUp/signIn guards, and a best-effort signOut
+// user_metadata mirror, signIn guards, and a best-effort signOut
 // local-storage clear.
 import {
   createContext,
@@ -53,16 +53,6 @@ export interface AuthContextValue {
   loading: boolean;
   /** Owner-only signed URL for a private uploaded avatar, when one exists. */
   uploadedAvatarUrl: string | null;
-  signUp: (
-    email: string,
-    password: string,
-    username?: string,
-    termsAcceptedAt?: string
-  ) => Promise<{
-    user: User | null;
-    session: unknown;
-    requiresEmailConfirmation: boolean;
-  }>;
   signIn: (
     email: string,
     password: string
@@ -272,45 +262,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => { mounted = false; subscription.unsubscribe(); };
   }, [fetchProfile, rejectUnverifiedSession]);
 
-  const signUp = useCallback(async (
-    email: string,
-    password: string,
-    username?: string,
-    termsAcceptedAt?: string,
-  ) => {
-    const clean = sanitizeUsername(username || email.split('@')[0]);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          username: clean,
-          display_name: clean,
-          // Legal record, mirrored on the app client: set only from the
-          // required Terms checkbox on the sign-up form.
-          ...(termsAcceptedAt
-            ? { terms_accepted_at: termsAcceptedAt }
-            : {}),
-        },
-        // Confirm link returns to the CURRENT host — dev (localhost:3000) and
-        // prod (https://www.aniraku.tech) both land signed-in, instead of
-        // always bouncing to the Site URL and stranding localhost sessions.
-        // Requires those two URLs in Supabase Auth → URL Configuration →
-        // Additional Redirect URLs.
-        emailRedirectTo: `${window.location.origin}/`,
-      },
-    });
-    if (error) throw error;
-    if (!data.user?.identities?.length) {
-      throw new Error('This email is already registered. Try signing in instead.');
-    }
-    if (data.user && isUnverifiedEmailUser(data.user) && data.session) {
-      clearAuthState();
-      await supabase.auth.signOut({ scope: 'local' });
-    }
-    return { ...data, requiresEmailConfirmation: isUnverifiedEmailUser(data.user) };
-  }, [clearAuthState]);
-
   const signIn = useCallback(async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
@@ -444,14 +395,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     isAdmin,
     loading,
     uploadedAvatarUrl,
-    signUp,
     signIn,
     resendVerification,
     signOut,
     updateProfile,
     refreshAvatar,
     isSupabaseConfigured,
-  }), [user, profile, isAdmin, loading, uploadedAvatarUrl, signUp, signIn, resendVerification, signOut, updateProfile, refreshAvatar]);
+  }), [user, profile, isAdmin, loading, uploadedAvatarUrl, signIn, resendVerification, signOut, updateProfile, refreshAvatar]);
 
   return (
     <AuthContext.Provider value={ctx}>

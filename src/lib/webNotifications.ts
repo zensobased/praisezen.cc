@@ -73,7 +73,7 @@ export function showEpisodeAlert(item: EpisodeAlertInput): void {
   }
 
   alertedIds.add(item.id);
-  const title = 'New episode on Aniraku';
+  const title = 'New episode on Zen';
   const body = String(item.message ?? '').trim() || 'A new episode just dropped.';
   const episode = episodeNumberFromMessage(item.message);
   const watchPath =

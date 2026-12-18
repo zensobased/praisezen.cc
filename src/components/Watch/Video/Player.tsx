@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import HomemadeAppleUrl from './fonts/Homemade-Apple.woff2';
 import ButterflyKidsUrl from './fonts/Butterfly-Kids.woff2';
 import './PlayerStyles.css';
-import { useAuth } from '../../../client/useAuth';
+import { useAuth } from '../../../hooks/useAuth';
 import { showToast } from '../../Toaster';
 import { createTimelineHoverPreview } from '../lib/watchTimelineHover';
 import {
@@ -42,8 +42,6 @@ import {
   getEpisodeProgress,
   readLocalHistoryRows,
 } from '../../../lib/watchHistory';
-import { syncWatchProgress } from '../../../lib/providerSync';
-import { PROVIDER_LABELS } from '../../../lib/sync';
 import styled from 'styled-components';
 import {
   fetchSkipTimes,
@@ -1209,42 +1207,8 @@ export function Player({
     hasTriggeredEnd: false,
   });
   const { settings, setSettings } = useSettings();
-  // Provider progress sync bridge (restored Aniraku syncWatchProgress):
-  // video ended → `completed`, 60% threshold → `watching`. Fire-and-forget
-  // with aggregated toasts; history-paused freezes provider pushes too.
-  // (`watching` pushes throttle at 60s/episode inside lib/providerSync.)
-  const pushProviderProgress = useCallback(
-    (
-      mode: 'completed' | 'watching',
-      positionSeconds: number,
-      durationSeconds: number,
-    ) => {
-      // The Auto Sync with AniList setting owns this bridge (default ON).
-      if (!settings.autoSync) return;
-      if (isHistoryPaused()) return;
-      if (!animeId || !episode) return;
-      const dur = Math.floor(Number(durationSeconds) || 0);
-      if (dur <= 0) return;
-      void syncWatchProgress({
-        animeId,
-        episode: Number(episode),
-        progress: Math.floor(Number(positionSeconds) || 0),
-        duration: dur,
-        mode,
-      })
-        .then(({ synced }) => {
-          if (synced.length > 0 && mode === 'completed') {
-            showToast(
-              `Progress synced to ${synced.map((p) => PROVIDER_LABELS[p] ?? p).join(' & ')}`,
-              { type: 'success' },
-            );
-          }
-        })
-        .catch(() => {});
-    },
-    [animeId, episode, settings.autoSync],
-  );
-  const { isLoggedIn } = useAuth();
+  const supabaseAuth = useAuth();
+  const isLoggedIn = Boolean(supabaseAuth?.user);
   const [src, setSrc] = useState<string>('');
   const [srcType, setSrcType] = useState<'hls' | 'mp4'>('hls');
   const [subTracks, setSubTracks] = useState<
@@ -2414,7 +2378,6 @@ export function Player({
 
   // Progress → all_episode_times (timestamped); ended (ArtPlayer/FlixCloud/
   // MegaCloud/watching-log/generic) → transition-locked auto-next.
-  // Provider sync: 60% → `watching`, end → `completed` (restored auto-sync).
   useEffect(() => {
     if (!isEmbedded) return;
 
@@ -2480,19 +2443,6 @@ export function Player({
       if (time > 0 && !playbackStartRecordedRef.current) {
         playbackStartRecordedRef.current = true;
         onPlaybackStartRef.current?.();
-      }
-      if ((settings as any).aniListSync && isLoggedIn) {
-        try {
-          const dur = Math.floor(Number(iframeProgressRef.current.duration) || 0);
-          const pos = Math.floor(Number(time) || 0);
-          // Sync-threshold setting (%) gates the `watching` push (HLS and
-          // embedded); the lib throttles repeat pushes at 60s/episode.
-          if (dur > 0 && pos >= dur * ((settings.syncThreshold || 80) / 100)) {
-            pushProviderProgress('watching', pos, dur);
-          }
-        } catch {
-          // provider push is best-effort
-        }
       }
       // FlixCloud time-based ended detection.
       if (isFlixcloudEmbed) {
@@ -2692,20 +2642,6 @@ export function Player({
     playbackTransitionRef.current = true;
     playbackTransitionLockUntilRef.current = Date.now() + 2_000;
     try {
-      // Provider completion push (restored auto-sync): ended always counts
-      // as completed; the history save below stays idempotent.
-      try {
-        const dur = Math.floor(
-          Number(
-            artInstanceRef.current?.video?.duration ??
-              iframeProgressRef.current.duration ??
-              0,
-          ) || 0,
-        );
-        if (dur > 0) pushProviderProgress('completed', dur, dur);
-      } catch {
-        // provider push is best-effort
-      }
       if (!autoNextRef.current || !hasNext) {
         // Auto-next off (or final episode): show the "ended" overlay instead
         // of a black screen so the user knows to press Next or Replay.
@@ -2772,7 +2708,6 @@ export function Player({
     } catch {
       // localStorage unavailable — nothing to record into.
     }
-    pushProviderProgress('completed', duration, duration);
     void publishHistoryNow().catch(() => {});
   };
 
@@ -3013,7 +2948,7 @@ export function Player({
             /[^0-9a-zA-Z]+/g,
             '-',
           );
-          anchor.download = `Aniraku-E${episode}-${stamp}.png`;
+          anchor.download = `Zen-E${episode}-${stamp}.png`;
           document.body.appendChild(anchor);
           anchor.click();
           anchor.remove();
@@ -3219,7 +3154,7 @@ export function Player({
         layers: [
           {
             name: 'brand',
-            html: `<span class="watch-brand-mark"><img src="${anirakuLogo}" alt="" draggable="false" /><span>Aniraku</span></span>`,
+            html: `<span class="watch-brand-mark"><img src="${anirakuLogo}" alt="" draggable="false" /><span>Zen</span></span>`,
           },
         ],
         settings: [
@@ -4522,13 +4457,6 @@ export function Player({
           'all_episode_times',
           JSON.stringify(allPlaybackInfo),
         );
-        // Sync-threshold setting (%) gates the `watching` provider push.
-        if (
-          savedDuration > 0 &&
-          savedPosition >= savedDuration * ((settings.syncThreshold || 80) / 100)
-        ) {
-          pushProviderProgress('watching', savedPosition, savedDuration);
-        }
       });
 
       artInstanceRef.current = art;

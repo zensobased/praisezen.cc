@@ -172,13 +172,13 @@ Sitemap complete: ${totalUrls} URLs
 // headings, the full FAQ, and the catalog's top titles in one fetch.
 // ---------------------------------------------------------------------------
 const llmsLines = [
-  '# Aniraku — full site summary',
+  '# Zen — full site summary',
   '',
-  '> Aniraku (https://www.aniraku.tech) is a free, open-source anime streaming',
+  '> Zen (https://praisezen.cc) is a free, open-source anime streaming',
   '> website. Watch anime online in HD with subtitles and English dubs. Catalog,',
-  '> scores and airing schedules come from AniList. No account or payment is',
-  '> required to browse or watch. Source code: https://github.com/Aniraku/Aniraku',
-  '> (AGPL-3.0).',
+  '> scores and airing schedules come from AniList. Browsing and watching need',
+  '> no account or payment; new account sign-ups are closed. Source code:',
+  '> https://github.com/zensobased/praisezen.cc (AGPL-3.0).',
   '',
   `Generated from the production content set on ${catalogUpdated}.`,
   '',
@@ -230,7 +230,7 @@ llmsLines.push(
   '',
   '## Notes',
   '',
-  '- Canonical host: https://www.aniraku.tech (HTTPS, www).',
+  '- Canonical host: https://praisezen.cc (HTTPS).',
   '- All sitemap URLs are prerendered HTML with self-referential canonicals.',
   '- `?ep=` watch query strings canonicalise to the base watch URL.',
   '- NSFW titles, account pages and search-result URLs are noindex.',

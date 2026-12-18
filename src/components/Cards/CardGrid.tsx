@@ -8,27 +8,24 @@ import { Anime } from "../../hooks/animeInterface";
 // centered container (matches original app pattern).
 export const StyledCardGrid = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-  /* Rows breathe more than columns: each card carries a two-line title and
-     meta under the poster. */
-  gap: 2.25rem 1.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
   width: 100%;
-  padding: 0 0 2rem;
+  padding: 0 0 1rem;
   margin-inline: auto;
 
-  @media (max-width: 1350px) {
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    gap: 1.75rem 1.25rem;
+  @media (min-width: 1600px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.6rem 1.1rem;
   }
 
-  @media (max-width: 800px) {
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-    gap: 1.4rem 0.9rem;
+  @media (max-width: 900px) {
+    gap: 1.3rem 0.8rem;
   }
 
-  @media (max-width: 450px) {
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-    gap: 1.15rem 0.7rem;
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 0.65rem;
   }
 `;
 

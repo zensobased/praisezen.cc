@@ -8,10 +8,15 @@ import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 
 const TabsRow = styled.div`
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   min-width: 0;
+
+  @media (max-width: 720px) {
+    justify-content: flex-start;
+  }
 `;
 
 /* Only the narrowest phones scroll the tabs; the padding keeps the focus
@@ -31,87 +36,71 @@ const ScrollableTabContainer = styled.div`
 
 const TabsContainer = styled.div`
   display: flex;
-  gap: 1.75rem;
+  gap: 0.1rem;
+  align-items: center;
   width: max-content;
-
-  @media (max-width: 560px) {
-    gap: 1.15rem;
-  }
+  padding: 0.2rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
 `;
 
-/* Text tab, no track and no pill: the active sort is set in full ink and
-   marked by an ember underline that grows in from the left. */
+/* Pill tab — the active sort gets the white Miruro-style pill. */
 const Tab = styled.button<{ $isActive: boolean }>`
-  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 2.5rem;
-  padding: 0;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0 0.85rem;
   margin: 0;
   font-family: var(--app-font-family);
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 0.8rem;
+  font-weight: 500;
   white-space: nowrap;
   color: ${({ $isActive }) =>
-    $isActive ? 'var(--global-text)' : 'var(--global-text-muted)'};
+    $isActive ? '#080808' : 'var(--global-text-muted)'};
   cursor: pointer;
-  background: none;
+  background: ${({ $isActive }) => ($isActive ? '#f5f5f5' : 'transparent')};
   border: 0;
-  transition: color 0.18s ease;
-
-  &::after {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: 0.4rem;
-    left: 0;
-    height: 2px;
-    background-color: var(--primary-accent);
-    border-radius: 2px;
-    transform: scaleX(${({ $isActive }) => ($isActive ? 1 : 0)});
-    transform-origin: left;
-    transition: transform 0.24s
-      var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
-  }
+  border-radius: 999px;
+  transition: color 0.16s ease, background 0.16s ease;
 
   &:hover {
-    color: var(--global-text);
+    color: ${({ $isActive }) =>
+      $isActive ? '#080808' : 'var(--global-text)'};
+    background: ${({ $isActive }) =>
+      $isActive ? '#f5f5f5' : 'rgba(255, 255, 255, 0.06)'};
   }
   &:focus-visible {
     outline: 2px solid var(--primary-accent);
     outline-offset: 2px;
-    border-radius: 4px;
   }
 
   @media (pointer: coarse) {
-    min-height: 2.75rem;
-  }
-  @media (max-width: 560px) {
-    font-size: 0.9rem;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    &::after {
-      transition: none;
-    }
+    min-height: 2.35rem;
   }
 `;
 
 const Pager = styled.div`
   display: flex;
   flex: 0 0 auto;
-  gap: 0.1rem;
+  gap: 0.05rem;
   align-items: center;
+  min-height: 2.4rem;
+  padding: 0.15rem 0.35rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
 `;
 
 const PageButton = styled.button`
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.9rem;
+  height: 1.9rem;
   padding: 0;
   color: var(--global-text);
-  font-size: 1rem;
+  font-size: 0.95rem;
   cursor: pointer;
   background-color: transparent;
   border: 1px solid transparent;
@@ -122,8 +111,8 @@ const PageButton = styled.button`
     opacity 0.15s ease;
 
   &:hover:not(:disabled) {
-    background-color: var(--global-button-hover-bg);
-    border-color: var(--line-soft);
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: transparent;
   }
   &:active:not(:disabled) {
     transform: scale(0.94);

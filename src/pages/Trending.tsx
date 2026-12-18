@@ -764,9 +764,9 @@ const Trending = () => {
   const ranked = useMemo(() => leaderboard.slice(1), [leaderboard]);
 
   useSeo({
-    title: 'Trending Anime — Most Popular This Season | Aniraku',
+    title: 'Trending Anime — Most Popular This Season | Zen',
     description:
-      'Browse the top trending anime by season and year on Aniraku. Discover the most popular airing, upcoming, and classic titles — watch online free in HD with subtitles and dubs.',
+      'Browse the top trending anime by season and year on Zen. Discover the most popular airing, upcoming, and classic titles — watch online free in HD with subtitles and dubs.',
     canonicalPath: '/trending',
     jsonLd: breadcrumbLd('Trending', '/trending'),
   });
@@ -874,7 +874,7 @@ const Trending = () => {
   return (
     <Page className='pageShell animFadeIn'>
       <Intro className='pageIntro'>
-        <p className='pageKicker'>Aniraku chart</p>
+        <p className='pageKicker'>Zen chart</p>
         <h1 className='pageTitle'>
           Trending
           <span>

@@ -17,24 +17,19 @@ import {
   usePreserveScrollOnReload,
   SettingsProvider,
 } from './index';
-import { AuthProvider } from './client/useAuth';
-// Mounted at the top of the router tree, wrapping the existing AniList
-// AuthProvider (the src/client/* one is off-limits).
+// Account state lives in the Supabase provider. External AniList/MAL
+// linking and new account sign-ups are not offered.
 import { AuthProvider as SupabaseAuthProvider } from './providers/AuthProvider';
 import ReactGA from 'react-ga4';
 import { initDevtoolsTaunt } from './lib/devtoolsTaunt';
 import { runNewEpisodeNotifications, subscribeToSession } from './lib/sync';
 import { Toaster } from './components/Toaster';
-import { InstallPrompt } from './components/InstallPrompt';
 // Floating episode-download pills (progress + cancel, bottom-left).
 import DownloadStack from './components/DownloadStack';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 // Bottom navigation, mounted next to the Navbar in the router tree.
 // Route-based hide rules live inside the component.
 import BottomNav from './components/Navigation/BottomNav';
-// Support modal behind the navbar heart (event-driven via
-// `aniraku:open-support`; also auto-prompts after 30 min active time).
-import SupportPrompt from './components/SupportPrompt';
 import './components/global-chrome.css';
 // Global crash boundary (wraps everything below the nav so a caught crash
 // still leaves the navbar alive for the resetKey route change), the AniList
@@ -79,9 +74,6 @@ const Cookies = lazy(() => import('./pages/Cookies'));
 // URLs and are lazy like the rest of the static pages.
 const About = lazy(() => import('./pages/About'));
 const Faq = lazy(() => import('./pages/Faq'));
-// MAL/AniList OAuth landing page (Aniraku port;
-// providers redirect to /sync/callback with ?code=&state=).
-const SyncCallback = lazy(() => import('./pages/SyncCallback'));
 
 function RouteFallback() {
   return (
@@ -182,7 +174,6 @@ function App() {
     <>
       <Router>
         <SupabaseAuthProvider>
-        <AuthProvider>
           <ThemeProvider>
             <SettingsProvider>
               <Navbar />
@@ -198,7 +189,6 @@ function App() {
               <AppErrorBoundary>
               <GlobalShortcutsBridge />
               <ShortcutsPopup />
-              <SupportPrompt />
               <ScrollToTop />
               <TrackPageViews />
               <div className='appMain' style={{ minHeight: '35rem' }}>
@@ -251,12 +241,12 @@ function App() {
                     path='/profile/settings'
                     element={<Navigate to='/settings' replace />}
                   />
-                  {/* Wave C — Library Sync OAuth return (Aniraku
-                      /sync/callback, App.jsx:187) */}
-                  <Route path='/sync/callback' element={<SyncCallback />} />
-                  {/* Wave A auth routes (Aniraku Supabase layer port) */}
+                  {/* Account creation and external library connections are closed;
+                      old links land back on the home page. */}
+                  <Route path='/signup' element={<Navigate to='/' replace />} />
+                  <Route path='/sync/callback' element={<Navigate to='/' replace />} />
+                  {/* Sign-in is for existing accounts only. */}
                   <Route path='/login' element={<Auth mode='login' />} />
-                  <Route path='/signup' element={<Auth mode='signup' />} />
                   <Route
                     path='/auth/forgot-password'
                     element={<Auth mode='forgot' />}
@@ -289,12 +279,9 @@ function App() {
               <Toaster />
               {/* in-flight episode downloads: progress pills, bottom-left */}
               <DownloadStack />
-              {/* Chrome/Android install pill (beforeinstallprompt) */}
-              <InstallPrompt />
               </AppErrorBoundary>
             </SettingsProvider>
           </ThemeProvider>
-        </AuthProvider>
         </SupabaseAuthProvider>
       </Router>
     </>

@@ -9,9 +9,6 @@ import { getUpcomingSeason } from '../lib/upcomingSeason';
 //   Aniraku mirror in production (the deployed browser supplies the
 //   Origin/Referer/UA). Localhost uses the Vite proxy because its Origin
 //   is not the Aniraku one. No Pages Function invocation is spent here.
-//   Library writes (progress / scores / import / export) go through the
-//   Aniraku Backend (`/api/v1/sync*`, `/api/v1/import|export/*`) which owns
-//   the OAuth tokens and applies its own provider pacing.
 // - Episodes metadata: Aniraku Backend (AniZip + TMDB merge)
 // - Streaming: Aniraku Backend (POST /api/v1/stream, GET /api/v1/servers)
 

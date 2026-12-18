@@ -1,5 +1,5 @@
 # =============================================================
-# robots.txt for Aniraku — https://www.aniraku.tech
+# robots.txt for Zen — https://praisezen.cc
 # Last updated: 2026-12-14
 #
 # Policy: crawl everything that is public. Private and account-only
@@ -23,7 +23,7 @@ Disallow: /api/
 
 # =============================================================
 # AI / LLM search and answer engines — explicitly allowed so
-# Aniraku pages can be cited by AI search (GEO/AEO). These are
+# Zen pages can be cited by AI search (GEO/AEO). These are
 # user/search agents, not bulk training crawlers.
 # =============================================================
 
@@ -53,7 +53,7 @@ Allow: /
 
 # =============================================================
 # AI training / data-collection crawlers — blocked. AI SEARCH
-# agents above stay allowed so citations still link to Aniraku;
+# agents above stay allowed so citations still link to Zen;
 # these groups only cover bulk training and corpus building.
 # =============================================================
 
@@ -123,4 +123,4 @@ Disallow: /
 # =============================================================
 # Sitemaps
 # =============================================================
-Sitemap: https://www.aniraku.tech/sitemap.xml
+Sitemap: https://praisezen.cc/sitemap.xml

@@ -2,7 +2,7 @@
 
 Last updated September 2026.
 
-We run Aniraku at [www.aniraku.tech](https://www.aniraku.tech). Here's what happens with your data.
+We run Zen at [praisezen.cc](https://praisezen.cc). Here's what happens with your data.
 
 ## What we collect
 
@@ -67,4 +67,4 @@ If we update this policy, we'll note it here. Using the site after changes means
 
 ## Questions?
 
-Open an issue on [GitHub](https://github.com/Aniraku/Aniraku/issues) or find us on [Discord](https://discord.gg/aniraku).
+Open an issue on [GitHub](https://github.com/zensobased/praisezen.cc/issues).

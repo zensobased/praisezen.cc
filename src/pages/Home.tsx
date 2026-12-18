@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import styled from 'styled-components';
-import { FaBullhorn } from 'react-icons/fa';
+import { IoChevronForward } from 'react-icons/io5';
 import {
   fetchTrendingAnime,
   fetchPopularAnime,
@@ -31,10 +31,9 @@ import { useSeo } from '../utils/seo';
 // (Hentai-genre rule, default OFF → hidden). Sync payloads stay unfiltered.
 import { filterAdult, useNsfw } from '../hooks/useNsfw';
 
-//   sr-only h1 → simpleLayout [hero, genre rail, continue watching,
-//   contentSidebarLayout [mainContent: tabs block (banner + tabs + grid),
-//   sidelist row (JUST FINISHED / TOP MOVIES); side: TOP AIRING, ad slot,
-//   UPCOMING (megaphone)]]
+//   sr-only h1 → simpleLayout [hero, tabs block (heading + tabs + grid),
+//   TOP AIRING, UPCOMING, continue watching, JUST FINISHED, TOP MOVIES,
+//   genre chips] — the Miruro-style full-width rail stack.
 
 const SimpleLayout = styled.div`
   display: flex;
@@ -67,76 +66,39 @@ const TabsRoot = styled.div`
   gap: 1.25rem;
 `;
 
-/* Title and sort tabs read as one control group. Phones stack them; from
-   tablet up the tabs sit on the title's line and the pager takes the far
-   edge, mirroring where "View all" sits on the rails above. */
+/* Miruro-style section head: heading with chevron on the left, pill tabs +
+   pager on the right. Phones wrap the tab row underneath the heading. */
 const TabsHeader = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
 
-  @media (min-width: 768px) {
-    flex-flow: row wrap;
-    gap: 0.5rem 2rem;
-    align-items: center;
+  @media (max-width: 720px) {
+    align-items: flex-start;
+  }
+`;
 
-    > div {
-      flex: 1 1 18rem;
-    }
+const SectionHeading = styled.h2`
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  margin: 0;
+  font-size: clamp(1.2rem, 1.8vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--global-text);
+
+  svg {
+    margin-top: 0.12em;
+    font-size: 1.05rem;
+    color: var(--global-text-muted);
   }
 `;
 
 const GridSection = styled.section`
   padding: 0;
-  border-radius: var(--radius-md);
-`;
-
-/* Full-width single-column rail stack — no side rail, every section gets
-   the page's whole width (cinema rails). */
-const ContentSidebarLayout = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-  width: 100%;
-
-  @media (max-width: 500px) {
-    gap: 2rem;
-  }
-`;
-
-const MainContent = styled.div`
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 1.5rem;
-  min-width: 0;
-`;
-
-/* Just Finished / Top Movies: full-width stacked rails. */
-const SideListRow = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-  width: 100%;
-  /* Skip off-screen rail layout/paint on low-power phones. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 680px;
-`;
-
-/* Top Airing / Upcoming / Schedule: full-width stacked rails. */
-const Side = styled.aside`
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-  width: 100%;
-  min-width: 0;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 720px;
-`;
-
-const MegaPhone = styled(FaBullhorn)`
-  font-size: 1.2rem;
-  transform: rotate(-25deg);
 `;
 
 // NEWEST tab = latest episodes (AniList airingSchedules, deduped by anime),
@@ -158,6 +120,11 @@ const TAB_FETCHERS: Record<
 };
 
 const TAB_KEYS = ['newest', 'popular', 'topRated'];
+const TAB_HEADINGS: Record<string, string> = {
+  newest: 'Latest Episodes',
+  popular: 'Popular Anime',
+  topRated: 'Top Rated Anime',
+};
 const TAB_TTL = 900000; // live tab cache window: 15 minutes
 
 // Below-fold rails + background loops never block first paint: idle
@@ -380,20 +347,20 @@ const Home = () => {
   }, [activeTab, page, perPage]);
 
   useSeo({
-    title: 'Aniraku — Free Anime Streaming | Watch Sub & Dub Online',
+    title: 'Zen — Free Anime Streaming | Watch Sub & Dub Online',
     description:
-      'Watch anime online for free on Aniraku. Stream the latest anime episodes in HD with subtitles and dubs. Browse top airing, most popular, and trending anime series and movies.',
+      'Watch anime online for free on Zen. Stream the latest anime episodes in HD with subtitles and dubs. Browse top airing, most popular, and trending anime series and movies.',
     canonicalPath: '/',
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      name: 'Aniraku — Free Anime Streaming | Watch Sub & Dub Online',
-      url: 'https://www.aniraku.tech/',
+      name: 'Zen — Free Anime Streaming | Watch Sub & Dub Online',
+      url: 'https://praisezen.cc/',
       inLanguage: 'en-US',
       isPartOf: {
         '@type': 'WebSite',
-        name: 'Aniraku',
-        url: 'https://www.aniraku.tech',
+        name: 'Zen',
+        url: 'https://praisezen.cc',
       },
     },
   });
@@ -468,7 +435,7 @@ const Home = () => {
 
   return (
     <>
-      <VisuallyHidden>Aniraku - Watch Anime Online Free</VisuallyHidden>
+      <VisuallyHidden>Zen - Watch Anime Online Free</VisuallyHidden>
       {/* One container entrance (same utility Trending/Schedule use) so the
           skeleton→content swap isn't a hard cut on the most-visited page. */}
       <SimpleLayout className='animFadeIn'>
@@ -478,76 +445,72 @@ const Home = () => {
           <HomeCarousel data={heroList} loading={heroLoading} />
         )}
 
-        <BrowseStrip />
+        <TabsRoot>
+          <TabsHeader>
+            <SectionHeading>
+              {TAB_HEADINGS[activeTab] ?? 'Explore the catalog'}
+              <IoChevronForward aria-hidden='true' />
+            </SectionHeading>
+            <HomeTabs
+              activeTab={activeTab}
+              onTabChange={handleTabChange}
+              page={page}
+              onPageChange={setPage}
+              hasNextPage={hasNextPage}
+            />
+          </TabsHeader>
+          <GridSection>
+            {tabLoading ? (
+              <StyledCardGrid>
+                {Array.from({ length: perPage }, (_, index) => (
+                  <SkeletonCard key={index} />
+                ))}
+              </StyledCardGrid>
+            ) : tabList.length > 0 ? (
+              <CardGrid
+                animeData={tabList}
+                hasNextPage={hasNextPage}
+                onLoadMore={() => {}}
+                posterOnly
+              />
+            ) : null}
+          </GridSection>
+        </TabsRoot>
+
+        <SidePanel
+          title='Top Airing'
+          animeData={heroList}
+          loading={heroLoading}
+          ranked
+          listPath='/search?status=RELEASING&sort=POPULARITY_DESC'
+        />
+
+        <SidePanel
+          title='Upcoming'
+          animeData={upcomingList}
+          loading={upcomingPanelLoading}
+          listPath={upcomingPath}
+        />
 
         {/* Live gates this on settings.watchOnHome === 'Show' (setting not
             available locally — always rendered, reported). */}
         <EpisodeCard />
 
-        <ContentSidebarLayout>
-          <Side>
-            <SidePanel
-              title='Top Airing'
-              animeData={heroList}
-              loading={heroLoading}
-              listPath='/search?status=RELEASING&sort=POPULARITY_DESC'
-            />
-            <SidePanel
-              title='Upcoming'
-              animeData={upcomingList}
-              loading={upcomingPanelLoading}
-              icon={<MegaPhone />}
-              listPath={upcomingPath}
-            />
-          </Side>
+        <SidePanel
+          title='Just Finished'
+          animeData={finishedList}
+          loading={finishedPanelLoading}
+          listPath={justFinishedPath}
+        />
 
-          <MainContent>
-            <TabsRoot>
-              <TabsHeader>
-                <h2 className='railTitle'>Explore the catalog</h2>
-                <HomeTabs
-                  activeTab={activeTab}
-                  onTabChange={handleTabChange}
-                  page={page}
-                  onPageChange={setPage}
-                  hasNextPage={hasNextPage}
-                />
-              </TabsHeader>
-              <GridSection>
-                {tabLoading ? (
-                  <StyledCardGrid>
-                    {Array.from({ length: perPage }, (_, index) => (
-                      <SkeletonCard key={index} />
-                    ))}
-                  </StyledCardGrid>
-                ) : tabList.length > 0 ? (
-                  <CardGrid
-                    animeData={tabList}
-                    hasNextPage={hasNextPage}
-                    onLoadMore={() => {}}
-                    posterOnly
-                    showSummary
-                  />
-                ) : null}
-              </GridSection>
-            </TabsRoot>
+        <SidePanel
+          title='Top Movies'
+          animeData={moviesList}
+          loading={moviesPanelLoading}
+          listPath='/search?format=MOVIE&sort=SCORE_DESC'
+        />
 
-            <SideListRow>
-              <SidePanel
-                title='Just Finished'
-                animeData={finishedList}
-                loading={finishedPanelLoading}
-                listPath={justFinishedPath}
-              />
-              <SidePanel
-                title='Top Movies'
-                animeData={moviesList}
-                loading={moviesPanelLoading}
-                listPath='/search?format=MOVIE&sort=SCORE_DESC'
-              />
-            </SideListRow>
-          </MainContent>
-        </ContentSidebarLayout>
+        <BrowseStrip />
       </SimpleLayout>
     </>
   );

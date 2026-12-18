@@ -6,7 +6,7 @@
 //   useSeo({
 //     title: 'Schedule — ... | Aniraku',
 //     description: '...',
-//     canonicalPath: '/schedule',      // → https://www.aniraku.tech/schedule
+//     canonicalPath: '/schedule',      // → https://praisezen.cc/schedule
 //     jsonLd: breadcrumbLd('Schedule', '/schedule'),
 //     noindex: false,                   // optional robots noindex
 //   });
@@ -22,7 +22,7 @@
 import { useEffect } from 'react';
 
 /** Canonical site origin — visible/canonical brand domain. */
-export const SITE_URL = 'https://www.aniraku.tech';
+export const SITE_URL = 'https://praisezen.cc';
 
 export interface SeoOptions {
   /** Document title + <title> + og:title + twitter:title + meta[name=title]. */

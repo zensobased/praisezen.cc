@@ -12,9 +12,9 @@ const sections = [
 
 const Dmca = () => {
   useSeo({
-    title: 'Copyright & DMCA Notices | Aniraku',
+    title: 'Copyright & DMCA Notices | Zen',
     description:
-      'Copyright and DMCA notices for Aniraku — how to submit a copyright concern or community-content report, and how reviews and counter-notices work.',
+      'Copyright and DMCA notices for Zen — how to submit a copyright concern or community-content report, and how reviews and counter-notices work.',
     canonicalPath: '/dmca',
     jsonLd: breadcrumbLd('Copyright & DMCA', '/dmca'),
   });
@@ -24,20 +24,20 @@ const Dmca = () => {
       title='Copyright & DMCA'
       eyebrow='Copyright & content reports'
       revision='August 29, 2026'
-      intro='This page explains how to report a copyright concern or community-content issue to the Aniraku project. It is written for transparency and intake; it is not a promise that every notice creates a legal obligation in every jurisdiction.'
+      intro='This page explains how to report a copyright concern or community-content issue to the Zen project. It is written for transparency and intake; it is not a promise that every notice creates a legal obligation in every jurisdiction.'
       sections={sections}
     >
-      <h2 id='scope'>1. What Aniraku controls</h2>
-      <p>Aniraku is an open-source discovery and playback client. It uses third-party metadata and source-resolution paths; it does not intentionally host or maintain a permanent library of episode files on Aniraku servers. We cannot delete a file from an unrelated third-party host through a Aniraku notice.</p>
-      <p>When a valid concern identifies a specific Aniraku-controlled page, metadata record, resolver path, comment, profile, or other project-controlled surface, we can review what the client or service exposes and may restrict, correct, or remove that surface where appropriate.</p>
+      <h2 id='scope'>1. What Zen controls</h2>
+      <p>Zen is an open-source discovery and playback client. It uses third-party metadata and source-resolution paths; it does not intentionally host or maintain a permanent library of episode files on Zen servers. We cannot delete a file from an unrelated third-party host through a Zen notice.</p>
+      <p>When a valid concern identifies a specific Zen-controlled page, metadata record, resolver path, comment, profile, or other project-controlled surface, we can review what the client or service exposes and may restrict, correct, or remove that surface where appropriate.</p>
 
       <h2 id='notice'>2. What to include in a copyright notice</h2>
-      <p>Send a notice to <a href='mailto:sho.islam0311@proton.me'>sho.islam0311@proton.me</a>. This inbox is for Aniraku-controlled pages, metadata, resolver paths, and community content. It cannot remove files from an unrelated third-party host. If email delivery is unavailable, use a private contact route from the project maintainers; do not post personal legal documents or private contact information in a public GitHub issue.</p>
+      <p>Send a notice to <a href='mailto:sho.islam0311@proton.me'>sho.islam0311@proton.me</a>. This inbox is for Zen-controlled pages, metadata, resolver paths, and community content. It cannot remove files from an unrelated third-party host. If email delivery is unavailable, use a private contact route from the project maintainers; do not post personal legal documents or private contact information in a public GitHub issue.</p>
       <p>A useful notice should include all of the following:</p>
       <ol>
         <li>Your name, organization, and contact information.</li>
         <li>A description or identification of the copyrighted work you represent.</li>
-        <li>The exact Aniraku URL, title, anime ID, episode reference, or comment URL at issue. Screenshots may help, but a screenshot alone is not a precise location.</li>
+        <li>The exact Zen URL, title, anime ID, episode reference, or comment URL at issue. Screenshots may help, but a screenshot alone is not a precise location.</li>
         <li>A good-faith statement that the challenged use is not authorized by the copyright owner, its agent, or the law.</li>
         <li>A statement that the information is accurate and, where applicable, that you are authorized to act for the owner.</li>
         <li>Your physical or electronic signature.</li>
@@ -45,14 +45,14 @@ const Dmca = () => {
       <p>Do not send passwords, payment details, identity documents, or unrelated private information. Use a professional contact address and redact sensitive material unless it is genuinely needed for review.</p>
 
       <h2 id='review'>3. Review and response</h2>
-      <p>We may acknowledge receipt, request missing information, compare the report with the relevant project data, and take proportionate action. Possible actions include correcting or hiding a metadata link, restricting a resolver path, removing community content, or explaining why the reported material is not controlled by Aniraku. A notice sent to this inbox is not automatically a notice to a third-party provider or a substitute for that provider’s own reporting process.</p>
+      <p>We may acknowledge receipt, request missing information, compare the report with the relevant project data, and take proportionate action. Possible actions include correcting or hiding a metadata link, restricting a resolver path, removing community content, or explaining why the reported material is not controlled by Zen. A notice sent to this inbox is not automatically a notice to a third-party provider or a substitute for that provider’s own reporting process.</p>
       <p>We cannot guarantee a response time, a particular remedy, or removal from third-party hosts. Repeat, fraudulent, incomplete, or abusive notices may be declined. When appropriate, we may preserve records needed to investigate abuse or comply with law.</p>
 
       <h2 id='counter'>4. Counter-notices</h2>
-      <p>If a Aniraku-controlled page or community item was restricted in error, you may reply with the specific material, the reason you believe the action was mistaken, your contact information, and any statement or signature required by the law that applies to your situation. A counter-notice may be shared with the reporting party where required or appropriate. A formal DMCA counter-notice can carry legal consequences, so obtain qualified legal advice before submitting one.</p>
+      <p>If a Zen-controlled page or community item was restricted in error, you may reply with the specific material, the reason you believe the action was mistaken, your contact information, and any statement or signature required by the law that applies to your situation. A counter-notice may be shared with the reporting party where required or appropriate. A formal DMCA counter-notice can carry legal consequences, so obtain qualified legal advice before submitting one.</p>
 
       <h2 id='community'>5. Community and safety reports</h2>
-      <p>For harassment, threats, spam, doxxing, malware, or other community violations, use the <a href='https://github.com/Aniraku/Aniraku/issues' target='_blank' rel='noreferrer'>Aniraku issue tracker</a> with the relevant URL and a concise description. Read the <a href='/community-guidelines'>Community Guidelines</a> first. Emergency or immediate safety concerns should be reported to the appropriate local emergency or law-enforcement service; Aniraku is not an emergency-response channel.</p>
+      <p>For harassment, threats, spam, doxxing, malware, or other community violations, use the <a href='https://github.com/zensobased/praisezen.cc/issues' target='_blank' rel='noreferrer'>Zen issue tracker</a> with the relevant URL and a concise description. Read the <a href='/community-guidelines'>Community Guidelines</a> first. Emergency or immediate safety concerns should be reported to the appropriate local emergency or law-enforcement service; Zen is not an emergency-response channel.</p>
     </LegalPage>
   );
 };

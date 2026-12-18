@@ -1,4 +1,4 @@
-// src/pages/Faq.tsx — Aniraku FAQ (SEO/GEO page).
+// src/pages/Faq.tsx — Zen FAQ (SEO/GEO page).
 //
 // Why this page exists: AI answer engines (AI Overviews, Perplexity,
 // ChatGPT Search, Gemini) quote definitional sentences and Q/A pairs
@@ -15,14 +15,12 @@
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { useSeo, breadcrumbLd } from '../utils/seo';
-// Donation methods shared with the navbar-heart SupportPrompt modal.
-import { PATREON_URL } from '../lib/support';
 // Single source of truth: the build-time prerenderer reads this same file,
 // so the visible Q/A pairs and the FAQPage JSON-LD can never drift apart.
 import faqs from '../data/faqs.json';
 
-const GITHUB_URL = 'https://github.com/Aniraku/Aniraku';
-const GITHUB_ISSUES_URL = 'https://github.com/Aniraku/Aniraku/issues';
+const GITHUB_URL = 'https://github.com/zensobased/praisezen.cc';
+const GITHUB_ISSUES_URL = 'https://github.com/zensobased/praisezen.cc/issues';
 
 interface FaqItem {
   id: string;
@@ -130,7 +128,7 @@ const FaqItemCard = styled.section`
   }
 `;
 
-const Support = styled.footer`
+const HelpLinks = styled.footer`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -168,9 +166,9 @@ const Support = styled.footer`
 
 const Faq = () => {
   useSeo({
-    title: 'Frequently Asked Questions — Aniraku',
+    title: 'Frequently Asked Questions — Zen',
     description:
-      'Answers to common questions about Aniraku: what it is, whether it is free and safe, English sub and dub support, where the data comes from, devices, privacy and how to report a broken video.',
+      'Answers to common questions about Zen: what it is, whether it is free and safe, English sub and dub support, where the data comes from, devices, privacy and how to report a broken video.',
     canonicalPath: '/faq',
     jsonLd: [
       breadcrumbLd('Frequently Asked Questions', '/faq'),
@@ -194,7 +192,7 @@ const Faq = () => {
       <HeaderCard>
         <h1>Frequently Asked Questions</h1>
         <p>
-          Quick answers about Aniraku — what the site is, how it stays free,
+          Quick answers about Zen — what the site is, how it stays free,
           which languages it streams, where the data comes from and how to
           report a problem. Everything below applies to the whole site; the
           <Link to='/about'> About page</Link> has the longer version.
@@ -217,7 +215,7 @@ const Faq = () => {
         ))}
       </FaqList>
 
-      <Support>
+      <HelpLinks>
         <p>
           Still stuck? Product bugs and broken sources are tracked publicly, and
           copyright notices have their own process.
@@ -228,13 +226,10 @@ const Faq = () => {
         <Link to='/dmca'>DMCA &amp; copyright</Link>
         <Link to='/privacy'>Privacy policy</Link>
         <Link to='/terms'>Terms</Link>
-        <a href={PATREON_URL} target='_blank' rel='noreferrer'>
-          Support Aniraku
-        </a>
         <a href={GITHUB_URL} target='_blank' rel='noreferrer'>
           Source code
         </a>
-      </Support>
+      </HelpLinks>
     </Page>
   );
 };

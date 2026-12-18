@@ -26,10 +26,6 @@ export {
   SettingsProvider,
   useSettings,
 } from './components/Profile/SettingsProvider';
-// WatchingAnilist is NOT re-exported here: its tree pulls @apollo/client
-// into the eager bundle (see Client note below), and no eager module uses
-// it. Import it directly by path if it ever remounts.
-
 // * ==== Hooks ====
 // API and other functionality
 export * from './hooks/useApi';
@@ -38,12 +34,6 @@ export * from './hooks/useScroll';
 export * from './hooks/useTIme';
 export * from './hooks/useFilters';
 export * from './hooks/useCountdown';
-
-// * ==== Client ====
-// NOTE: Apollo GraphQL (client/*) is intentionally NOT re-exported here —
-// @apollo/client is ~110KB and only the (currently unmounted)
-// WatchingAnilist list view needs it. Import client modules directly by
-// path so the library never lands in the initial bundle.
 
 // * ==== Pages ====
 // NOTE: pages are intentionally NOT re-exported here. Every page is loaded

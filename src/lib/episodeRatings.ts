@@ -1,18 +1,11 @@
-// Episode ratings transport: fetch own ratings, save an episode rating, and
-// update the provider-level score.
-//   - Bearer auth uses the Supabase session. The auth helper is duplicated
-//     from lib/sync.ts so that module's export surface stays untouched;
-//     this is a new file.
+// Episode ratings transport: fetch own ratings and save an episode rating.
+//   - Bearer auth uses the Supabase session.
 //   - GET  ${API_BASE}/api/v1/anime/{id}/ratings           (own ratings)
 //   - POST ${API_BASE}/api/v1/anime/{id}/episode/{ep}/rating  {score}
-//   - PUT  ${API_BASE}/api/v1/sync/score  {provider, animeId, score}
-//     (both MAL and AniList only support an anime-level score, so the
-//     average of the user's episode ratings becomes the pushed score).
 // Guests keep ratings in localStorage under the
 // `aniraku-episode-ratings-{animeId}` key.
 import { supabase } from './supabase';
 import { API_BASE } from './apiBase';
-import { meanRating } from './ratingScore';
 
 export const EPISODE_RATINGS_LS_KEY = 'aniraku-episode-ratings';
 
@@ -25,12 +18,6 @@ export function normalizeScore(score: unknown): number | null {
   const n = Math.round(Number(score));
   if (!Number.isInteger(n) || n < 1 || n > 10) return null;
   return n;
-}
-
-/** Mean of a ratings map, rounded to the nearest integer (provider score). */
-export function averageRating(ratings: Record<number | string, number>): number | null {
-  const mean = meanRating(ratings);
-  return mean === null ? null : Math.round(mean);
 }
 
 export function readGuestRatings(
@@ -147,30 +134,3 @@ export async function saveEpisodeRating(
   }
 }
 
-/**
- * Push a 1-10 anime score to a connected provider. Both MAL and AniList only
- * support an anime-level score — callers pass the average of the user's
- * episode ratings (see `averageRating`).
- */
-export async function updateSyncScore({
-  provider,
-  animeId,
-  score,
-}: {
-  provider: string;
-  animeId: number;
-  score: number;
-}): Promise<{ ok: boolean; error?: string }> {
-  try {
-    const res = await fetch(`${API_BASE}/api/v1/sync/score`, {
-      method: 'PUT',
-      headers: await authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ provider, animeId, score }),
-    });
-    if (res.ok) return { ok: true };
-    const data = (await res.json().catch(() => ({}))) as { error?: string } | null;
-    return { ok: false, error: data?.error || `HTTP ${res.status}` };
-  } catch (err) {
-    return { ok: false, error: (err as Error)?.message || 'network error' };
-  }
-}

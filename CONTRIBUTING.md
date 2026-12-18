@@ -31,12 +31,12 @@ A few files worth knowing about before you dive in:
 
 - **`src/App.tsx`** — every route is here. Pages are lazy-loaded with `React.lazy` so they code-split.
 - **`src/hooks/useApi.ts`** — the AniList GraphQL fetch wrapper, with a fallback to the backend proxy if CORS gets in the way. Also defines `ANIRAKU_API_BASE`.
-- **`src/providers/AuthProvider.tsx`** — Supabase auth state: sign-up, sign-in, session refresh, profile sync.
+- **`src/providers/AuthProvider.tsx`** — Supabase auth state: sign-in, password recovery, session refresh, profile sync.
 - **`src/lib/supabase.ts`** — the Supabase client.
 - **`src/lib/watchEvents.ts`** — the ONLY way watch history gets written (`recordWatchEvent`: both episode stores + timestamp + bookmark status, pause-aware).
 - **`src/lib/listStatus.ts`** — the six bookmark statuses (Watching → Completed → Rewatching…) and provider mappings.
 - **`src/lib/displayLanguage.ts`** — title/character display language resolution (slugs must never use this).
-- **`src/lib/sync.ts`** — Supabase transport: history merge engine, bookmarks, notifications, import/export runner.
+- **`src/lib/sync.ts`** — Supabase transport: history merge engine, bookmarks, notifications.
 - **`src/pages/Watch.tsx`** — the big one. Episode state, server pools (`serversSub`/`serversDub`), `${lang}:${name}` selection, language hide-rule + auto-fallback, fallback tracking, history recording, keyboard shortcuts (~2100 lines, take your time with it).
 - **`src/components/Watch/Video/Player.tsx`** — Artplayer setup, HLS/embed playback, candidate fallback chain, playing-source identity reports (~4600 lines).
 - **`src/components/Watch/Video/MediaSource.tsx`** — server/language picker (hide-absent-languages, AUTO badge), count pills, report modal (~1000 lines).
@@ -126,7 +126,7 @@ A quick checklist before you open one:
 
 ## Reporting bugs
 
-Use the [bug report template](https://github.com/Aniraku/Aniraku/issues/new?template=bug_report.yml). Include what browser and device you're on, and if it's a playback issue, which anime and episode.
+Use the [bug report template](https://github.com/zensobased/praisezen.cc/issues/new?template=bug_report.yml). Include what browser and device you're on, and if it's a playback issue, which anime and episode.
 
 ## License
 

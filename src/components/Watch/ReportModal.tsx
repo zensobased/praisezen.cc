@@ -138,7 +138,7 @@ function openReportEmail(payload: ReportPayload): void {
     ``,
     `--- Add any extra notes above, then press Send. ---`,
   ].filter((l): l is string => l !== null);
-  const subject = `[Aniraku Report] ${payload.type ?? `issue`}${
+  const subject = `[Zen Report] ${payload.type ?? `issue`}${
     payload.episode !== undefined ? ` · ep ${payload.episode}` : ``
   }`;
   window.location.href = `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(

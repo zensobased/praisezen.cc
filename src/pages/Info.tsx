@@ -3562,10 +3562,10 @@ const Info: React.FC = () => {
       : '';
   useSeo({
     title: animeInfo
-      ? `${seoTitle} — Watch ${seoFormat} Online Free | Aniraku`
-      : 'Anime — Aniraku',
+      ? `${seoTitle} — Watch ${seoFormat} Online Free | Zen`
+      : 'Anime — Zen',
     description: animeInfo
-      ? `Watch ${seoTitle} online for free on Aniraku. ${seoFormat}${
+      ? `Watch ${seoTitle} online for free on Zen. ${seoFormat}${
           animeInfo.totalEpisodes
             ? ` · ${animeInfo.totalEpisodes} episodes`
             : ''
@@ -3589,7 +3589,7 @@ const Info: React.FC = () => {
               description:
                 seoFullPlot ||
                 seoPlot ||
-                `Watch ${seoTitle} online for free on Aniraku.`,
+                `Watch ${seoTitle} online for free on Zen.`,
               image: animeInfo.image || seoImage,
               isAccessibleForFree: true,
               ...(seoStudio
@@ -3614,12 +3614,12 @@ const Info: React.FC = () => {
               inLanguage: 'ja',
               provider: {
                 '@type': 'Organization',
-                name: 'Aniraku',
+                name: 'Zen',
                 url: SITE_URL,
               },
               isPartOf: {
                 '@type': 'WebSite',
-                name: 'Aniraku',
+                name: 'Zen',
                 url: SITE_URL,
               },
             },

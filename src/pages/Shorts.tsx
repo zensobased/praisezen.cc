@@ -74,9 +74,9 @@ const Shorts = () => {
   }, [activeId]);
 
   useSeo({
-    title: 'Shorts — Anime Trailers | Aniraku',
+    title: 'Shorts — Anime Trailers | Zen',
     description:
-      'Watch anime trailers and teasers in a fast vertical feed on Aniraku. Swipe through upcoming and airing series, then open the full title page to watch.',
+      'Watch anime trailers and teasers in a fast vertical feed on Zen. Swipe through upcoming and airing series, then open the full title page to watch.',
     canonicalPath: '/shorts',
     jsonLd: breadcrumbLd('Shorts', '/shorts'),
   });

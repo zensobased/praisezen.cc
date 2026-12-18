@@ -803,7 +803,7 @@ const HistoryCard = ({
 }: HistoryCardProps) => {
   // User-specific / transient route — keep crawlers out so the index
   // stays free of per-account duplicates.
-  useSeo({ title: 'Watch History — Aniraku', noindex: true });
+  useSeo({ title: 'Watch History — Zen', noindex: true });
   const [expanded, setExpanded] = useState(false);
   const handleRemove = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
@@ -968,10 +968,10 @@ const History = () => {
   const undoTimerRef = useRef<number | null>(null);
   const repushTimerRef = useRef<number | null>(null);
 
-  // Route sets `document.title = 'History · Aniraku'`.
+  // Route sets `document.title = 'History · Zen'`.
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'History · Aniraku';
+    document.title = 'History · Zen';
     return () => {
       document.title = previousTitle;
     };

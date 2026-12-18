@@ -2,6 +2,7 @@ import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { MdInfoOutline } from 'react-icons/md';
+import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import { FaRegCalendar, FaRegCirclePlay, FaStar } from 'react-icons/fa6';
 import { Swiper, SwiperSlide, useSwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperClass } from 'swiper';
@@ -26,38 +27,18 @@ const Wrapper = styled.div`
   width: 100vw;
   margin-top: calc(-1 * var(--shell-top));
   margin-left: calc(50% - 50vw);
-  height: min(84svh, 56rem);
-  min-height: 32rem;
+  height: min(78svh, 52rem);
+  min-height: 34rem;
   overflow: hidden;
   user-select: none;
-  transition: 0.4s ease-in-out;
-
-  /* The one ambient brand moment on the page: an ember glow rising from
-     the content corner, painted by the compositor. */
-  &::before {
-    content: '';
-    position: absolute;
-    left: -12%;
-    bottom: -35%;
-    z-index: var(--z-index-sticky, 4);
-    width: 62vw;
-    height: 52vh;
-    pointer-events: none;
-    background: radial-gradient(
-      50% 50% at 50% 50%,
-      rgb(255 92 61 / 14%),
-      transparent 70%
-    );
-    filter: blur(48px);
-    will-change: transform;
-  }
+  background: #080808;
 
   @media (max-width: 1000px) {
-    height: min(78svh, 44rem);
+    height: min(72svh, 42rem);
   }
   @media (max-width: 500px) {
-    height: min(70svh, 36rem);
-    min-height: 26rem;
+    height: min(66svh, 36rem);
+    min-height: 27rem;
   }
 `;
 
@@ -98,28 +79,31 @@ const DarkOverlay = styled.div`
   inset: 0;
   z-index: var(--z-index-above, 2);
   pointer-events: none;
-  /* Two quiet scrims: bottom-up fade into the page background, and a soft
-     left vignette behind the content column for text legibility. */
   background:
-    linear-gradient(0deg, var(--global-primary-bg) 4%, transparent 55%),
+    linear-gradient(
+      180deg,
+      rgba(8, 8, 8, 0) 36%,
+      rgba(8, 8, 8, 0.66) 72%,
+      #080808 100%
+    ),
     linear-gradient(
       90deg,
-      rgb(0 0 0 / 42%) 0%,
-      rgb(0 0 0 / 18%) 40%,
-      transparent 65%
+      rgb(0 0 0 / 62%) 0%,
+      rgb(0 0 0 / 24%) 44%,
+      transparent 72%
     );
 `;
 
 /* Shared cinematic side inset for the hero content column and CTAs. */
 const ContentDetails = styled.div`
   position: absolute;
-  bottom: clamp(9.5rem, 16vh, 12.5rem);
-  left: clamp(1.5rem, 4vw, 3.5rem);
+  bottom: clamp(8.7rem, 15vh, 11.5rem);
+  left: clamp(1.25rem, 3vw, 2.75rem);
   z-index: var(--z-index-sticky, 4);
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  max-width: min(40rem, 64%);
+  gap: 0.65rem;
+  max-width: min(42rem, 64%);
   padding: 0.5rem 0 0;
   overflow: hidden;
   transition:
@@ -127,14 +111,14 @@ const ContentDetails = styled.div`
     opacity 0.4s ease-in-out;
 
   @media (max-width: 1000px) {
-    bottom: 9rem;
+    bottom: 8.6rem;
     max-width: min(34rem, 88%);
   }
   @media (max-width: 500px) {
     right: 1.25rem;
-    bottom: 8rem;
+    bottom: 8.1rem;
     max-width: 100%;
-    max-height: 18rem;
+    max-height: 17rem;
     padding: 0;
   }
 `;
@@ -142,23 +126,22 @@ const ContentDetails = styled.div`
 const DetailsRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.75rem;
+  gap: 0.3rem 0.8rem;
   justify-content: flex-start;
   align-items: center;
 `;
 
-/* Quiet plain-text meta (★ 8.4 · TV · 24 eps) — no chip chrome. */
 const InfoItem = styled.span`
   display: flex;
   flex-shrink: 0;
   gap: 0.3rem;
   align-items: center;
-  font-size: clamp(0.8rem, 1.2vw, 0.9rem);
+  font-size: clamp(0.78rem, 1.15vw, 0.86rem);
   font-weight: 500;
-  color: var(--global-text-muted-strong);
+  color: var(--ink-soft);
 
   svg {
-    color: var(--primary-accent);
+    color: var(--global-text-muted);
   }
 `;
 
@@ -194,10 +177,10 @@ const DescriptionText = styled.p`
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  max-width: 46ch;
-  font-size: clamp(0.9rem, 1.35vw, 0.98rem);
-  line-height: 1.55;
-  color: var(--ink-soft);
+  max-width: 48ch;
+  font-size: clamp(0.86rem, 1.25vw, 0.94rem);
+  line-height: 1.58;
+  color: rgba(232, 232, 232, 0.82);
   text-align: left;
   text-overflow: ellipsis;
   white-space: normal;
@@ -218,17 +201,17 @@ const DescriptionText = styled.p`
 
 const ActionButtons = styled.div`
   position: absolute;
-  bottom: clamp(4.8rem, 9vh, 6.4rem);
-  left: clamp(1.5rem, 4vw, 3.5rem);
+  bottom: clamp(3.6rem, 7.3vh, 5rem);
+  left: clamp(1.25rem, 3vw, 2.75rem);
   z-index: var(--z-index-sticky, 4);
   display: flex;
-  gap: 0.65rem;
+  gap: 0.55rem;
   align-items: center;
   pointer-events: none;
 
   @media (max-width: 500px) {
     right: 1.25rem;
-    bottom: 2.5rem;
+    bottom: 2.15rem;
     gap: 0.5rem;
   }
 `;
@@ -240,37 +223,35 @@ const ActionButton = styled(Link)`
   gap: 0.5rem;
   align-items: center;
   justify-content: center;
-  height: 3rem;
-  padding: 0 1.45rem;
-  font-size: 0.92rem;
-  font-weight: 700;
+  height: 2.75rem;
+  padding: 0 1.25rem;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--global-text);
   text-align: center;
   text-decoration: none;
-  letter-spacing: 0.01em;
   pointer-events: auto;
   cursor: pointer;
-  background: rgba(244, 241, 234, 0.1);
-  border: 1px solid rgba(244, 241, 234, 0.18);
+  background: rgba(22, 22, 22, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: var(--radius-pill);
-  transition: transform 0.2s ease-in-out;
+  backdrop-filter: blur(12px);
+  transition: transform 0.2s ease-in-out, background 0.2s ease;
 
   &:active {
     transform: scale(0.97);
   }
-  /* Touch has no hover — gate the hover state behind a capability query so
-     a tap never leaves the chip stuck (mobile-native). */
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: var(--global-text-muted);
+      background: rgba(255, 255, 255, 0.14);
       transform: translateY(-1px);
     }
   }
 
   &[data-variant='primary'] {
-    color: var(--primary-accent-contrast);
-    background: var(--global-text);
-    border-color: var(--global-text);
+    color: #080808;
+    background: #f5f5f5;
+    border-color: #f5f5f5;
   }
 
   &[data-variant='primary']:active {
@@ -279,48 +260,106 @@ const ActionButton = styled(Link)`
 
   @media (hover: hover) and (pointer: fine) {
     &[data-variant='primary']:hover {
-      border-color: var(--global-text);
+      background: #ffffff;
+      border-color: #ffffff;
       transform: translateY(-1px);
     }
   }
 
+  &[data-variant='secondary'] {
+    width: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  &[data-variant='secondary'] span {
+    display: none;
+  }
+
   @media (max-width: 500px) {
-    flex: 1;
-    /* mobile pass: → 44px tap target for the hero Watch/Info CTAs */
     height: 2.75rem;
-    padding: 0 0.75rem;
-    font-size: 0.85rem;
+    padding: 0 1rem;
+    font-size: 0.82rem;
+  }
+
+  &[data-variant='secondary'] {
+    width: 2.75rem;
+    padding: 0;
   }
 `;
 
 const Pagination = styled.div`
   position: absolute;
-  right: clamp(1.5rem, 4vw, 3.5rem);
-  bottom: clamp(5.5rem, 9vh, 7.5rem);
+  right: clamp(1.25rem, 3vw, 2.75rem);
+  bottom: clamp(3.7rem, 7.5vh, 5.2rem);
   z-index: var(--z-index-sticky, 4);
   display: flex;
-  gap: 0.6rem;
-  align-items: center;
+  flex-direction: column;
+  gap: 0.7rem;
+  align-items: flex-end;
 
   @media (max-width: 500px) {
     right: 1.25rem;
-    bottom: 1rem;
+    bottom: 1.15rem;
     top: auto;
+    gap: 0.45rem;
+  }
+`;
+
+const PagerButtons = styled.div`
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+`;
+
+const PagerButton = styled.button`
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  color: #f5f5f5;
+  cursor: pointer;
+  background: rgba(20, 20, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  transition: color 0.18s ease, background 0.18s ease;
+
+  svg {
+    font-size: 1.05rem;
+  }
+
+  &:hover {
+    color: #080808;
+    background: #f5f5f5;
+  }
+  &:active {
+    transform: scale(0.94);
+  }
+  &:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 500px) {
+    width: 2.05rem;
+    height: 2.05rem;
   }
 `;
 
 /* Dash indicator row — the cinema-carousel signature. */
 const Dashes = styled.div`
   display: flex;
-  gap: 0.42rem;
+  gap: 0.35rem;
   align-items: center;
 `;
 
 const Dash = styled.span<{ $active: boolean }>`
-  width: ${({ $active }) => ($active ? '1.4rem' : '0.42rem')};
-  height: 0.42rem;
+  width: ${({ $active }) => ($active ? '1.55rem' : '0.55rem')};
+  height: 0.22rem;
   background: ${({ $active }) =>
-    $active ? '#f4f1ea' : 'rgb(255 255 255 / 40%)'};
+    $active ? '#f5f5f5' : 'rgb(255 255 255 / 34%)'};
   border-radius: var(--radius-pill);
   transition:
     width 0.25s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
@@ -410,11 +449,6 @@ const SlideDetails: FC<{ anime: Anime }> = ({ anime }) => {
       {anime.description && (
         <DescriptionText>{stripHtml(anime.description)}</DescriptionText>
       )}
-      {!!anime.studios?.length && (
-        <DetailsRow>
-          <InfoItem>{anime.studios[0]}</InfoItem>
-        </DetailsRow>
-      )}
     </ContentDetails>
   );
 };
@@ -472,7 +506,7 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ data = [] }) => {
         effect='fade'
         fadeEffect={{ crossFade: true }}
         speed={800}
-        autoplay={{ delay: 15000, disableOnInteraction: false }}
+        autoplay={{ delay: 9000, disableOnInteraction: false }}
         loop={slides.length > 1}
         keyboard={{ enabled: true }}
         slidesPerView='auto'
@@ -525,7 +559,9 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ data = [] }) => {
             <span>Play</span>
           </ActionButton>
           <ActionButton
+            data-variant='secondary'
             to={infoPathFor(active)}
+            aria-label={`More info about ${resolveDisplayTitle(active.title)}`}
             title={`Details ${resolveDisplayTitle(active.title)}`}
           >
             <MdInfoOutline size={20} />
@@ -535,7 +571,25 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ data = [] }) => {
       )}
 
       <Pagination className='heroPagination'>
-        {/* Dot indicators — clickable, the active dot stretches. */}
+        <PagerButtons>
+          <PagerButton
+            type='button'
+            aria-label='Previous slide'
+            title='Previous slide'
+            onClick={() => swiperRef.current?.slidePrev()}
+          >
+            <IoChevronBack aria-hidden='true' />
+          </PagerButton>
+          <PagerButton
+            type='button'
+            aria-label='Next slide'
+            title='Next slide'
+            onClick={() => swiperRef.current?.slideNext()}
+          >
+            <IoChevronForward aria-hidden='true' />
+          </PagerButton>
+        </PagerButtons>
+        {/* Dash indicators — clickable, the active dash stretches. */}
         <Dashes role='tablist' aria-label='Hero slides'>
           {slides.map((anime, idx) => (
             <Dash

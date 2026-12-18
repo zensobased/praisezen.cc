@@ -950,9 +950,9 @@ const Schedule = () => {
   const { nsfwEnabled } = useNsfw();
 
   useSeo({
-    title: 'Anime Schedule — Airing Calendar | Aniraku',
+    title: 'Anime Schedule — Airing Calendar | Zen',
     description:
-      'Check the latest anime airing schedule on Aniraku. Find out what anime episodes are airing today and this season, grouped by weekday and linked to each series.',
+      'Check the latest anime airing schedule on Zen. Find out what anime episodes are airing today and this season, grouped by weekday and linked to each series.',
     canonicalPath: '/schedule',
     jsonLd: breadcrumbLd('Schedule', '/schedule'),
   });

@@ -1,4 +1,4 @@
-// scripts/seo/pages.mjs — the indexable static surface of aniraku.tech.
+// scripts/seo/pages.mjs — the indexable static surface of praisezen.cc.
 //
 // One entry per route in src/App.tsx. `title`, `description`, `h1` and the
 // prose are the source used by scripts/prerender.mjs to build the HTML a
@@ -25,47 +25,47 @@ export const FAQS = faqs;
 export const STATIC_PAGES = [
   {
     path: '/',
-    title: 'Aniraku — Free Anime Streaming | Watch Sub & Dub Online',
+    title: 'Zen — Free Anime Streaming | Watch Sub & Dub Online',
     description:
-      'Watch anime online for free on Aniraku. Stream the latest anime episodes in HD with subtitles and dubs. Browse top airing, most popular, and trending anime series and movies.',
+      'Watch anime online for free on Zen. Stream the latest anime episodes in HD with subtitles and dubs. Browse top airing, most popular, and trending anime series and movies.',
     h1: 'Watch anime free — sub and dub, in HD',
     kicker: 'Free anime streaming',
-    lede: 'Aniraku is a free, open-source anime streaming site. Browse airing series, movies and complete classics, then watch in HD with subtitles or an English dub. No account is required.',
+    lede: 'Zen is a free, open-source anime streaming site. Browse airing series, movies and complete classics, then watch in HD with subtitles or an English dub. No account is required.',
     schema: 'WebPage',
     ogType: 'website',
     changefreq: 'daily',
     priority: '1.0',
     collection: 'trending',
-    collectionHeading: 'Most-watched anime on Aniraku',
+    collectionHeading: 'Most-watched anime on Zen',
     sections: [
       {
-        h2: 'What can you watch on Aniraku?',
+        h2: 'What can you watch on Zen?',
         html: '<p>The catalog is built from AniList metadata: currently airing TV anime, finished series, movies, OVAs, ONAs and specials. Every title page lists the synopsis, episode count, genres, score and airing status, and links to the episode player.</p>',
       },
       {
-        h2: 'Is Aniraku free to use?',
-        html: '<p>Yes. There is no subscription, no paywall and no payment details. An optional free account only syncs bookmarks, history and ratings across devices. Voluntary support on Patreon or USDT covers hosting and development and never unlocks features.</p>',
+        h2: 'Is Zen free to use?',
+        html: '<p>Yes. There is no subscription, no paywall and no payment details. An optional free account only syncs bookmarks, history and ratings across devices.</p>',
       },
       {
         h2: 'How does streaming work?',
-        html: '<p>Open a title, pick an episode, and Aniraku resolves the available playback sources for that episode. Subtitled and dubbed versions are listed separately whenever a source provides them. If one server is unavailable, the player offers the other available options.</p>',
+        html: '<p>Open a title, pick an episode, and Zen resolves the available playback sources for that episode. Subtitled and dubbed versions are listed separately whenever a source provides them. If one server is unavailable, the player offers the other available options.</p>',
       },
       {
         h2: 'Where does the anime data come from?',
-        html: '<p>Titles, cover art, descriptions, scores and airing schedules come from <a href="https://anilist.co" rel="noopener">AniList</a>, with TMDB-backed enrichment for some episode details. The Aniraku client itself is open source under the GNU AGPL-3.0 license.</p>',
+        html: '<p>Titles, cover art, descriptions, scores and airing schedules come from <a href="https://anilist.co" rel="noopener">AniList</a>, with TMDB-backed enrichment for some episode details. The Zen client itself is open source under the GNU AGPL-3.0 license.</p>',
       },
       {
-        h2: 'Can I install Aniraku on my phone?',
-        html: '<p>Yes. Aniraku is a Progressive Web App: open it in a modern browser and choose “Add to Home Screen” (iOS) or “Install app” (Android/Chrome) to get a full-screen, app-like experience without an app store.</p>',
+        h2: 'Can I install Zen on my phone?',
+        html: '<p>Yes. Zen is a Progressive Web App: open it in a modern browser and choose “Add to Home Screen” (iOS) or “Install app” (Android/Chrome) to get a full-screen, app-like experience without an app store.</p>',
       },
     ],
   },
 
   {
     path: '/series',
-    title: 'Anime Series — Watch TV Anime Online Free | Aniraku',
+    title: 'Anime Series — Watch TV Anime Online Free | Zen',
     description:
-      'Browse ongoing and complete anime series on Aniraku. Ongoing shows and finished classics, ordered by popularity, score or release date, streaming free in HD with subtitles and dubs.',
+      'Browse ongoing and complete anime series on Zen. Ongoing shows and finished classics, ordered by popularity, score or release date, streaming free in HD with subtitles and dubs.',
     h1: 'Anime series',
     kicker: 'Browse shows',
     lede: 'Ongoing and complete series, ordered by what people are watching now. Open any title for its synopsis, episode list and player.',
@@ -79,12 +79,12 @@ export const STATIC_PAGES = [
 
   {
     path: '/movies',
-    title: 'Anime Movies — Watch Anime Films Online Free | Aniraku',
+    title: 'Anime Movies — Watch Anime Films Online Free | Zen',
     description:
-      'Browse anime films on Aniraku — feature-length stories from the AniList catalog, streaming free in HD with subtitles and dubs. Every film links to its synopsis and player.',
+      'Browse anime films on Zen — feature-length stories from the AniList catalog, streaming free in HD with subtitles and dubs. Every film links to its synopsis and player.',
     h1: 'Anime movies',
     kicker: 'Browse films',
-    lede: 'Feature films from the Aniraku catalog — long-form stories, one sitting. Open any film for its synopsis, runtime and player.',
+    lede: 'Feature films from the Zen catalog — long-form stories, one sitting. Open any film for its synopsis, runtime and player.',
     schema: 'CollectionPage',
     ogType: 'website',
     changefreq: 'daily',
@@ -95,12 +95,12 @@ export const STATIC_PAGES = [
 
   {
     path: '/trending',
-    title: 'Trending Anime — Most Popular This Season | Aniraku',
+    title: 'Trending Anime — Most Popular This Season | Zen',
     description:
-      'Browse the top trending anime by season and year on Aniraku. Discover the most popular airing, upcoming, and classic titles — watch online free in HD with subtitles and dubs.',
+      'Browse the top trending anime by season and year on Zen. Discover the most popular airing, upcoming, and classic titles — watch online free in HD with subtitles and dubs.',
     h1: 'Trending and most popular anime',
     kicker: 'What people watch',
-    lede: 'The titles drawing the most attention on Aniraku right now, ranked by AniList popularity. Updated as the season and the catalog change.',
+    lede: 'The titles drawing the most attention on Zen right now, ranked by AniList popularity. Updated as the season and the catalog change.',
     schema: 'CollectionPage',
     ogType: 'website',
     changefreq: 'daily',
@@ -111,9 +111,9 @@ export const STATIC_PAGES = [
 
   {
     path: '/schedule',
-    title: 'Anime Schedule — Airing Calendar | Aniraku',
+    title: 'Anime Schedule — Airing Calendar | Zen',
     description:
-      'Check the latest anime airing schedule on Aniraku. Find out what anime episodes are airing today and this season, grouped by weekday and linked to each series.',
+      'Check the latest anime airing schedule on Zen. Find out what anime episodes are airing today and this season, grouped by weekday and linked to each series.',
     h1: 'Anime airing schedule',
     kicker: 'Airing calendar',
     lede: 'What is airing today and this season. The live schedule groups episodes by weekday and refreshes from AniList as episodes air.',
@@ -126,7 +126,7 @@ export const STATIC_PAGES = [
     sections: [
       {
         h2: 'How the schedule works',
-        html: '<p>AniList publishes the next airing episode for every ongoing series. Aniraku reads that feed, groups it by day and shows the broadcast time. Times are shown in your local timezone, so the list matches the clock on your device.</p>',
+        html: '<p>AniList publishes the next airing episode for every ongoing series. Zen reads that feed, groups it by day and shows the broadcast time. Times are shown in your local timezone, so the list matches the clock on your device.</p>',
       },
       {
         h2: 'Where to watch an episode after it airs',
@@ -137,9 +137,9 @@ export const STATIC_PAGES = [
 
   {
     path: '/shorts',
-    title: 'Shorts — Anime Trailers | Aniraku',
+    title: 'Shorts — Anime Trailers | Zen',
     description:
-      'Watch anime trailers and teasers in a fast vertical feed on Aniraku. Swipe through upcoming and airing series, then open the full title page to watch.',
+      'Watch anime trailers and teasers in a fast vertical feed on Zen. Swipe through upcoming and airing series, then open the full title page to watch.',
     h1: 'Anime trailers and shorts',
     kicker: 'Trailers',
     lede: 'A vertical feed of anime trailers and teasers. Swipe through upcoming and airing series, then open the full title page to watch.',
@@ -161,52 +161,48 @@ export const STATIC_PAGES = [
 
   {
     path: '/about',
-    title: 'About Aniraku — Open-Source Anime Streaming',
+    title: 'About Zen — Open-Source Anime Streaming',
     description:
-      'What Aniraku is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no required account.',
-    h1: 'About Aniraku',
+      'What Zen is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no required account.',
+    h1: 'About Zen',
     kicker: 'About the project',
-    lede: 'Aniraku is a free, open-source client for finding and watching anime. It is built around the catalog: one clear shelf, a player that stays out of the way, and an account you only need when you want one.',
+    lede: 'Zen is a free, open-source client for finding and watching anime. It is built around the catalog: one clear shelf, a player that stays out of the way, and an account you only need when you want one.',
     schema: 'AboutPage',
     ogType: 'website',
     changefreq: 'monthly',
     priority: '0.5',
     sections: [
       {
-        h2: 'What Aniraku is',
-        html: '<p>Aniraku is an anime streaming site where you can watch in HD with subtitles or an English dub. The catalog, cover art, scores and airing schedule come from AniList; playback is resolved per episode from third-party sources. The site is an independent media client and is not affiliated with AniList, TMDB, or any anime studio.</p>',
+        h2: 'What Zen is',
+        html: '<p>Zen is an anime streaming site where you can watch in HD with subtitles or an English dub. The catalog, cover art, scores and airing schedule come from AniList; playback is resolved per episode from third-party sources. The site is an independent media client and is not affiliated with AniList, TMDB, or any anime studio.</p>',
       },
       {
         h2: 'Why it exists',
-        html: '<p>Most streaming sites bury the catalog under autoplay, banners and account walls. Aniraku starts from the opposite direction: a searchable catalog, a clear title page, and a player that does not fight the episode list. The interface is the same on desktop and phone, built from one source.</p>',
+        html: '<p>Most streaming sites bury the catalog under autoplay, banners and account walls. Zen starts from the opposite direction: a searchable catalog, a clear title page, and a player that does not fight the episode list. The interface is the same on desktop and phone, built from one source.</p>',
       },
       {
-        h2: 'Is Aniraku safe?',
-        html: '<p>Aniraku does not ask for payment details or identity documents, browsing works without signing in, and the site runs no advertising. Guest history and bookmarks stay in your own browser. An account is optional and only exists for cross-device sync of bookmarks, history, ratings and comments.</p>',
+        h2: 'Is Zen safe?',
+        html: '<p>Zen does not ask for payment details or identity documents, browsing works without signing in, and the site runs no advertising. Guest history and bookmarks stay in your own browser. New account sign-ups are closed; existing accounts can sign in for cross-device sync of bookmarks, history, ratings and comments.</p>',
       },
       {
         h2: 'Open source',
-        html: '<p>The client source code is published on <a href="https://github.com/Aniraku/Aniraku" rel="noopener">GitHub</a> under the GNU Affero General Public License v3.0. You can read it, report bugs in the issue tracker, or fork and run your own copy under the license terms.</p>',
-      },
-      {
-        h2: 'Keeping the lights on',
-        html: '<p>Aniraku stays free because the community supports it voluntarily — on Patreon, or with USDT on BSC (BEP20). Support covers hosting, releases and open-source development; it never unlocks features and there is no paid tier.</p>',
+        html: '<p>The client source code is published on <a href="https://github.com/zensobased/praisezen.cc" rel="noopener">GitHub</a> under the GNU Affero General Public License v3.0. You can read it, report bugs in the issue tracker, or fork and run your own copy under the license terms.</p>',
       },
       {
         h2: 'Contact',
-        html: '<p>Product bugs and broken sources belong in the <a href="https://github.com/Aniraku/Aniraku/issues" rel="noopener">issue tracker</a>. Copyright notices follow the process on the <a href="/dmca">DMCA &amp; copyright page</a>. General questions can go to the <a href="/faq">FAQ</a> first.</p>',
+        html: '<p>Product bugs and broken sources belong in the <a href="https://github.com/zensobased/praisezen.cc/issues" rel="noopener">issue tracker</a>. Copyright notices follow the process on the <a href="/dmca">DMCA &amp; copyright page</a>. General questions can go to the <a href="/faq">FAQ</a> first.</p>',
       },
     ],
   },
 
   {
     path: '/faq',
-    title: 'Frequently Asked Questions — Aniraku',
+    title: 'Frequently Asked Questions — Zen',
     description:
-      'Answers to common questions about Aniraku: what it is, whether it is free and safe, English sub and dub support, where the data comes from, devices, privacy and how to report a broken video.',
+      'Answers to common questions about Zen: what it is, whether it is free and safe, English sub and dub support, where the data comes from, devices, privacy and how to report a broken video.',
     h1: 'Frequently asked questions',
     kicker: 'Q&A',
-    lede: 'Quick answers about Aniraku — what the site is, how it stays free, which languages it streams, where the data comes from and how to report a problem.',
+    lede: 'Quick answers about Zen — what the site is, how it stays free, which languages it streams, where the data comes from and how to report a problem.',
     schema: 'FAQPage',
     ogType: 'website',
     changefreq: 'monthly',
@@ -216,12 +212,12 @@ export const STATIC_PAGES = [
 
   {
     path: '/privacy',
-    title: 'Privacy Policy | Aniraku',
+    title: 'Privacy Policy | Zen',
     description:
-      'Privacy policy for Aniraku — what information the client may handle, why it is needed, which parts stay in your browser, and the choices you have.',
+      'Privacy policy for Zen — what information the client may handle, why it is needed, which parts stay in your browser, and the choices you have.',
     h1: 'Privacy Policy',
     kicker: 'Privacy & data controls',
-    lede: 'This policy describes the information Aniraku’s hosted client may handle, why it is needed, which parts stay in your browser, and which parts are processed by providers.',
+    lede: 'This policy describes the information Zen’s hosted client may handle, why it is needed, which parts stay in your browser, and which parts are processed by providers.',
     revision: 'August 29, 2026',
     schema: 'WebPage',
     ogType: 'website',
@@ -249,13 +245,13 @@ export const STATIC_PAGES = [
 
   {
     path: '/terms',
-    title: 'Terms of Service | Aniraku',
+    title: 'Terms of Service | Zen',
     description:
-      'Terms of service for Aniraku — how the open-source anime client, account features, community tools, and third-party metadata sources fit together.',
+      'Terms of service for Zen — how the open-source anime client, account features, community tools, and third-party metadata sources fit together.',
     h1: 'Terms of Service',
-    kicker: 'Using Aniraku',
-    lede: 'These terms explain how Aniraku’s hosted web experience, open-source client, account features, community tools, and third-party data sources fit together.',
-    revision: 'August 29, 2026',
+    kicker: 'Using Zen',
+    lede: 'These terms explain how Zen’s hosted web experience, open-source client, account features, community tools, and third-party data sources fit together.',
+    revision: 'December 18, 2026',
     schema: 'WebPage',
     ogType: 'website',
     changefreq: 'monthly',
@@ -263,15 +259,15 @@ export const STATIC_PAGES = [
     sections: [
       {
         h2: 'The hosted site and the source code',
-        html: '<p>The Aniraku client is free software under the GNU AGPL-3.0. These terms cover the hosted experience at aniraku.tech; the license governs the source code itself.</p>',
+        html: '<p>The Zen client is free software under the GNU AGPL-3.0. These terms cover the hosted experience at praisezen.cc; the license governs the source code itself.</p>',
       },
       {
         h2: 'Accounts and community features',
-        html: '<p>An account is optional. If you create one, you are responsible for the activity on it and for the content you post in comments, replies, ratings and your profile. Community contributions are subject to the <a href="/community-guidelines">community guidelines</a>.</p>',
+        html: '<p>New account sign-ups are closed. Existing account holders are responsible for activity on their account and for content they post in comments, replies, ratings and their profile. Community contributions are subject to the <a href="/community-guidelines">community guidelines</a>.</p>',
       },
       {
         h2: 'Third-party data and playback',
-        html: '<p>Titles, images and schedules come from AniList, with TMDB-backed enrichment for some episode details. Playback is resolved from third-party sources whose availability Aniraku does not control. The project is an independent media client and is not affiliated with any studio or streaming service.</p>',
+        html: '<p>Titles, images and schedules come from AniList, with TMDB-backed enrichment for some episode details. Playback is resolved from third-party sources whose availability Zen does not control. The project is an independent media client and is not affiliated with any studio or streaming service.</p>',
       },
       {
         h2: 'Changes',
@@ -282,12 +278,12 @@ export const STATIC_PAGES = [
 
   {
     path: '/dmca',
-    title: 'Copyright & DMCA Notices | Aniraku',
+    title: 'Copyright & DMCA Notices | Zen',
     description:
-      'Copyright and DMCA notices for Aniraku — how to submit a copyright concern or community-content report, and how reviews and counter-notices work.',
+      'Copyright and DMCA notices for Zen — how to submit a copyright concern or community-content report, and how reviews and counter-notices work.',
     h1: 'Copyright & DMCA',
     kicker: 'Copyright & content reports',
-    lede: 'This page explains how to report a copyright concern or community-content issue to the Aniraku project.',
+    lede: 'This page explains how to report a copyright concern or community-content issue to the Zen project.',
     revision: 'August 29, 2026',
     schema: 'WebPage',
     ogType: 'website',
@@ -300,7 +296,7 @@ export const STATIC_PAGES = [
       },
       {
         h2: 'What the project can and cannot remove',
-        html: '<p>Aniraku is a discovery and playback client: it does not intentionally host a permanent library of episode files on its own servers. Notices can result in the removal of catalog entries, embedded sources, or links the project controls. Sources hosted elsewhere must be addressed to the host that serves them.</p>',
+        html: '<p>Zen is a discovery and playback client: it does not intentionally host a permanent library of episode files on its own servers. Notices can result in the removal of catalog entries, embedded sources, or links the project controls. Sources hosted elsewhere must be addressed to the host that serves them.</p>',
       },
       {
         h2: 'Community content reports',
@@ -311,12 +307,12 @@ export const STATIC_PAGES = [
 
   {
     path: '/license',
-    title: 'AGPL-3.0 License | Aniraku',
+    title: 'AGPL-3.0 License | Zen',
     description:
-      'Aniraku is free software under the GNU AGPL-3.0 — what the license permits, how network use applies, and third-party notices.',
+      'Zen is free software under the GNU AGPL-3.0 — what the license permits, how network use applies, and third-party notices.',
     h1: 'Open Source License',
     kicker: 'Code & attribution',
-    lede: 'The Aniraku source code is offered under the GNU Affero General Public License v3.0. This page summarises the practical meaning of that license; the repository’s license file and the official GNU text control if this summary differs.',
+    lede: 'The Zen source code is offered under the GNU Affero General Public License v3.0. This page summarises the practical meaning of that license; the repository’s license file and the official GNU text control if this summary differs.',
     revision: 'August 29, 2026',
     schema: 'WebPage',
     ogType: 'website',
@@ -333,19 +329,19 @@ export const STATIC_PAGES = [
       },
       {
         h2: 'Third-party notices',
-        html: '<p>Aniraku depends on open-source libraries and on metadata from AniList and TMDB. Their licenses and terms apply to their own components. AniList and TMDB are not affiliated with this project.</p>',
+        html: '<p>Zen depends on open-source libraries and on metadata from AniList and TMDB. Their licenses and terms apply to their own components. AniList and TMDB are not affiliated with this project.</p>',
       },
     ],
   },
 
   {
     path: '/cookies',
-    title: 'Cookie Policy | Aniraku',
+    title: 'Cookie Policy | Zen',
     description:
-      'What Aniraku stores in your browser: one cookie for player preferences, local storage for your library and settings, no advertising or tracking cookies, and how to clear it.',
+      'What Zen stores in your browser: one cookie for player preferences, local storage for your library and settings, no advertising or tracking cookies, and how to clear it.',
     h1: 'Cookie Policy',
     kicker: 'Cookies & browser storage',
-    lede: 'This page lists what Aniraku itself stores in your browser, why it is there, and how long it stays. In short: one cookie for player settings, and no advertising or tracking cookies.',
+    lede: 'This page lists what Zen itself stores in your browser, why it is there, and how long it stays. In short: one cookie for player settings, and no advertising or tracking cookies.',
     revision: 'December 13, 2026',
     schema: 'WebPage',
     ogType: 'website',
@@ -354,7 +350,7 @@ export const STATIC_PAGES = [
     sections: [
       {
         h2: 'The one cookie',
-        html: '<p>Aniraku sets a single cookie that remembers your player settings. It is not used for advertising, profiling or cross-site tracking.</p>',
+        html: '<p>Zen sets a single cookie that remembers your player settings. It is not used for advertising, profiling or cross-site tracking.</p>',
       },
       {
         h2: 'Local storage',
@@ -369,12 +365,12 @@ export const STATIC_PAGES = [
 
   {
     path: '/community-guidelines',
-    title: 'Community Guidelines | Aniraku',
+    title: 'Community Guidelines | Zen',
     description:
-      'Community guidelines for Aniraku — how to take part in comments, replies, profiles, and ratings, what is not allowed, and how reports work.',
+      'Community guidelines for Zen — how to take part in comments, replies, profiles, and ratings, what is not allowed, and how reports work.',
     h1: 'Community Guidelines',
     kicker: 'Community & safety',
-    lede: 'Aniraku’s community should make it easier to talk about anime, not harder to feel safe. These guidelines apply to comments, replies, profiles, ratings, and any other community contribution.',
+    lede: 'Zen’s community should make it easier to talk about anime, not harder to feel safe. These guidelines apply to comments, replies, profiles, ratings, and any other community contribution.',
     revision: 'August 29, 2026',
     schema: 'WebPage',
     ogType: 'website',
@@ -398,12 +394,12 @@ export const STATIC_PAGES = [
 
   {
     path: '/search',
-    title: 'Search Anime — Browse the Catalog | Aniraku',
+    title: 'Search Anime — Browse the Catalog | Zen',
     description:
-      'Search the Aniraku anime catalog by title, genre, season, and year. Watch anime online for free in HD with subtitles and dubs.',
+      'Search the Zen anime catalog by title, genre, season, and year. Watch anime online for free in HD with subtitles and dubs.',
     h1: 'Search anime',
     kicker: 'Catalog search',
-    lede: 'Search the Aniraku catalog by title, genre, season and year. Result pages are generated on demand and are kept out of the search index.',
+    lede: 'Search the Zen catalog by title, genre, season and year. Result pages are generated on demand and are kept out of the search index.',
     schema: 'WebPage',
     ogType: 'website',
     changefreq: 'weekly',
@@ -423,75 +419,60 @@ export const STATIC_PAGES = [
 export const NOINDEX_PAGES = [
   {
     path: '/login',
-    title: 'Sign in | Aniraku',
+    title: 'Sign in | Zen',
     description:
       'Sign in to sync bookmarks, watch history and ratings across devices.',
-    h1: 'Sign in to Aniraku',
+    h1: 'Sign in to Zen',
     body: '<p>Signing in is optional. It syncs bookmarks, watch history, ratings and comments across devices. You can browse and watch as a guest without an account.</p>',
   },
   {
-    path: '/signup',
-    title: 'Create an account | Aniraku',
-    description:
-      'Create a free Aniraku account to sync your library across devices.',
-    h1: 'Create an Aniraku account',
-    body: '<p>An account is free and optional. It keeps bookmarks, history and ratings in sync across devices. Watching does not require one.</p>',
-  },
-  {
     path: '/history',
-    title: 'Watch history | Aniraku',
-    description: 'Your Aniraku watch history.',
+    title: 'Watch history | Zen',
+    description: 'Your Zen watch history.',
     h1: 'Your watch history',
     body: '<p>Your watch history is stored on your device, and synced to your account when you are signed in.</p>',
   },
   {
     path: '/profile',
-    title: 'Profile | Aniraku',
-    description: 'Your Aniraku profile.',
+    title: 'Profile | Zen',
+    description: 'Your Zen profile.',
     h1: 'Your profile',
     body: '<p>Your profile and library are private to your account.</p>',
   },
   {
     path: '/settings',
-    title: 'Settings | Aniraku',
-    description: 'Aniraku settings.',
+    title: 'Settings | Zen',
+    description: 'Zen settings.',
     h1: 'Settings',
     body: '<p>Playback, subtitle, theme and account settings live here.</p>',
   },
   {
     path: '/lists',
-    title: 'My list | Aniraku',
+    title: 'My list | Zen',
     description: 'Your saved anime.',
     h1: 'My list',
     body: '<p>Your saved anime, bookmarks and ratings live here.</p>',
   },
   {
     path: '/auth/forgot-password',
-    title: 'Reset password | Aniraku',
-    description: 'Reset your Aniraku account password.',
+    title: 'Reset password | Zen',
+    description: 'Reset your Zen account password.',
     h1: 'Reset your password',
     body: '<p>Enter the email address on your account to receive a password reset link.</p>',
   },
   {
     path: '/auth/new-password',
-    title: 'Choose a new password | Aniraku',
-    description: 'Choose a new password for your Aniraku account.',
+    title: 'Choose a new password | Zen',
+    description: 'Choose a new password for your Zen account.',
     h1: 'Choose a new password',
-    body: '<p>Set a new password for your Aniraku account.</p>',
+    body: '<p>Set a new password for your Zen account.</p>',
   },
   {
     path: '/auth/confirm',
-    title: 'Confirm your account | Aniraku',
-    description: 'Confirm your Aniraku account.',
+    title: 'Confirm your account | Zen',
+    description: 'Confirm your Zen account.',
     h1: 'Confirm your account',
     body: '<p>Your account confirmation link is being verified.</p>',
-  },
-  {
-    path: '/sync/callback',
-    title: 'Finishing sign-in | Aniraku',
-    description: 'Finishing your Aniraku sign-in.',
-    h1: 'Finishing sign-in',
-    body: '<p>Completing the authentication handshake. You can return to the catalog if this does not continue.</p>',
   },
 ];
 

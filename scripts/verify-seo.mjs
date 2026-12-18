@@ -156,7 +156,6 @@ for (const file of files) {
   const robots = robotsTag ? attr(robotsTag[0], 'content') || '' : '';
   const shouldNoindex = [
     '/login',
-    '/signup',
     '/history',
     '/profile',
     '/settings',
@@ -164,7 +163,6 @@ for (const file of files) {
     '/auth/forgot-password',
     '/auth/new-password',
     '/auth/confirm',
-    '/sync/callback',
   ].includes(route);
 
   if (shouldNoindex && !/noindex/i.test(robots)) {

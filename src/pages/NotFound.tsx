@@ -256,11 +256,11 @@ const Note = styled.p`
 const NotFound = () => {
   // User-specific / transient route — keep crawlers out so the index
   // stays free of per-account duplicates.
-  useSeo({ title: 'Page Not Found — Aniraku', noindex: true });
+  useSeo({ title: 'Page Not Found — Zen', noindex: true });
   const location = useLocation();
 
   useEffect(() => {
-    document.title = 'Page Not Found — Aniraku';
+    document.title = 'Page Not Found — Zen';
     // Keep the description meta honest for crawlers.
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {
@@ -270,7 +270,7 @@ const NotFound = () => {
     }
     metaDesc.setAttribute(
       'content',
-      'Page not found on Aniraku — Free Anime Streaming. Browse our catalog to find anime.',
+      'Page not found on Zen — Free Anime Streaming. Browse our catalog to find anime.',
     );
   }, []);
 
@@ -286,7 +286,7 @@ const NotFound = () => {
           <Title>Page not found.</Title>
           <Text>
             This story is off the map — the page you requested is not part of
-            Aniraku. Return home or keep exploring the catalog.
+            Zen. Return home or keep exploring the catalog.
           </Text>
           <Path aria-label='Unavailable route'>
             <FaSearch size={11} /> {location.pathname || '/'}

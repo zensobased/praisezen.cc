@@ -29,32 +29,9 @@ import {
   clearUserAvatar,
   uploadUserAvatar,
 } from '../lib/userAvatars';
-// Library tab: import/export plus the provider rows and status copy.
-// Transports live in lib/sync.ts; import and export run as background jobs
-// (auto-loop on `limited`, per-provider mutex, bell notifications).
-import {
-  describeExport,
-  describeImport,
-  getExportJobs,
-  getImportJobs,
-  getSyncStatus,
-  healBookmarkStatuses,
-  startExportJob,
-  startImportJob,
-  subscribeExportJobs,
-  subscribeImportJobs,
-  syncProviderStatus,
-  tokenHealth,
-  tokenIsExpired,
-  PROVIDER_LABELS,
-  type ExportJobs,
-  type ExportJobStatus,
-  type ImportJobs,
-  type ImportJobStatus,
-  type SyncStatus,
-} from '../lib/sync';
+// Library tab: account data download + bookmark status repair.
+import { healBookmarkStatuses } from '../lib/sync';
 import { normalizeListStatus, type ListStatus } from '../lib/listStatus';
-import ProviderIcon from '../components/ProviderIcon';
 import { showToast } from '../components/Toaster';
 // "Download my data": account JSON export (app-parity contract).
 import {
@@ -476,8 +453,8 @@ const AvatarTile = styled.button<{ $selected: boolean }>`
   }
 `;
 
-// Library tab provider rows, result box, and export confirmation on our
-// card chrome (ListSection above supplies the surrounding card).
+// Library tab data-download row on our card chrome (ListSection above
+// supplies the surrounding card).
 const LibraryRow = styled.div`
   display: flex;
   flex-direction: column;
@@ -533,33 +510,9 @@ const ProviderName = styled.span`
   letter-spacing: -0.015em;
 `;
 
-const ProviderBadge = styled.span<{ $connected: boolean }>`
-  padding: 0.15rem 0.55rem;
-  color: ${(p) =>
-    p.$connected ? 'var(--ongoing)' : 'var(--global-text-muted)'};
-  font-size: 0.64rem;
-  font-weight: 750;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: var(--global-secondary-bg);
-  border: 1px solid
-    ${(p) => (p.$connected ? 'var(--ongoing)' : 'var(--line-soft)')};
-  border-radius: var(--radius-pill);
-`;
-
 const ProviderMeta = styled.div`
   margin-top: 0.2rem;
   color: var(--global-text-muted);
-  font-size: 0.74rem;
-`;
-
-/* OAuth grant health, Settings-parity (lib/sync.ts tokenHealth): amber-ish
-   while time remains, red once the token expired — the 401 class of failure
-   users hit as a stalled import/export. */
-const ProviderToken = styled.span<{ $stale?: boolean }>`
-  display: block;
-  margin-top: 0.15rem;
-  color: ${p => (p.$stale ? '#fca5a5' : 'var(--global-text-muted)')};
   font-size: 0.74rem;
 `;
 
@@ -629,42 +582,7 @@ const GhostLink = styled(Link)`
   }
 `;
 
-// Result box — Aniraku.
-const ResultBox = styled.div<{ $tone: 'ok' | 'error' }>`
-  margin-top: 0.65rem;
-  padding: 0.55rem 0.8rem;
-  color: ${(p) =>
-    p.$tone === 'error'
-      ? 'var(--cancelled-indicator-color)'
-      : 'var(--ongoing)'};
-  font-size: 0.78rem;
-  line-height: 1.5;
-  background: var(--global-secondary-bg);
-  border: 1px solid
-    ${(p) =>
-      p.$tone === 'error'
-        ? 'var(--cancelled-indicator-color)'
-        : 'var(--ongoing)'};
-  border-radius: 0.7rem;
-`;
-
-// Export confirm — Aniraku.
-const ConfirmBox = styled.div`
-  margin-top: 0.65rem;
-  padding: 0.8rem 0.9rem;
-  font-size: 0.78rem;
-  line-height: 1.5;
-  background: var(--global-secondary-bg);
-  border: 1px solid var(--not-yet-aired-indicator-color);
-  border-radius: 0.7rem;
-
-  p {
-    margin: 0 0 0.65rem;
-    color: var(--global-text);
-  }
-`;
-
-// Guest "Sync needs an account" row.
+// Guest "sign in to download your data" row.
 const AccountNeededRow = styled.div`
   display: flex;
   align-items: center;
@@ -906,7 +824,7 @@ const TABS: Array<{ id: ProfileTab; label: string; authedOnly?: boolean }> = [
 export const Profile: React.FC = () => {
   // User-specific / transient route — keep crawlers out so the index
   // stays free of per-account duplicates.
-  useSeo({ title: 'Profile — Aniraku', noindex: true });
+  useSeo({ title: 'Profile — Zen', noindex: true });
   const navigate = useNavigate();
   const auth = useAuth();
   const user = auth?.user ?? null;
@@ -951,84 +869,7 @@ export const Profile: React.FC = () => {
       ? (requested as ProfileTab)
       : 'profile';
   });
-  const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
-  const [syncResult, setSyncResult] = useState<
-    Record<string, { type: 'ok' | 'error'; text: string } | null>
-  >({});
-  const [confirmExport, setConfirmExport] = useState(''); // provider being confirmed
   const [avatarLibraryReady, setAvatarLibraryReady] = useState(false);
-  // Background jobs (lib/sync.ts runners): import + export progress render
-  // below, terminal transitions toast + fill the result slot. Seen-status
-  // refs keep toasts to genuine running→done/error edges (no stale toasts).
-  // Per-provider mutexes allow MAL + AniList in parallel.
-  const [exportJobs, setExportJobs] = useState<ExportJobs>(() => getExportJobs());
-  const exportSeenRef = useRef<Record<string, ExportJobStatus>>({});
-  const [importJobs, setImportJobs] = useState<ImportJobs>(() => getImportJobs());
-  const importSeenRef = useRef<Record<string, ImportJobStatus>>({});
-
-  useEffect(
-    () =>
-      subscribeExportJobs((jobs) => {
-        setExportJobs({ ...jobs });
-        for (const [provider, job] of Object.entries(jobs)) {
-          const prev = exportSeenRef.current[provider];
-          exportSeenRef.current[provider] = job.status;
-          if (prev !== 'running') continue;
-          if (job.status === 'done') {
-            const text =
-              job.message ??
-              describeExport({
-                exported: job.exported,
-                scores: job.scores,
-                skipped: job.skipped,
-                failed: job.failed,
-                limited: false,
-              });
-            setSyncResult((r) => ({ ...r, [provider]: { type: 'ok', text } }));
-            showToast(text, { type: 'success' });
-          } else if (job.status === 'error') {
-            const text = job.message ?? 'Export failed';
-            setSyncResult((r) => ({ ...r, [provider]: { type: 'error', text } }));
-            showToast(text, { type: 'error' });
-          }
-        }
-      }),
-    [],
-  );
-
-  useEffect(
-    () =>
-      subscribeImportJobs((jobs) => {
-        setImportJobs({ ...jobs });
-        for (const [provider, job] of Object.entries(jobs)) {
-          const prev = importSeenRef.current[provider];
-          importSeenRef.current[provider] = job.status;
-          if (prev !== 'running') continue;
-          if (job.status === 'done') {
-            const text =
-              job.message ??
-              describeImport({
-                imported: job.imported,
-                already: job.already,
-                episodes: job.episodes,
-                scores: job.scores,
-                unmapped: job.unmapped,
-                limited: false,
-              });
-            setSyncResult((r) => ({ ...r, [provider]: { type: 'ok', text } }));
-            showToast(text, { type: 'success' });
-            refreshSyncStatus();
-            loadBookmarks();
-          } else if (job.status === 'error') {
-            const text = job.message ?? 'Import failed';
-            setSyncResult((r) => ({ ...r, [provider]: { type: 'error', text } }));
-            showToast(text, { type: 'error' });
-          }
-        }
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
 
   const guest = !user;
 
@@ -1045,9 +886,9 @@ export const Profile: React.FC = () => {
   const resolvedUsername = profile?.username || username || '';
   const resolvedDisplayName = profile?.display_name || profile?.username || 'User';
 
-  // Profile Page Document Title (Aniraku convention: `… · Aniraku`)
+  // Profile Page Document Title (Zen convention: `… · Zen`)
   useEffect(() => {
-    document.title = guest ? 'Profile · Aniraku' : `${resolvedDisplayName} · Profile · Aniraku`;
+    document.title = guest ? 'Profile · Zen' : `${resolvedDisplayName} · Profile · Zen`;
   }, [guest, resolvedDisplayName]);
 
   // Seed the edit form from the loaded profile.
@@ -1060,7 +901,7 @@ export const Profile: React.FC = () => {
   }, [profile]);
 
   // Server bookmark rows — one loader shared by the Bookmarks tab effect
-  // and the Library import flow (merge-on-login lives in lib/sync).
+  // (merge-on-login lives in lib/sync).
   const loadBookmarks = useCallback(() => {
     if (!user) {
       setBookmarks([]);
@@ -1272,70 +1113,19 @@ export const Profile: React.FC = () => {
     }
   };
 
-  // Library import / export.
-  // Both run as background jobs (auto-loop on `limited`, per-provider
-  // mutex): Import pulls provider library → bookmarks + statuses +
-  // progress + scores; Export writes status + progress + average score.
-  const refreshSyncStatus = useCallback(() => {
-    if (!user) return;
-    getSyncStatus().then((data) => {
-      if (data) setSyncStatus(data);
-    });
-  }, [user]);
-
-  // Refresh the provider status when the Library tab opens, plus re-verify
-  // COMPLETED bookmark rows against authoritative series totals (repairs
-  // false-COMPLETED derived from truncated episode lists).
-  // Runs once per session inside the lib; reloads when it fixed anything.
+  // Re-verify COMPLETED bookmark rows against authoritative series totals
+  // when the Library tab opens (repairs false-COMPLETED rows from truncated
+  // episode lists). Runs once per session inside the lib; reloads when fixed.
   useEffect(() => {
-    if (activeTab === 'library' && user) refreshSyncStatus();
-    if (activeTab === 'library') {
-      void healBookmarkStatuses()
-        .then((result) => {
-          if (result.fixed > 0) {
-            loadBookmarks();
-            refreshSyncStatus();
-          }
-        })
-        .catch(() => {
-          // best-effort — library renders from current state
-        });
-    }
-  }, [activeTab, user, refreshSyncStatus]);
-
-  const providerConnected = (provider: string): boolean =>
-    !!(syncStatus?.[provider]?.connected);
-  const providerUsername = (provider: string): string =>
-    syncStatus?.[provider]?.username || '';
-
-  const runImport = (provider: string) => {
-    const job = getImportJobs()[provider];
-    if (job?.status === 'running') {
-      showToast(
-        `Import from ${PROVIDER_LABELS[provider]} is already running in the background`,
-        { type: 'warning' },
-      );
-      return;
-    }
-    setSyncResult((r) => ({ ...r, [provider]: null }));
-    startImportJob(provider);
-  };
-
-  // Background export: fire-and-forget paced chunk loop (lib/sync.ts runner,
-  // per-provider mutex). Progress renders below; completion lands in the bell.
-  const runExport = (provider: string) => {
-    setConfirmExport('');
-    const job = getExportJobs()[provider];
-    if (job?.status === 'running') {
-      showToast(
-        `Export to ${PROVIDER_LABELS[provider]} is already running in the background`,
-        { type: 'warning' },
-      );
-      return;
-    }
-    setSyncResult((r) => ({ ...r, [provider]: null }));
-    startExportJob(provider);
-  };
+    if (activeTab !== 'library') return;
+    void healBookmarkStatuses()
+      .then((result) => {
+        if (result.fixed > 0) loadBookmarks();
+      })
+      .catch(() => {
+        // best-effort — library renders from current state
+      });
+  }, [activeTab, loadBookmarks]);
 
   const handleSignOut = async () => {
     if (!signOut) return;
@@ -1371,7 +1161,7 @@ export const Profile: React.FC = () => {
             <p className='pageLede'>
               {guest
                 ? 'Sign in to keep your list, watch history and ratings in sync on every device. Your shelves stay yours.'
-                : 'Your identity, avatars and connected services. Saved titles live on their own shelf in My List.'}
+                : 'Your identity, avatar and saved data. Saved titles live on their own shelf in My List.'}
             </p>
           </HeaderCopy>
           <HeaderActions>
@@ -1476,7 +1266,7 @@ export const Profile: React.FC = () => {
             <EditCard>
               <h3>Edit profile</h3>
               <p className='profileFormHint'>
-                This is how your name and bio appear across Aniraku.
+                This is how your name and bio appear across Zen.
               </p>
               <div className='profileAvatarRow'>
                 <img src={avatarSrc} alt='' onError={handleAvatarImgError} />
@@ -1545,7 +1335,7 @@ export const Profile: React.FC = () => {
           <ListSection>
             <h3>Choose an avatar</h3>
             <p style={avatarDescStyle}>
-              Community presets from the Aniraku avatar library — or upload
+              Community presets from the Zen avatar library — or upload
               your own photo, visible only to your account.
             </p>
             {/* Private upload: square-cropped to 512px in the browser and
@@ -1630,26 +1420,24 @@ export const Profile: React.FC = () => {
           </ListSection>
         )}
 
-        {/* Library tab — import/export (Aniraku Profile.jsx:554-672); guest
-            gets the account-needed row (Settings.jsx:644-660 copy). */}
+        {/* Library tab — account data download (no external service links). */}
         {activeTab === 'library' &&
           (guest ? (
             <ListSection>
               <h3>Library</h3>
               <p style={{ ...libraryDescStyle, marginBottom: 8 }}>
-                Keep Aniraku in step with your MyAnimeList and AniList
-                libraries. When you finish an episode here, your progress is
-                pushed to every connected service.
+                Download a copy of your Zen account data, including bookmarks,
+                watch history and preferences.
               </p>
               <AccountNeededRow>
                 <div>
                   <h4>
-                    <FaLock size={13} aria-hidden='true' /> Sync needs an
-                    account
+                    <FaLock size={13} aria-hidden='true' /> Sign in to download
+                    your data
                   </h4>
                   <p>
-                    Log in to connect your library and push watch progress
-                    automatically.
+                    Log in to export your bookmarks, watch history and
+                    preferences as a JSON file.
                   </p>
                 </div>
                 <GhostLink to='/login'>Log in</GhostLink>
@@ -1659,160 +1447,10 @@ export const Profile: React.FC = () => {
             <ListSection>
               <h3>Library</h3>
               <p style={libraryDescStyle}>
-                Move your list between Aniraku and your streaming accounts.
-                Import pulls a provider's library into Aniraku — favorites
-                with their list statuses (Watching, Plan to Watch,
-                Completed, …), episode progress and scores (progress only
-                advances, existing ratings are kept). Export writes each
-                title's current status, watch progress and average score
-                there, skipping titles that already match. Both
-                use the connection from{' '}
-                <Link
-                  to='/profile/settings'
-                  style={{ color: 'var(--primary-accent)' }}
-                >
-                  Settings → Library Sync
-                </Link>
-                .
+                Download a copy of your Zen account data. The JSON file holds
+                your bookmarks, watch history and preferences, and never
+                contains credentials.
               </p>
-
-              {['mal', 'anilist'].map((provider) => {
-                const connected = providerConnected(provider);
-                // Shared status view (lib/sync.ts) — carries the OAuth expiry
-                // so the Library rows can warn about the expired-token 401
-                // class exactly like the Settings rows do.
-                const health = syncProviderStatus(syncStatus?.[provider]);
-                const result = syncResult[provider];
-                const exportJob = exportJobs[provider];
-                const importJob = importJobs[provider];
-                const exportRunning = exportJob?.status === 'running';
-                const importRunning = importJob?.status === 'running';
-                const busy = exportRunning || importRunning;
-                const confirming = confirmExport === provider;
-                return (
-                  <LibraryRow key={provider}>
-                    <LibraryRowHead>
-                      <ProviderGlyphBox $connected={connected}>
-                        <ProviderIcon
-                          provider={provider}
-                          size={22}
-                          color={connected ? '#fff' : 'var(--global-text-muted)'}
-                        />
-                      </ProviderGlyphBox>
-                      <ProviderInfo>
-                        <ProviderHead>
-                          <ProviderName>{PROVIDER_LABELS[provider]}</ProviderName>
-                          <ProviderBadge $connected={connected}>
-                            {connected ? 'Connected' : 'Off'}
-                          </ProviderBadge>
-                        </ProviderHead>
-                        <ProviderMeta>
-                          {connected
-                            ? `Ready as ${providerUsername(provider) || 'your account'}`
-                            : 'Connect this account in Settings to import or export'}
-                        </ProviderMeta>
-                        {connected && health.expiresAt ? (
-                          <ProviderToken
-                            $stale={tokenIsExpired(health.expiresAt)}
-                          >
-                            {tokenHealth(health.expiresAt)}
-                          </ProviderToken>
-                        ) : null}
-                      </ProviderInfo>
-                      {connected ? (
-                        <BtnRow>
-                          <SmallBtn
-                            $primary
-                            type='button'
-                            disabled={busy}
-                            onClick={() => void runImport(provider)}
-                          >
-                            {importRunning ? 'Importing…' : 'Import list'}
-                          </SmallBtn>
-                          <SmallBtn
-                            $primary={false}
-                            type='button'
-                            disabled={busy}
-                            onClick={() => setConfirmExport(provider)}
-                          >
-                            {exportRunning ? 'Exporting…' : 'Export'}
-                          </SmallBtn>
-                        </BtnRow>
-                      ) : (
-                        <GhostLink to='/profile/settings'>
-                          Connect in Settings
-                        </GhostLink>
-                      )}
-                    </LibraryRowHead>
-
-                    {result && (
-                      <ResultBox $tone={result.type} role='status'>
-                        {result.type === 'error' ? '⚠ ' : '✓ '}
-                        {result.text}
-                      </ResultBox>
-                    )}
-
-                    {importRunning && (
-                      <ResultBox $tone='ok' role='status'>
-                        Importing from {PROVIDER_LABELS[provider]} in the
-                        background… {importJob.imported} titles so far (chunk{' '}
-                        {importJob.chunks}) — you can leave this page, the bell
-                        will notify you when it finishes.
-                        {importJob.note ? (
-                          <>
-                            <br />
-                            {importJob.note}
-                          </>
-                        ) : null}
-                      </ResultBox>
-                    )}
-
-                    {exportRunning && (
-                      <ResultBox $tone='ok' role='status'>
-                        Exporting to {PROVIDER_LABELS[provider]} in the
-                        background… {exportJob.exported} titles so far (chunk{' '}
-                        {exportJob.chunks}) — you can leave this page, the bell
-                        will notify you when it finishes.
-                        {exportJob.note ? (
-                          <>
-                            <br />
-                            {exportJob.note}
-                          </>
-                        ) : null}
-                      </ResultBox>
-                    )}
-
-                    {confirming && (
-                      <ConfirmBox>
-                        <p>
-                          Add your Aniraku favorites to your{' '}
-                          {PROVIDER_LABELS[provider]} library, preserving list
-                          status, watch progress and scores?
-                          Titles that already match are skipped.
-                        </p>
-                        <BtnRow>
-                          <SmallBtn
-                            $primary
-                            type='button'
-                            disabled={busy}
-                            onClick={() => void runExport(provider)}
-                          >
-                            {exportRunning ? 'Exporting…' : 'Yes, export'}
-                          </SmallBtn>
-                          <SmallBtn
-                            $primary={false}
-                            type='button'
-                            disabled={busy}
-                            onClick={() => setConfirmExport('')}
-                          >
-                            Cancel
-                          </SmallBtn>
-                        </BtnRow>
-                      </ConfirmBox>
-                    )}
-                  </LibraryRow>
-                );
-              })}
 
               {/* Download my data — one JSON file with the account's
                   bookmarks, watch history and device preferences (the same
@@ -1828,7 +1466,7 @@ export const Profile: React.FC = () => {
                     </ProviderHead>
                     <ProviderMeta>
                       One JSON file with your bookmarks, watch history and
-                      preferences — the same export the Aniraku app offers.
+                      preferences — the same export the Zen app offers.
                       Never contains credentials.
                     </ProviderMeta>
                   </ProviderInfo>

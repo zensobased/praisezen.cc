@@ -9,15 +9,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const SITE = 'https://www.aniraku.tech';
-export const BRAND = 'Aniraku';
-export const SITE_HOST = 'www.aniraku.tech';
+export const SITE = 'https://praisezen.cc';
+export const BRAND = 'Zen';
+export const SITE_HOST = 'praisezen.cc';
 export const OG_IMAGE = `${SITE}/og-image.png`;
 export const LOGO = `${SITE}/icons/icon-512.png`;
-export const GITHUB_URL = 'https://github.com/Aniraku/Aniraku';
+export const GITHUB_URL = 'https://github.com/zensobased/praisezen.cc';
 export const GITHUB_ISSUES_URL = `${GITHUB_URL}/issues`;
-export const PATREON_URL = 'https://www.patreon.com/aniraku';
-export const TELEGRAM_URL = 'https://t.me/aniraku_updates';
 export const TWITTER_HANDLE = '@sho_islam0311';
 export const CONTACT_EMAIL = 'sho.islam0311@proton.me';
 
@@ -199,7 +197,7 @@ export const ORGANIZATION_LD = {
   '@type': 'Organization',
   '@id': `${SITE}/#organization`,
   name: BRAND,
-  alternateName: ['Aniraku.tech', 'Aniraku Anime'],
+  alternateName: ['Zen Anime'],
   url: `${SITE}/`,
   logo: {
     '@type': 'ImageObject',
@@ -208,9 +206,9 @@ export const ORGANIZATION_LD = {
     height: 512,
   },
   description:
-    'Aniraku is a free, open-source anime streaming client. Watch anime online in HD with subtitles and dubs.',
+    'Zen is a free, open-source anime streaming client. Watch anime online in HD with subtitles and dubs.',
   foundingDate: '2025',
-  sameAs: [GITHUB_URL, 'https://twitter.com/sho_islam0311', TELEGRAM_URL],
+  sameAs: [GITHUB_URL, 'https://twitter.com/sho_islam0311'],
   contactPoint: [
     {
       '@type': 'ContactPoint',

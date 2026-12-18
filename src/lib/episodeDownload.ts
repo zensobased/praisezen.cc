@@ -140,7 +140,7 @@ export function startEpisodeDownload(args: EpisodeDownloadArgs): void {
   const controller = new AbortController();
   activeTasks.set(id, controller);
 
-  const fileNameBase = `aniraku-${args.titleSlug || 'anime'}-episode-${args.episode}${
+  const fileNameBase = `zen-${args.titleSlug || 'anime'}-episode-${args.episode}${
     args.lang === 'dub' ? '-dub' : ''
   }`;
 
