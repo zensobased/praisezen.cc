@@ -1,0 +1,11 @@
+[
+  {
+    "id": "release-2-1-themes-speed",
+    "title": "New themes. Faster pages. No more hard refreshes.",
+    "message": "Zen 2.1 is live.\n\nChoose Dark, AniList, or Catppuccin from the footer, Settings, or the side menu. Light and System themes have been retired.\n\nSearch and catalog pages now load faster, downloads work through the playback host, and Schedule cards open the title page.\n\nDeployments now update automatically: the app clears only its temporary caches and reloads the new build when needed. Your account, bookmarks, history, settings, and cookies stay untouched.\n\n— The Zen Team",
+    "link": "/about",
+    "linkLabel": "See what changed",
+    "start": "2026-12-09T00:00:00Z",
+    "end": "2027-02-01T00:00:00Z"
+  }
+]

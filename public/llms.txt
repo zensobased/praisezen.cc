@@ -1,0 +1,77 @@
+# Zen
+
+> Zen (https://praisezen.cc) is a free, open-source anime streaming
+> website where you can watch anime online in HD with subtitles and English
+> dubs. The catalog, scores and airing schedules come from AniList. No account
+> and no payment are required to browse or watch; new account sign-ups are
+> closed, and existing accounts can sync bookmarks, watch history, ratings and
+> comments across devices.
+
+Zen is an AGPL-3.0 open-source project (github.com/zensobased/praisezen.cc). It is
+a media client: video is resolved from third-party providers, and catalog
+metadata comes from AniList (graphql.anilist.co). It is not affiliated with
+AniList, TMDB, any studio, or any streaming service.
+
+## Key pages
+
+- Home — anime discovery hub: trending, airing now, top rated, movies: https://praisezen.cc/
+- Series — ongoing and complete TV anime, sortable by popularity, score, newest: https://praisezen.cc/series
+- Movies — feature films in the catalog: https://praisezen.cc/movies
+- Trending — what is being watched this season: https://praisezen.cc/trending
+- Schedule — weekly airing calendar grouped by weekday: https://praisezen.cc/schedule
+- Shorts — vertical anime trailer feed: https://praisezen.cc/shorts
+- Anime detail — synopsis, episode count, studio, score, genres, related titles: https://praisezen.cc/info/{anilist-id}/{slug} (e.g. https://praisezen.cc/info/16498/attack-on-titan)
+- Watch — the player and episode list for a title: https://praisezen.cc/watch/{anilist-id}/{slug} (e.g. https://praisezen.cc/watch/16498/attack-on-titan)
+- Search — text search over the AniList catalog: https://praisezen.cc/search?query={term} (result URLs are noindex)
+- FAQ — how the site works, plainly answered: https://praisezen.cc/faq
+- About — project background, safety, open source, contact: https://praisezen.cc/about
+- Terms: https://praisezen.cc/terms
+- Privacy: https://praisezen.cc/privacy
+- Cookies & browser storage: https://praisezen.cc/cookies
+- DMCA / copyright intake: https://praisezen.cc/dmca
+- License (AGPL-3.0): https://praisezen.cc/license
+- Community guidelines: https://praisezen.cc/community-guidelines
+- Full machine-readable summary of every page: https://praisezen.cc/llms-full.txt
+
+## Content facts
+
+- Streaming is free; there is no subscription, paywall or paid tier.
+- New account sign-ups are closed. Existing accounts can sign in for
+  cross-device sync of bookmarks, watch history, ratings and comments;
+  browsing and watching work as a guest.
+- Sub and dub sources are listed per episode when available; availability
+  differs by title and between episodes of the same title.
+- Titles, cover art, scores, genres and airing data come from AniList, with
+  TMDB-backed enrichment for some episode details.
+- Themes: Dark (default), AniList, Catppuccin.
+- Installable as a PWA on Android, iOS and desktop Chrome; no app store needed.
+- The site runs no advertising and sets no advertising or tracking cookies.
+  Guest history and bookmarks live in the browser's local storage.
+- Site language: English (en-US). Catalog titles include English, romaji and
+  native names.
+
+## For machines
+
+- Sitemap index: https://praisezen.cc/sitemap.xml
+  (`/sitemaps/pages.xml` for hub + policy pages, `/sitemaps/anime-N.xml` for
+  anime detail and watch pages).
+- Every URL in the sitemap is prerendered: it returns a full HTML document
+  whose `<title>`, `<meta name="description">`, `<link rel="canonical">`,
+  Open Graph tags and JSON-LD already describe that exact page. JavaScript is
+  not required to read titles, synopses, episode counts or the FAQ.
+- Page schema (JSON-LD): `Organization`, `WebSite` + `SearchAction`,
+  `WebApplication` on the home page; `WebPage`/`CollectionPage`/`AboutPage`/
+  `FAQPage` + `BreadcrumbList` on hub and policy pages; `TVSeries` or `Movie`
+  + `BreadcrumbList` on anime detail pages; `WebPage` + `WatchAction` on watch
+  pages.
+- Canonical host: https://praisezen.cc (HTTPS). Every page is
+  self-canonical; `?ep=` query strings on watch URLs canonicalise to the base
+  watch URL.
+- Hentai/NSFW titles are excluded from the catalog, the sitemap, and are
+  noindexed if reached directly. Account, settings, history and list pages
+  carry `noindex, nofollow`.
+- Crawlers: standard search engines and AI search/answer agents (OpenAI
+  SearchBot, ChatGPT-User, PerplexityBot, Perplexity-User, Claude-SearchBot,
+  Claude-User, YouBot, Diffbot) are allowed. Bulk AI training crawlers
+  (GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, Bytespider,
+  Amazonbot, Meta) are disallowed in robots.txt.
