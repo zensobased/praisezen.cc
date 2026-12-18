@@ -9,6 +9,12 @@ jobs:
   lint-and-build:
     name: Lint + build
     runs-on: ubuntu-latest
+    env:
+      # Same public production hosts as the deploy workflow, so CI builds the
+      # actual production bundle shape.
+      VITE_BACKEND_HOST_B64: YXBpLmFuaXJha3UudGVjaA==
+      VITE_PLAYBACK_HOST_B64: YXBpLmFuaXJha3UudGVjaA==
+      VITE_GRAPHQL_HOST_B64: Z3JhcGhxbC5hbmlyYWt1LnRlY2g=
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

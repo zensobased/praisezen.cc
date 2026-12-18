@@ -1,11 +1,11 @@
-// Backend API base resolution — DIRECT backend in production.
+// Backend API base resolution.
 //
-// Cloudflare Pages Functions are intentionally NOT used for application API
-// traffic: every request to a Function counts against the Pages Functions
-// quota, and playback/metadata traffic is far too high. The production build
-// reads the base64 backend host (VITE_BACKEND_HOST_B64, falling back to
-// VITE_PLAYBACK_HOST_B64) and calls the backend directly; the backend's CORS
-// gate trusts the Aniraku origins.
+// Production builds read the base64 backend host (VITE_BACKEND_HOST_B64,
+// falling back to VITE_PLAYBACK_HOST_B64). On origins the backend CORS gate
+// trusts, requests go directly to that host. On other origins (such as the
+// GitHub Pages site praisezen.cc), unauthenticated GETs go through the
+// backend's CORS-enabled GET proxy (`/api/v1/proxy?url=...`). POST/PUT
+// endpoints cannot use that proxy and are skipped by canUseBackendDirect().
 //
 // In development the Vite proxy keeps every call same-origin so localhost's
 // Origin is rewritten by the dev server.
@@ -76,39 +76,24 @@ function canCallBackendDirect(): boolean {
   return BACKEND_DIRECT_ORIGINS.has(window.location.origin);
 }
 
-/** POST/PUT calls cannot use the backend's GET proxy. */
-export function canUseBackendPost(): boolean {
+/** True when this origin can call the backend directly (GET and POST/PUT). */
+export function canUseBackendDirect(): boolean {
   return canCallBackendDirect();
 }
 
-export interface BackendGetTarget {
-  url: string;
-  headers?: Record<string, string>;
-}
-
 /**
- * Resolve a backend GET path. On origins the backend CORS gate does not
- * trust (such as the GitHub Pages site), route through the backend's own
- * CORS-enabled GET proxy. Auth headers travel as the proxy's `headers`
- * query parameter so the browser sends a simple request (no preflight).
+ * Resolve an unauthenticated backend GET path. On origins the backend CORS
+ * gate does not trust, route through the backend's CORS-enabled GET proxy.
+ * Authenticated reads stay on direct origins only so bearer tokens are never
+ * placed in URL query strings.
  */
-export function backendGetTarget(
-  path: string,
-  headers?: Record<string, string>,
-): BackendGetTarget {
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  if (!API_BASE) return { url: cleanPath, headers };
-  const target = `${API_BASE}${cleanPath}`;
-  if (canCallBackendDirect()) return { url: target, headers };
-  const params = new URLSearchParams({ url: target });
-  if (headers && Object.keys(headers).length > 0) {
-    params.set('headers', JSON.stringify(headers));
-  }
-  return { url: `${API_BASE}/api/v1/proxy?${params.toString()}` };
-}
-
 export function backendGetUrl(path: string): string {
-  return backendGetTarget(path).url;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  if (!API_BASE) return cleanPath;
+  const target = `${API_BASE}${cleanPath}`;
+  if (canCallBackendDirect()) return target;
+  const params = new URLSearchParams({ url: target });
+  return `${API_BASE}/api/v1/proxy?${params.toString()}`;
 }
 
 /**

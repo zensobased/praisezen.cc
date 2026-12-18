@@ -9,7 +9,8 @@
 // with whatever the build actually produced.
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 
 const html = readFileSync('dist/index.html', 'utf8');
 
@@ -70,3 +71,43 @@ const c = patchScriptSrc('public/_headers');
 console.log(
   `[sync-csp] dist/_headers updated: ${a} | vercel.json updated: ${b} | public/_headers updated: ${c}`,
 );
+
+// GitHub Pages ignores _headers/vercel.json, so mirror the policy in a meta tag
+// on every built document. frame-ancestors is not valid in meta CSP and is
+// dropped (GitHub Pages cannot set X-Frame-Options anyway).
+const headerCsp = readFileSync('dist/_headers', 'utf8')
+  .split(/\r?\n/)
+  .find((line) => /^\s*Content-Security-Policy:/i.test(line));
+if (headerCsp) {
+  const metaCsp = headerCsp
+    .replace(/^\s*Content-Security-Policy:\s*/i, '')
+    .trim()
+    .replace(/\s*frame-ancestors\s+[^;]*;?/i, '')
+    .replace(/\s*;\s*;\s*/g, '; ')
+    .replace(/\s*;\s*$/, '');
+  const metaTag = `<meta http-equiv="Content-Security-Policy" content="${metaCsp}" />`;
+  let htmlChanged = 0;
+  const walkHtml = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walkHtml(full);
+        continue;
+      }
+      if (!entry.name.endsWith('.html')) continue;
+      const html = readFileSync(full, 'utf8');
+      const out = /<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i.test(html)
+        ? html.replace(
+            /<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i,
+            metaTag,
+          )
+        : html.replace(/<head[^>]*>/i, (head) => `${head}\n    ${metaTag}`);
+      if (out !== html) {
+        writeFileSync(full, out);
+        htmlChanged++;
+      }
+    }
+  };
+  walkHtml('dist');
+  console.log(`[sync-csp] dist HTML CSP meta updated: ${htmlChanged}`);
+}

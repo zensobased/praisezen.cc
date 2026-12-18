@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { fetchAnimeEpisodes, anilistQuery } from '../hooks/useApi';
-import { API_BASE, backendGetTarget, canUseBackendPost } from './apiBase';
+import { API_BASE, canUseBackendDirect } from './apiBase';
 import { showEpisodeAlert } from './webNotifications';
 import {
   type HistoryRow,
@@ -902,19 +902,18 @@ export async function fetchNotifications(
     const ownRows = await fetchOwnSupabaseNotifications();
 
     let backendRows = lastKnownBackendRows;
-    try {
-      const target = backendGetTarget('/api/v1/notifications', {
-        Authorization: headers.Authorization,
-      });
-      const res = await fetch(target.url, { headers: target.headers });
-      if (!res.ok) throw new Error(`backend ${res.status}`);
-      const payload: unknown = await res.json();
-      backendRows = (Array.isArray(payload) ? payload : [])
-        .map(mapApiNotification)
-        .filter((row): row is NotificationItem => row !== null);
-      lastKnownBackendRows = backendRows;
-    } catch {
-      // backend unreachable / bad payload — keep its last-known rows
+    if (canUseBackendDirect()) {
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/notifications`, { headers });
+        if (!res.ok) throw new Error(`backend ${res.status}`);
+        const payload: unknown = await res.json();
+        backendRows = (Array.isArray(payload) ? payload : [])
+          .map(mapApiNotification)
+          .filter((row): row is NotificationItem => row !== null);
+        lastKnownBackendRows = backendRows;
+      } catch {
+        // backend unreachable / bad payload — keep its last-known rows
+      }
     }
 
     // Then backend rows; id spaces are disjoint, deduped anyway.
@@ -992,7 +991,7 @@ export function readNotificationReadIds(): Set<string> {
 async function putNotificationRead(id: string): Promise<void> {
   try {
     const headers = await authHeaders();
-    if (headers.Authorization && canUseBackendPost()) {
+    if (headers.Authorization && canUseBackendDirect()) {
       await fetch(`${API_BASE}/api/v1/notifications/${id}/read`, {
         method: 'PUT',
         headers,

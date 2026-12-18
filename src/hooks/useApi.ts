@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { Anime } from './animeInterface';
 import {
-  playbackUrl, API_BASE, backendGetUrl, canUseBackendPost } from '../lib/apiBase';
+  playbackUrl, API_BASE, backendGetUrl, canUseBackendDirect } from '../lib/apiBase';
 import { getUpcomingSeason } from '../lib/upcomingSeason';
 
 // Aniraku data layer — post-Consumet wiring
@@ -1098,7 +1098,7 @@ export async function fetchStream({
   );
   const cached = zenStreamCache.get(cacheKey);
   if (cached) return cached;
-  if (!canUseBackendPost()) {
+  if (!canUseBackendDirect()) {
     throw new Error('Stream API needs a direct backend connection');
   }
   // /stream resolves playable source URLs — a streaming hop, NOT a
