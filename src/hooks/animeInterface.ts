@@ -165,6 +165,10 @@ export interface Anime {
   updatedAt?: number;
   /** AniList external links ("Official Site"). */
   externalLinks?: ExternalLink[];
+  /** Latest aired episode number (recent-episodes feed only). */
+  latestEpisode?: number;
+  /** Unix seconds when the latest episode aired (recent-episodes feed only). */
+  latestAiredAt?: number;
 }
 
 export interface Paging {

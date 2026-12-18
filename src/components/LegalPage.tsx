@@ -196,7 +196,6 @@ const LegalPage = ({ title, eyebrow = 'Trust & transparency', revision = 'August
               <Link to='/privacy'>Privacy</Link>
               <Link to='/cookies'>Cookies</Link>
               <Link to='/terms'>Terms</Link>
-              <Link to='/dmca'>DMCA & content reports</Link>
               <Link to='/license'>AGPL-3.0 license</Link>
               <a href='https://github.com/zensobased/praisezen.cc/issues' target='_blank' rel='noreferrer'><FaGithub size={12} /> Report a product issue</a>
               <a href='https://github.com/zensobased/praisezen.cc' target='_blank' rel='noreferrer'><FaExternalLinkAlt size={10} /> Source repository</a>

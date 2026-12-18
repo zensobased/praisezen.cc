@@ -284,18 +284,6 @@ const ShortcutsPopup: React.FC<ShortcutsPopupProps> = ({
 
             <div className="settingItem">
               <div className="settingInfo">
-                <span className="settingLabel">Watchlist</span>
-                <span className="settingDescription">
-                  Manage your anime list
-                </span>
-              </div>
-              <Link to="/lists" className="settingLink" onClick={onClose}>
-                Open
-              </Link>
-            </div>
-
-            <div className="settingItem">
-              <div className="settingInfo">
                 <span className="settingLabel">Watch History</span>
                 <span className="settingDescription">
                   View your watch history

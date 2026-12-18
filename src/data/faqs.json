@@ -7,12 +7,12 @@
   {
     "id": "is-zen-free",
     "question": "Is Zen free to use?",
-    "answer": "Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. There is no sign-in; bookmarks, watch history and ratings are saved on your device."
+    "answer": "Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. There is no sign-in; watch history, ratings and preferences are saved on your device."
   },
   {
     "id": "do-i-need-to-sign-in",
     "question": "Do I need to sign in to watch anime on Zen?",
-    "answer": "No. Zen has no login or sign-up. Search the catalog, open any title and play episodes right away. Bookmarks, watch history, ratings and caption settings stay on this device."
+    "answer": "No. Zen has no login or sign-up. Search the catalog, open any title and play episodes right away. Watch history, ratings and caption settings stay on this device."
   },
   {
     "id": "sub-and-dub",
@@ -27,7 +27,7 @@
   {
     "id": "is-zen-safe",
     "question": "Is Zen safe?",
-    "answer": "Zen does not ask for payment details, identity documents or sign-in, and the site runs no advertising. Report anything that looks suspicious through the issue tracker or the contact address on the DMCA page."
+    "answer": "Zen does not ask for payment details, identity documents or sign-in, and the site runs no advertising. Report anything that looks suspicious through the project issue tracker."
   },
   {
     "id": "where-does-data-come-from",
@@ -37,7 +37,7 @@
   {
     "id": "does-zen-host-video",
     "question": "Does Zen host the video files itself?",
-    "answer": "No. Zen is an open-source discovery and playback client: it does not intentionally host or maintain a permanent library of episode files on its own servers, which is why the DMCA page explains exactly what the project can and cannot remove."
+    "answer": "No. Zen is an open-source discovery and playback client: it does not intentionally host or maintain a permanent library of episode files on its own servers. Playback comes from third-party providers."
   },
   {
     "id": "is-zen-open-source",
@@ -51,12 +51,12 @@
   },
   {
     "id": "report-a-problem",
-    "question": "How do I report a broken video or a copyright issue?",
-    "answer": "Broken videos, wrong subtitles and bad sources belong in the project issue tracker. Copyright notices go to the DMCA & copyright page (sho.islam0311@proton.me) and must include the exact URL, title and episode reference."
+    "question": "How do I report a broken video?",
+    "answer": "Broken videos, wrong subtitles and bad sources belong in the project issue tracker. Include the exact URL, title and episode reference so the problem can be checked."
   },
   {
     "id": "does-zen-track-me",
     "question": "Does Zen track my watch history?",
-    "answer": "Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Watch history and bookmarks are stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList."
+    "answer": "Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Watch history is stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList."
   }
 ]

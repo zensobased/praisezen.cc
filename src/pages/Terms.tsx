@@ -30,16 +30,16 @@ const Terms = () => {
       sections={sections}
     >
       <h2 id='service'>1. What Zen is</h2>
-      <p>Zen is an open-source anime discovery and playback client for the web. The service uses AniList and other configured metadata sources to help people find titles, view episode information, track progress, maintain bookmarks, and take part in community features.</p>
+      <p>Zen is an open-source anime discovery and playback client for the web. The service uses AniList and other configured metadata sources to help people find titles, view episode information and track progress.</p>
       <p><strong>Zen does not represent itself as the owner, studio, distributor, or official streaming service for the anime titles shown in the interface.</strong> Zen does not intentionally host a permanent library of episode files. Playback availability depends on third-party sources and may vary by title, device, region, or time.</p>
 
       <h2 id='local'>2. Local data and no sign-in</h2>
-      <p>Zen has no sign-in, login, or cloud profile. Bookmarks, watch history, ratings, caption preferences and other settings are stored in your browser on this device. Clearing site data or using the controls in Settings removes them.</p>
-      <p>Because there is no sign-in, your list and history do not sync between devices or browsers. You are responsible for the device and browser you use to access the service.</p>
+      <p>Zen has no sign-in, login, or cloud profile. Watch history, ratings, caption preferences and other settings are stored in your browser on this device. Clearing site data or using the controls in Settings removes them.</p>
+      <p>Because there is no sign-in, your history does not sync between devices or browsers. You are responsible for the device and browser you use to access the service.</p>
 
       <h2 id='community'>3. Community conduct and user content</h2>
-      <p>Comments, replies, ratings, and other user-submitted material must be lawful, relevant, and respectful. Do not post harassment, threats, targeted abuse, hate, sexual material involving minors, doxxing, malware, spam, impersonation, copyright-infringing uploads, or instructions intended to compromise the service or another person’s device.</p>
-      <p>You keep ownership of material you submit, but you grant Zen the limited permission needed to display, moderate, and technically distribute it as part of the community features you use. Do not submit material you do not have permission to share. GIF reactions are supplied by third-party services and should be treated as decorative reactions, not as a substitute for text or a way to evade moderation.</p>
+      <p>Ratings and other user-submitted material must be lawful, relevant, and respectful. Do not post harassment, threats, targeted abuse, hate, sexual material involving minors, doxxing, malware, spam, impersonation, copyright-infringing uploads, or instructions intended to compromise the service or another person’s device.</p>
+      <p>You keep ownership of material you submit, but you grant Zen the limited permission needed to display, moderate, and technically distribute it as part of the community features you use. Do not submit material you do not have permission to share.</p>
       <p>See the <Link to='/community-guidelines'>Community Guidelines</Link> for the short version of these rules.</p>
 
       <h2 id='sources'>4. Metadata, playback, and third-party sources</h2>
@@ -47,7 +47,7 @@ const Terms = () => {
       <p>Links and metadata can be inaccurate, incomplete, stale, geo-restricted, or unavailable. A provider can also reject a browser request because of rate limits, network policy, or CORS configuration. Do not assume that a title, thumbnail, source label, or rating is an endorsement by Zen. If a source or metadata record appears unsafe, misleading, or incorrect, report it through the available issue or content-report paths.</p>
 
       <h2 id='reports'>5. Reports, moderation, and enforcement</h2>
-      <p>Use the <Link to='/dmca'>DMCA & content-report page</Link> for copyright notices and the project issue tracker for product defects or source problems. Community reports may be reviewed by maintainers or moderators. We may hide, remove, restrict, or preserve content when reasonably necessary to protect users, comply with law, investigate abuse, or maintain the service.</p>
+      <p>Use the project issue tracker for product defects or source problems. Reports may be reviewed by maintainers or moderators. We may hide, remove, restrict, or preserve content when reasonably necessary to protect users, comply with law, investigate abuse, or maintain the service.</p>
       <p>We do not promise a particular response time or outcome. Do not use a public issue tracker for private personal information, passwords, payment details, or sensitive legal evidence.</p>
 
       <h2 id='availability'>6. Availability, safety, and limitations</h2>

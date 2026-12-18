@@ -1,6 +1,5 @@
 import React, {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   useMemo,
@@ -19,9 +18,6 @@ import {
   FaEye,
   FaEyeSlash,
   FaMicrophone,
-  FaBookmark,
-  FaRegBookmark,
-  FaCheck,
   FaStar,
   FaInfoCircle,
   FaUndo,
@@ -41,19 +37,8 @@ import {
 import { InfoSkeleton, SkeletonCard } from '../components/Skeletons/Skeletons';
 import { StyledCardGrid } from '../components/Cards/CardGrid';
 import CardItem from '../components/Cards/CardItem';
-import InfoComments from '../components/Info/Comments';
 import { showToast } from '../components/Toaster';
 import ThemedSelect from '../components/ThemedSelect';
-import { useBookmarks } from '../hooks/useBookmarks';
-// List-status vocabulary for the sidebar "Add to List" split button —
-// the six AniList statuses live on the bookmark row (hidden mechanism).
-import {
-  LIST_STATUSES,
-  LIST_STATUS_LABELS,
-  type ListStatus,
-} from '../lib/listStatus';
-// Escape closes only the top-most overlay (menu over page overlays).
-import { registerOverlayHandler } from '../components/overlayStack';
 // NSFW gate: Hentai titles gate the page when OFF (default), and
 // recommendations run through filterAdult. Sync payloads stay unfiltered.
 import { filterAdult, isNsfw, useNsfw } from '../hooks/useNsfw';
@@ -76,7 +61,7 @@ import { useTitleLogo } from '../lib/titleLogo';
 // Structure:
 //   banner → infoDataWrapper (side column: poster + details rows | main
 //   column: h1 + stat chips + tab bar + section panel) → related/
-//   recommendations → The Anime Community comments.
+//   recommendations.
 //
 // The four tabs follow in display order (accessMode defaults to 'watch').
 // The active section is persisted per media id in the `aniraku:navigation`
@@ -280,7 +265,7 @@ const writeInfoSection = (mediaId: string, section: InfoTab): void => {
 // `listLayout-[{animeId}]`).
 
 // Default `langTitle` is 'English' (SettingsProvider isn't mounted on this
-// page, so read the persisted record like Comments does).
+// page, so read the persisted record).
 const readLangTitle = (): string => {
   try {
     const raw = localStorage.getItem('aniraku:settings');
@@ -1016,201 +1001,6 @@ const StartOverLink = styled(Link)`
   }
 `;
 
-// main action + caret that opens the list-status menu. In Aniraku the
-// bookmark IS the library entry (it carries Watching/Plan to Watch/...),
-// so one split button covers add / change status / remove — no separate
-// favourite. Guest = LS-only; signed-in = LS optimistic + server upsert.
-const ListSplit = styled.div`
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  width: auto;
-  min-width: 11.5rem;
-  /* Lift the whole split button (and its absolutely-positioned menu) into a
-     stacking context above the poster/hero siblings so the dropdown never
-     gets painted over by the image section below it. */
-  z-index: 30;
-  overflow: visible;
-  background: rgba(13, 18, 16, 0.55);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-
-  @media (max-width: 500px) {
-    width: 100%;
-  }
-`;
-
-// chrome, split across main + caret so the pair
-// reads as one button (shared radius, divider between the halves).
-const listHalfCss = css`
-  display: flex;
-  gap: 0.45rem;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-height: 2.85rem;
-  padding: 0 1.15rem;
-  font-size: 0.84rem;
-  font-weight: 650;
-  white-space: nowrap;
-  color: var(--global-text);
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
-  -webkit-tap-highlight-color: transparent;
-
-  &:active {
-    transform: scale(0.97);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--primary-accent);
-    outline-offset: 2px;
-  }
-  @media (max-width: 500px) {
-    font-size: 0.82rem;
-  }
-`;
-
-const ListMain = styled.button<{ $active?: boolean }>`
-  ${listHalfCss}
-  flex: 1 1 auto;
-  min-width: 0;
-  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
-  color: ${({ $active }) =>
-    $active ? 'var(--primary-accent)' : 'var(--global-text)'};
-
-  svg {
-    flex-shrink: 0;
-    color: ${({ $active }) =>
-      $active ? 'var(--primary-accent)' : 'inherit'};
-  }
-
-  &:hover {
-    color: ${({ $active }) =>
-      $active ? 'var(--primary-accent)' : 'var(--global-text)'};
-    background-color: ${({ $active }) =>
-      $active ? 'var(--primary-accent-dk-tr)' : 'rgba(244, 241, 234, 0.08)'};
-  }
-`;
-
-const ListCaret = styled.button`
-  ${listHalfCss}
-  flex: 0 0 auto;
-  width: 2.85rem;
-  padding: 0;
-  border-left: 1px solid var(--line-soft);
-  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
-
-  svg {
-    font-size: 0.62rem;
-    transition: transform 0.15s ease;
-  }
-  &[aria-expanded='true'] svg {
-    transform: rotate(180deg);
-  }
-
-  &:hover {
-    color: var(--global-text);
-    background-color: rgba(244, 241, 234, 0.08);
-  }
-`;
-
-// Dropdown below the split button — status rows (check + label), then the
-// list-editor link and Remove. Poster column has no overflow clipping, so
-// the absolute panel paints over the stats row cleanly. `listMenuUp` flips it
-// above the button when there isn't enough room below; `max-height` + scroll
-// guarantee it never exceeds the viewport either way.
-const ListMenu = styled.div<{ $up?: boolean }>`
-  position: absolute;
-  ${({ $up }) =>
-    $up
-      ? 'bottom: calc(100% + 4px);'
-      : 'top: calc(100% + 4px);'}
-  left: 0;
-  right: 0;
-  z-index: 30;
-  display: grid;
-  gap: 2px;
-  padding: 4px;
-  background-color: var(--global-div);
-  border: none;
-  border-radius: var(--global-border-radius);
-  outline: 1px solid var(--global-border-color);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-  max-height: min(60vh, 320px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-`;
-
-const listMenuItemCss = css`
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: flex-start;
-  width: 100%;
-  padding: 0.5rem 0.6rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-  text-align: left;
-  color: var(--global-text);
-  cursor: pointer;
-  background-color: transparent;
-  border: none;
-  border-radius: calc(var(--global-border-radius) / 2);
-  text-decoration: none;
-
-  svg {
-    flex-shrink: 0;
-    font-size: 0.7rem;
-  }
-
-  &:hover {
-    color: var(--primary-accent);
-    background-color: var(--primary-accent-tr);
-  }
-`;
-
-const ListMenuItem = styled.button<{
-  $current?: boolean;
-  $danger?: boolean;
-}>`
-  ${listMenuItemCss}
-  color: ${({ $current, $danger }) =>
-    $danger
-      ? 'var(--cancelled)'
-      : $current
-        ? 'var(--primary-accent)'
-        : 'var(--global-text)'};
-
-  svg {
-    opacity: ${({ $current, $danger }) => ($current || $danger ? 1 : 0)};
-  }
-
-  &:hover {
-    color: ${({ $danger }) =>
-      $danger ? 'var(--cancelled)' : 'var(--primary-accent)'};
-    background-color: ${({ $danger }) =>
-      $danger ? 'rgba(255, 0, 0, 0.1)' : 'var(--primary-accent-tr)'};
-  }
-`;
-
-const ListMenuLink = styled(Link)`
-  ${listMenuItemCss}
-`;
-
-const ListMenuDivider = styled.div`
-  height: 1px;
-  margin: 3px 2px;
-  background-color: var(--global-border-color);
-`;
-
 const SearchTrailerBtn = styled.a`
   ${watchNowCss}
   width: auto;
@@ -1233,13 +1023,7 @@ const WatchLabelNarrow = styled.span`
   display: none;
 `;
 
-const BookmarkLabelWide = styled.span``;
-
-const BookmarkLabelNarrow = styled.span`
-  display: none;
-`;
-
-// Mobile (≤500px) action row: WATCH + the split "Add to List" button stack
+// Mobile (≤500px) action row: WATCH button stack
 // full-width under the poster instead of being crammed side-by-side into the
 // narrow (10rem) poster column — the split button (main + caret) needs real
 // width for its icon + label, and the old even row crushed it to ~45px. The
@@ -3235,11 +3019,6 @@ const RatingBadge = styled.span`
 
 const Info: React.FC = () => {
   const { animeId } = useParams<{ animeId?: string }>();
-  // Bookmark store (module singleton; supabase session bridge, no
-  // auth-hook import). Declared with the other hooks, above every early
-  // return, so the hook order stays stable.
-  const { bookmarks, isBookmarked, toggleBookmark, setListStatus } =
-    useBookmarks();
   // NSFW preference and episode ratings; both hooks sit above every early
   // return.
   const { nsfwEnabled } = useNsfw();
@@ -3260,48 +3039,6 @@ const Info: React.FC = () => {
   useEffect(() => {
     setTitleLogoFailed(false);
   }, [titleLogo, animeId]);
-  // AniList-style "Add to List" split-button dropdown (Info poster column
-  // only). Above every early return with the other hooks. Closes on outside
-  // click and on Escape (shared overlay stack, so a drawer stacked above
-  // still wins) — registered only while the menu is open.
-  const [listMenuOpen, setListMenuOpen] = useState(false);
-  const listMenuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!listMenuOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (
-        listMenuRef.current &&
-        !listMenuRef.current.contains(event.target as Node)
-      ) {
-        setListMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onPointerDown);
-    const unregister = registerOverlayHandler(() => setListMenuOpen(false));
-    return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      unregister();
-    };
-  }, [listMenuOpen]);
-  // Flip the dropdown upward when there isn't enough room below the split
-  // button (poster column is short; a downward menu would overflow the
-  // viewport / bleed over the hero). Measured once per open via layout effect
-  // so it lands in the right spot on the first paint.
-  const [listMenuUp, setListMenuUp] = useState(false);
-  const listMenuPanelRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (!listMenuOpen) return;
-    const anchor = listMenuRef.current;
-    const panel = listMenuPanelRef.current;
-    if (!anchor || !panel) return;
-    const anchorRect = anchor.getBoundingClientRect();
-    const panelHeight = panel.offsetHeight;
-    const spaceBelow = window.innerHeight - anchorRect.bottom;
-    const spaceAbove = anchorRect.top;
-    setListMenuUp(
-      spaceBelow < panelHeight + 8 && spaceAbove > spaceBelow,
-    );
-  }, [listMenuOpen]);
   const [animeInfo, setAnimeInfo] = useState<Anime | null>(null);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [episodesLoading, setEpisodesLoading] = useState(true);
@@ -3732,15 +3469,6 @@ const Info: React.FC = () => {
 
   const title = displayTitle(animeInfo);
   const fullDesc = sanitizeText(animeInfo.description || '');
-  // Bookmark state for the sidebar toggle (id = AniList id, else MAL).
-  const bookmarkId = Number(animeInfo.id || animeInfo.malId);
-  const hasBookmarkId = Number.isFinite(bookmarkId) && bookmarkId > 0;
-  const bookmarked = hasBookmarkId && isBookmarked(bookmarkId);
-  // Current list status on the bookmark row (null = pre-status/legacy row);
-  // drives the split button's check marks.
-  const currentListStatus: ListStatus | null = hasBookmarkId
-    ? (bookmarks.find((row) => row.id === bookmarkId)?.status ?? null)
-    : null;
   const accentColor = animeInfo.color || 'grey';
   const score = animeInfo.rating ? Math.round(animeInfo.rating * 10) : 0;
   const statusParam = STATUS_PARAMS[animeInfo.status];
@@ -4173,123 +3901,6 @@ const Info: React.FC = () => {
                       <WatchLabelWide>WATCH NOW</WatchLabelWide>
                       <WatchLabelNarrow>WATCH</WatchLabelNarrow>
                     </WatchNow>
-                  )}
-                  {hasBookmarkId && (
-                    <ListSplit ref={listMenuRef}>
-                      <ListMain
-                        type='button'
-                        $active={bookmarked}
-                        aria-pressed={bookmarked}
-                        aria-haspopup={bookmarked ? 'menu' : undefined}
-                        aria-expanded={bookmarked ? listMenuOpen : undefined}
-                        aria-label={
-                          bookmarked
-                            ? `Change list status for ${title}`
-                            : `Add ${title} to list`
-                        }
-                        title={
-                          bookmarked ? 'Change list status' : 'Add to List'
-                        }
-                        onClick={() => {
-                          if (bookmarked) {
-                            setListMenuOpen((open) => !open);
-                            return;
-                          }
-                          void toggleBookmark({
-                            id: bookmarkId,
-                            title,
-                            image: animeInfo.image || '',
-                          });
-                        }}
-                      >
-                        {bookmarked ? (
-                          <FaBookmark aria-hidden='true' />
-                        ) : (
-                          <FaRegBookmark aria-hidden='true' />
-                        )}
-                        <BookmarkLabelWide>
-                          {bookmarked ? 'IN LIBRARY' : 'ADD TO LIST'}
-                        </BookmarkLabelWide>
-                        <BookmarkLabelNarrow>
-                          {bookmarked ? 'LISTED' : 'ADD'}
-                        </BookmarkLabelNarrow>
-                      </ListMain>
-                      <ListCaret
-                        type='button'
-                        aria-label={
-                          bookmarked
-                            ? 'Open list status menu'
-                            : `Add ${title} with a status`
-                        }
-                        aria-haspopup='menu'
-                        aria-expanded={listMenuOpen}
-                        onClick={() => {
-                          setListMenuOpen((open) => !open);
-                        }}
-                      >
-                        <FaChevronDown aria-hidden='true' />
-                      </ListCaret>
-                      {listMenuOpen && (
-                        <ListMenu
-                          ref={listMenuPanelRef}
-                          $up={listMenuUp}
-                          role='menu'
-                          aria-label='List status'
-                        >
-                          {LIST_STATUSES.map((status) => (
-                            <ListMenuItem
-                              key={status}
-                              type='button'
-                              role='menuitemradio'
-                              aria-checked={currentListStatus === status}
-                              $current={currentListStatus === status}
-                              onClick={() => {
-                                void setListStatus(
-                                  {
-                                    id: bookmarkId,
-                                    title,
-                                    image: animeInfo.image || '',
-                                  },
-                                  status,
-                                  animeInfo.totalEpisodes || null,
-                                );
-                                setListMenuOpen(false);
-                              }}
-                            >
-                              <FaCheck aria-hidden='true' />
-                              Set as {LIST_STATUS_LABELS[status]}
-                            </ListMenuItem>
-                          ))}
-                          <ListMenuDivider />
-                          <ListMenuLink
-                            role='menuitem'
-                            to='/lists'
-                            onClick={() => setListMenuOpen(false)}
-                          >
-                            <FaTh aria-hidden='true' />
-                            Open List Editor
-                          </ListMenuLink>
-                          {bookmarked && (
-                            <ListMenuItem
-                              type='button'
-                              role='menuitem'
-                              $danger
-                              onClick={() => {
-                                void toggleBookmark({
-                                  id: bookmarkId,
-                                  title,
-                                  image: animeInfo.image || '',
-                                });
-                                setListMenuOpen(false);
-                              }}
-                            >
-                              <FaRegBookmark aria-hidden='true' />
-                              Remove from Library
-                            </ListMenuItem>
-                          )}
-                        </ListMenu>
-                      )}
-                    </ListSplit>
                   )}
                 </PosterActions>
             </HeroInfo>
@@ -5384,7 +4995,6 @@ const Info: React.FC = () => {
         </Lightbox>
       )}
 
-      <InfoComments media={animeInfo} loading={loading} />
     </InfoContainer>
   );
 };

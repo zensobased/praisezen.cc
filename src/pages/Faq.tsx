@@ -10,8 +10,8 @@
 //   * every answer opens with the answer itself, so a 1-sentence
 //     extraction is already complete and self-contained,
 //   * FAQPage JSON-LD mirrors the visible question/answer pairs.
-// The wording is grounded in the project's own Privacy / Terms / DMCA
-// pages so the schema and the visible copy can never contradict policy.
+// The wording is grounded in the project's own Privacy / Terms pages so the
+// schema and the visible copy can never contradict policy.
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { useSeo, breadcrumbLd } from '../utils/seo';
@@ -194,8 +194,7 @@ const Faq = () => {
         <p>
           Quick answers about Zen — what the site is, how it stays free,
           which languages it streams, where the data comes from and how to
-          report a problem. Everything below applies to the whole site; the
-          <Link to='/about'> About page</Link> has the longer version.
+          report a problem. Everything below applies to the whole site.
         </p>
         <Contents aria-label='FAQ contents'>
           {FAQS.map((item) => (
@@ -217,13 +216,11 @@ const Faq = () => {
 
       <HelpLinks>
         <p>
-          Still stuck? Product bugs and broken sources are tracked publicly, and
-          copyright notices have their own process.
+          Still stuck? Product bugs and broken sources are tracked publicly.
         </p>
         <a href={GITHUB_ISSUES_URL} target='_blank' rel='noreferrer'>
           Report a product issue
         </a>
-        <Link to='/dmca'>DMCA &amp; copyright</Link>
         <Link to='/privacy'>Privacy policy</Link>
         <Link to='/terms'>Terms</Link>
         <a href={GITHUB_URL} target='_blank' rel='noreferrer'>

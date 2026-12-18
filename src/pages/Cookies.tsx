@@ -17,7 +17,7 @@ const Cookies = () => {
   useSeo({
     title: 'Cookie Policy | Zen',
     description:
-      'What Zen stores in your browser: one cookie for player preferences, local storage for your library and settings, no advertising or tracking cookies, and how to clear it.',
+      'What Zen stores in your browser: one cookie for player preferences, local storage for your watch history and settings, no advertising or tracking cookies, and how to clear it.',
     canonicalPath: '/cookies',
     jsonLd: breadcrumbLd('Cookie Policy', '/cookies'),
   });
@@ -38,10 +38,9 @@ const Cookies = () => {
           playback speed.
         </li>
         <li>
-          <strong>The rest is browser storage, not cookies.</strong> Bookmarks,
-          watch history, episode progress, ratings and preferences are kept in
-          your browser’s local storage. They stay on your device unless you sign
-          in and sync.
+          <strong>The rest is browser storage, not cookies.</strong> Watch
+          history, episode progress, ratings and preferences are kept in
+          your browser’s local storage. They stay on your device only.
         </li>
         <li>
           <strong>No ads and no tracking.</strong> Zen does not use
@@ -52,11 +51,6 @@ const Cookies = () => {
           <strong>So there is no consent banner.</strong> Everything Zen
           itself stores is needed for a feature you are using. There is nothing
           optional to opt out of.
-        </li>
-        <li>
-          <strong>One part of the page comes from a third party:</strong> the
-          comments section. It is described in section 4 and can be switched off
-          in Settings.
         </li>
       </ul>
 
@@ -97,8 +91,8 @@ const Cookies = () => {
       </p>
       <ul>
         <li>
-          <strong>Your library:</strong> bookmarks, watch history, episode
-          progress and episode ratings. These stay on this device only.
+          <strong>Your watch data:</strong> watch history, episode progress
+          and episode ratings. These stay on this device only.
         </li>
         <li>
           <strong>Your preferences:</strong> theme, language, subtitles, the
@@ -127,14 +121,6 @@ const Cookies = () => {
         policy:
       </p>
       <ul>
-        <li>
-          <strong>Comments.</strong> The comment section on title and episode
-          pages is an embedded widget loaded from{' '}
-          <code>theanimecommunity.com</code>. It runs in its own frame and may
-          keep its own cookies or similar storage for its own service, such as a
-          sign-in to that service. To stop it loading at all, set{' '}
-          <strong>Comments</strong> to <strong>Disabled</strong> in Settings.
-        </li>
         <li>
           <strong>Anime information.</strong> Titles, artwork and airing dates
           come from AniList. Your browser asks AniList directly, so AniList
@@ -183,12 +169,8 @@ const Cookies = () => {
         </li>
         <li>Deleting site data resets your preferences.</li>
         <li>
-          Deleting site data also erases your saved list, history and ratings,
-          because they live only on this device.
-        </li>
-        <li>
-          Setting <strong>Comments</strong> to <strong>Disabled</strong> in
-          Settings stops the comments widget from loading.
+          Deleting site data also erases your history and ratings, because they
+          live only on this device.
         </li>
       </ul>
 

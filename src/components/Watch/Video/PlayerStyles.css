@@ -361,6 +361,7 @@
 
 .watch-art-mount .art-video-player .art-subtitle p {
   margin: 0;
+  paint-order: stroke fill;
 }
 
 .watch-art-mount .art-video-player .art-subtitle:empty {

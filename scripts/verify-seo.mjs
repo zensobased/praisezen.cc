@@ -154,7 +154,7 @@ for (const file of files) {
 
   const robotsTag = /<meta[^>]+name="robots"[^>]*>/i.exec(html);
   const robots = robotsTag ? attr(robotsTag[0], 'content') || '' : '';
-  const shouldNoindex = ['/history', '/settings', '/lists'].includes(route);
+  const shouldNoindex = ['/history', '/settings'].includes(route);
 
   if (shouldNoindex && !/noindex/i.test(robots)) {
     fail(`${route}: expected noindex robots, got "${robots}"`);
@@ -289,7 +289,7 @@ if (!fs.existsSync(sitemapIndex)) {
       fail(`utility page must not be in the sitemap: ${url}`);
     }
     if (
-      /\/(history|settings|lists)/.test(url)
+      /\/(history|settings)/.test(url)
     ) {
       fail(`noindex/private route must not be in the sitemap: ${url}`);
     }
@@ -306,7 +306,6 @@ if (!fs.existsSync(sitemapIndex)) {
     '/trending',
     '/schedule',
     '/faq',
-    '/about',
   ]) {
     if (!unique.has(`${SITE}${required === '/' ? '/' : required}`)) {
       fail(`sitemap is missing required hub page: ${required}`);

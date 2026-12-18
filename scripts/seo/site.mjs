@@ -208,15 +208,7 @@ export const ORGANIZATION_LD = {
   description:
     'Zen is a free, open-source anime streaming client. Watch anime online in HD with subtitles and dubs.',
   foundingDate: '2025',
-  sameAs: [GITHUB_URL, 'https://twitter.com/sho_islam0311'],
-  contactPoint: [
-    {
-      '@type': 'ContactPoint',
-      contactType: 'copyright',
-      email: CONTACT_EMAIL,
-      url: `${SITE}/dmca`,
-    },
-  ],
+    sameAs: [GITHUB_URL, 'https://twitter.com/sho_islam0311'],
 };
 
 export const WEBSITE_LD = {

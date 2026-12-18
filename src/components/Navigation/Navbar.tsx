@@ -1,19 +1,17 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  FiBookmark,
   FiCalendar,
   FiChevronDown,
   FiClock,
   FiCompass,
   FiFilm,
   FiHome,
-  FiInfo,
   FiSearch,
   FiSettings,
   FiShuffle,
+  FiTrendingUp,
   FiTv,
-  FiVideo,
 } from 'react-icons/fi';
 import { BRAND_LOGO } from '../../lib/brand';
 import { pickRandomAnime, warmRandomPool } from '../../lib/randomAnime';
@@ -21,25 +19,24 @@ import { infoPathFor } from '../../utils/animePaths';
 import { showToast } from '../Toaster';
 
 // Public chrome: brand at left, glass pill navigation centered, search pill
-// and icon cluster at right. Miruro-style layout with no account surfaces.
+// and compact icon cluster at right. Miruro-style layout with no account,
+// list or comments surfaces.
 
 const BROWSE_LINKS = [
-  { to: '/trending', label: 'Trending', icon: FiCompass, hint: 'What everyone is watching' },
+  { to: '/search', label: 'All Anime', icon: FiCompass, hint: 'Search and filter the full catalog' },
+  { to: '/trending', label: 'Trending', icon: FiTrendingUp, hint: 'What everyone is watching' },
   { to: '/movies', label: 'Movies', icon: FiFilm, hint: 'Anime films and specials' },
   { to: '/series', label: 'Shows', icon: FiTv, hint: 'TV and web series' },
   { to: '/schedule', label: 'Schedule', icon: FiCalendar, hint: 'Airing calendar' },
-  { to: '/shorts', label: 'Shorts', icon: FiVideo, hint: 'Quick clips' },
 ];
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
-  const [showMenu, setShowMenu] = useState(false);
   const [showBrowse, setShowBrowse] = useState(false);
   const [pickingRandom, setPickingRandom] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const menuRef = useRef<HTMLDivElement>(null);
   const browseRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,25 +53,18 @@ const Navbar = () => {
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    setShowMenu(false);
     setShowBrowse(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (menuRef.current && !menuRef.current.contains(target)) {
-        setShowMenu(false);
-      }
       if (browseRef.current && !browseRef.current.contains(target)) {
         setShowBrowse(false);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setShowMenu(false);
-        setShowBrowse(false);
-      }
+      if (event.key === 'Escape') setShowBrowse(false);
     };
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -110,7 +100,6 @@ const Navbar = () => {
         });
         return;
       }
-      setShowMenu(false);
       navigate(infoPathFor(anime));
     } catch {
       showToast('Could not pick a random title. Try again.', {
@@ -124,7 +113,6 @@ const Navbar = () => {
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
     const query = searchQuery.trim();
-    setShowMenu(false);
     setShowBrowse(false);
     navigate(query ? `/search?query=${encodeURIComponent(query)}` : '/search');
   };
@@ -198,11 +186,40 @@ const Navbar = () => {
           </NavLink>
 
           <NavLink
-            to='/lists'
+            to='/schedule'
             className={({ isActive }) => `navLink${isActive ? ' active' : ''}`}
           >
-            <FiBookmark aria-hidden='true' />
-            <span>My List</span>
+            <FiCalendar aria-hidden='true' />
+            <span>Schedule</span>
+          </NavLink>
+
+          <span className='navDivider' aria-hidden='true' />
+
+          <button
+            type='button'
+            className='navIconButton'
+            aria-label='Pick a random anime'
+            title='Pick a random anime'
+            onClick={() => void handleRandom()}
+            onPointerEnter={() => void warmRandomPool().catch(() => {})}
+            onFocus={() => void warmRandomPool().catch(() => {})}
+            disabled={pickingRandom}
+          >
+            <FiShuffle
+              aria-hidden='true'
+              className={pickingRandom ? 'is-spinning' : undefined}
+            />
+          </button>
+
+          <NavLink
+            to='/settings'
+            className={({ isActive }) =>
+              `navIconButton${isActive ? ' active' : ''}`
+            }
+            aria-label='Settings'
+            title='Settings'
+          >
+            <FiSettings aria-hidden='true' />
           </NavLink>
         </nav>
       </div>
@@ -245,62 +262,16 @@ const Navbar = () => {
               className={pickingRandom ? 'is-spinning' : undefined}
             />
           </button>
-
-          <div className='settingsWrap' ref={menuRef}>
-            <button
-              type='button'
-              className='navIconButton'
-              aria-label='Menu and settings'
-              title='Menu and settings'
-              aria-expanded={showMenu}
-              aria-controls='global-settings-menu'
-              onClick={() => setShowMenu((open) => !open)}
-            >
-              <FiSettings aria-hidden='true' />
-            </button>
-
-            <div
-              id='global-settings-menu'
-              className={`settingsMenu${showMenu ? ' show' : ''}`}
-              role='menu'
-              aria-label='Site menu'
-            >
-              <div className='menuHeading'>
-                <span className='menuHeadingIcon' aria-hidden='true'>
-                  <FiCompass size={16} />
-                </span>
-                <div className='menuHeadingText'>
-                  <strong>Explore Zen</strong>
-                  <span>Everything stays on this device</span>
-                </div>
-              </div>
-              <Link to='/settings' className='menuItem' role='menuitem'>
-                <FiSettings aria-hidden='true' />
-                Settings
-              </Link>
-              <Link to='/history' className='menuItem' role='menuitem'>
-                <FiClock aria-hidden='true' />
-                Watch History
-              </Link>
-              <Link to='/schedule' className='menuItem' role='menuitem'>
-                <FiCalendar aria-hidden='true' />
-                Schedule
-              </Link>
-              <Link to='/shorts' className='menuItem' role='menuitem'>
-                <FiVideo aria-hidden='true' />
-                Shorts
-              </Link>
-              <Link to='/lists' className='menuItem' role='menuitem'>
-                <FiBookmark aria-hidden='true' />
-                My List
-              </Link>
-              <div className='menuDivider' />
-              <Link to='/about' className='menuItem' role='menuitem'>
-                <FiInfo aria-hidden='true' />
-                About Zen
-              </Link>
-            </div>
-          </div>
+          <NavLink
+            to='/settings'
+            className={({ isActive }) =>
+              `navIconButton${isActive ? ' active' : ''}`
+            }
+            aria-label='Settings'
+            title='Settings'
+          >
+            <FiSettings aria-hidden='true' />
+          </NavLink>
         </div>
       </div>
     </header>

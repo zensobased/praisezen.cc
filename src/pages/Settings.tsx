@@ -17,7 +17,6 @@ import { useNsfw } from '../hooks/useNsfw';
 import { showToast } from '../components/Toaster';
 import { useSeo } from '../utils/seo';
 import { clearWatchHistory } from '../lib/watchHistory';
-import { LEGACY_BOOKMARKS_KEY, writeLocalBookmarks } from '../lib/sync';
 import {
   SUBTITLE_BACKGROUND_OPTIONS,
   SUBTITLE_COLOR_OPTIONS,
@@ -451,7 +450,7 @@ const PreviewStage = styled.div`
   justify-content: center;
   min-height: 10rem;
   margin-bottom: 1rem;
-  padding: 1rem 1rem 1.35rem;
+  padding: 1rem 0.75rem 1.2rem;
   overflow: hidden;
   background:
     radial-gradient(circle at 25% 20%, rgb(255 92 61 / 22%), transparent 45%),
@@ -561,7 +560,7 @@ const Settings = () => {
   const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() =>
     readSubtitlePreferences(),
   );
-  const [armedClear, setArmedClear] = useState<'' | 'history' | 'bookmarks'>('');
+  const [armedClear, setArmedClear] = useState<'' | 'history'>('');
   const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useSeo({
@@ -607,27 +606,17 @@ const Settings = () => {
       display: 'inline-block',
       paintOrder: 'stroke fill',
       marginBottom: `${Math.min(72, subtitlePrefs.scale === 'fixed' ? position * 0.2 : position)}px`,
-      fontSize: `${Math.round((20 * size) / 100)}px`,
+      fontSize: `${Math.round((16 * size) / 100)}px`,
     } as React.CSSProperties;
   }, [subtitlePrefs]);
 
-  const armClear = (target: 'history' | 'bookmarks') => {
+  const armClear = (target: 'history') => {
     if (armedClear === target) {
       if (armTimer.current) clearTimeout(armTimer.current);
       setArmedClear('');
-      if (target === 'history') {
-        void clearWatchHistory().then(() => {
-          showToast('Watch history cleared', { type: 'success' });
-        });
-      } else {
-        writeLocalBookmarks([]);
-        try {
-          localStorage.removeItem(LEGACY_BOOKMARKS_KEY);
-        } catch {
-          // storage unavailable
-        }
-        showToast('My List cleared', { type: 'success' });
-      }
+      void clearWatchHistory().then(() => {
+        showToast('Watch history cleared', { type: 'success' });
+      });
       return;
     }
     setArmedClear(target);
@@ -644,7 +633,6 @@ const Settings = () => {
       titleLanguage: 'English',
       characterNameLanguage: 'Romaji',
       hideSpoiler: false,
-      comments: true,
     });
     setTheme('dark');
     void updateNsfw(false);
@@ -781,12 +769,6 @@ const Settings = () => {
                   'Jump past openings and endings when skip times are known.',
                   settings.autoSkip,
                   () => setSettings({ autoSkip: !settings.autoSkip }),
-                )}
-                {renderToggleRow(
-                  'Comments',
-                  'Show the community comments section on title and episode pages.',
-                  settings.comments,
-                  () => setSettings({ comments: !settings.comments }),
                 )}
               </Card>
 
@@ -1020,8 +1002,8 @@ const Settings = () => {
               <Card>
                 <CardTitle>Local data</CardTitle>
                 <CardHint>
-                  Bookmarks, watch history, ratings and preferences stay in this
-                  browser. Clear them whenever you like.
+                  Watch history, ratings and preferences stay in this browser.
+                  Clear them whenever you like.
                 </CardHint>
                 <Row>
                   <RowCopy>
@@ -1039,26 +1021,13 @@ const Settings = () => {
                     {armedClear === 'history' ? 'Click again to clear' : 'Clear history'}
                   </Button>
                 </Row>
-                <Row>
-                  <RowCopy>
-                    <RowTitle>My List</RowTitle>
-                    <RowDesc>Remove every saved title from this device.</RowDesc>
-                  </RowCopy>
-                  <Button
-                    type='button'
-                    $danger
-                    onClick={() => armClear('bookmarks')}
-                  >
-                    {armedClear === 'bookmarks' ? 'Click again to clear' : 'Clear My List'}
-                  </Button>
-                </Row>
               </Card>
 
               <Card>
                 <CardTitle>Reset preferences</CardTitle>
                 <CardHint>
                   Restore the default theme, playback options and caption style.
-                  Your saved list and history are not touched.
+                  Your watch history is not touched.
                 </CardHint>
                 <ButtonRow>
                   <Button type='button' $primary onClick={restoreDefaults}>

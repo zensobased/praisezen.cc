@@ -112,7 +112,7 @@ export const LEGACY_SUBTITLE_DEFAULTS: Readonly<
   background: 'transparent',
   position: '100',
   font: 'helvetica',
-  weight: '600',
+  weight: '700',
   opacity: '100',
 });
 
@@ -357,9 +357,13 @@ function normaliseStyle(
       (SUBTITLE_FONT_OPTIONS.some((option) => option.value === font)
         ? String(font)
         : defaults.font),
+    // Older saves used 600 as the default weight; the house caption style is
+    // now bold 700, so migrate that old default forward.
     weight:
       typeof saved.weight === 'string' && saved.weight
-        ? saved.weight
+        ? saved.weight === '600'
+          ? '700'
+          : saved.weight
         : defaults.weight,
     opacity:
       typeof saved.opacity === 'string' && saved.opacity
@@ -458,18 +462,19 @@ export function getSubtitleStyle(
   // scale them with their own text: as heavy on a TV as they are fine on a phone.
   const scaled = preferences?.scale === 'auto';
   const unit = fit && scaled ? fit.fontSizePx / BASE_FONT_PX : 1;
-  const edge = px(unit);
   const strokeWidth =
     thickness > 0 ? (thickness * 0.45 * unit).toFixed(2) : null;
+  // Crisp outline: a solid stroke plus four hard directional shadows for
+  // browsers without text-stroke, and one soft drop shadow for depth.
+  const shadowEdge = px(Math.max(1, thickness * 0.45 * unit));
   const textShadow =
     thickness > 0
       ? [
-          `0 0 ${px(thickness * unit)} ${outlineColor}`,
-          `0 0 ${px(thickness * 2 * unit)} ${outlineColor}`,
-          `${edge} ${edge} ${outlineColor}`,
-          `-${edge} -${edge} ${outlineColor}`,
-          `${edge} -${edge} ${outlineColor}`,
-          `-${edge} ${edge} ${outlineColor}`,
+          `${shadowEdge} 0 0 ${outlineColor}`,
+          `-${shadowEdge} 0 0 ${outlineColor}`,
+          `0 ${shadowEdge} 0 ${outlineColor}`,
+          `0 -${shadowEdge} 0 ${outlineColor}`,
+          `0 ${px(2 * unit)} ${px(4 * unit)} rgba(0, 0, 0, 0.55)`,
         ].join(', ')
       : 'none';
   return {
@@ -479,7 +484,7 @@ export function getSubtitleStyle(
     width: '92%',
     color,
     fontFamily,
-    fontWeight: preferences?.weight || '600',
+    fontWeight: preferences?.weight || '700',
     lineHeight: '1.35',
     backgroundColor: background,
     boxSizing: 'border-box',

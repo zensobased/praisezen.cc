@@ -11,7 +11,6 @@ export { default as StatusIndicator } from './components/shared/StatusIndicator'
 // Basic UI components
 export { default as Navbar } from './components/Navigation/Navbar';
 export { default as SideMenu } from './components/Navigation/SideMenu';
-export { default as Footer } from './components/Navigation/Footer';
 export { default as DropDownSearch } from './components/Navigation/DropSearch';
 export { SearchFilters } from './components/Navigation/SearchFilters';
 export { default as ShortcutsPopup } from './components/ShortcutsPopup';

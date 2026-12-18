@@ -2,9 +2,7 @@ import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 
-// HomeTabs — Newest / Popular / Top Rated sort tabs with a ‹ page ›
-// stepper. Text tabs with an ember underline; the page number between the
-// arrows is still the digits-only go-to-page field (commits onBlur/Enter).
+// HomeTabs — Miruro-style All / Sub / Dub pills with a ‹ page › stepper.
 
 const TabsRow = styled.div`
   display: flex;
@@ -15,12 +13,11 @@ const TabsRow = styled.div`
   min-width: 0;
 
   @media (max-width: 720px) {
-    justify-content: flex-start;
+    justify-content: space-between;
+    width: 100%;
   }
 `;
 
-/* Only the narrowest phones scroll the tabs; the padding keeps the focus
-   ring inside the clip box without changing the layout. */
 const ScrollableTabContainer = styled.div`
   flex-grow: 1;
   min-width: 0;
@@ -45,7 +42,6 @@ const TabsContainer = styled.div`
   border-radius: 999px;
 `;
 
-/* Pill tab — the active sort gets the white Zen-style pill. */
 const Tab = styled.button<{ $isActive: boolean }>`
   display: inline-flex;
   align-items: center;
@@ -132,8 +128,6 @@ const PageButton = styled.button`
   }
 `;
 
-/* No box: the number reads as a label. The width follows the digits (set
-   inline in ch) so a three-digit page is never clipped. */
 const PageInput = styled.input`
   box-sizing: content-box;
   padding: 0;
@@ -158,9 +152,11 @@ const PageInput = styled.input`
   }
 `;
 
+export type LatestFilter = 'all' | 'sub' | 'dub';
+
 export const HomeTabs: React.FC<{
-  activeTab: string;
-  onTabChange: (tab: string) => void;
+  activeTab: LatestFilter;
+  onTabChange: (tab: LatestFilter) => void;
   page: number;
   onPageChange: (page: number) => void;
   hasNextPage: boolean;
@@ -183,77 +179,61 @@ export const HomeTabs: React.FC<{
     if (clamped !== page) onPageChange(clamped);
   };
 
-  const showPager = page > 1 || hasNextPage;
-
   return (
     <TabsRow>
       <ScrollableTabContainer>
         <TabsContainer>
-          <Tab
-            $isActive={activeTab === 'newest'}
-            onClick={() => onTabChange('newest')}
-            title='Newest Tab'
-          >
-            Newest
-          </Tab>
-          <Tab
-            $isActive={activeTab === 'popular'}
-            onClick={() => onTabChange('popular')}
-            title='Popular Tab'
-          >
-            Popular
-          </Tab>
-          <Tab
-            $isActive={activeTab === 'topRated'}
-            onClick={() => onTabChange('topRated')}
-            title='Top Rated Tab'
-          >
-            Top Rated
-          </Tab>
+          {(['all', 'sub', 'dub'] as const).map((tab) => (
+            <Tab
+              key={tab}
+              $isActive={activeTab === tab}
+              onClick={() => onTabChange(tab)}
+              title={`${tab === 'all' ? 'All' : tab === 'sub' ? 'Sub' : 'Dub'} episodes`}
+            >
+              {tab === 'all' ? 'All' : tab === 'sub' ? 'Sub' : 'Dub'}
+            </Tab>
+          ))}
         </TabsContainer>
       </ScrollableTabContainer>
-      {showPager && (
-        <Pager>
-          <PageButton
-            type='button'
-            onClick={() => onPageChange(Math.max(1, page - 1))}
-            disabled={page <= 1}
-            title='Previous Page'
-          >
-            <IoChevronBack />
-          </PageButton>
-          <PageInput
-            type='text'
-            inputMode='numeric'
-            value={inputValue}
-            title='Go to page'
-            aria-label='Go to page'
-            style={{ width: `${Math.max(1, inputValue.length)}ch` }}
-            onChange={(e) => {
-              const v = e.target.value.replace(/\D/g, '');
-              setInputValue(v);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                // IME safety: the Enter that confirms a CJK composition must
-                // not commit the page (isComposing is false in Safari by the
-                // time the confirming keydown lands — keyCode 229 catches it).
-                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                commitPage();
-              }
-            }}
-            onBlur={commitPage}
-          />
-          <PageButton
-            type='button'
-            onClick={() => onPageChange(page + 1)}
-            disabled={!hasNextPage}
-            title='Next Page'
-          >
-            <IoChevronForward />
-          </PageButton>
-        </Pager>
-      )}
+      <Pager>
+        <PageButton
+          type='button'
+          onClick={() => onPageChange(Math.max(1, page - 1))}
+          disabled={page <= 1}
+          title='Previous Page'
+          aria-label='Previous page'
+        >
+          <IoChevronBack />
+        </PageButton>
+        <PageInput
+          type='text'
+          inputMode='numeric'
+          value={inputValue}
+          title='Go to page'
+          aria-label='Go to page'
+          style={{ width: `${Math.max(1, inputValue.length)}ch` }}
+          onChange={(e) => {
+            const v = e.target.value.replace(/\D/g, '');
+            setInputValue(v);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+              commitPage();
+            }
+          }}
+          onBlur={commitPage}
+        />
+        <PageButton
+          type='button'
+          onClick={() => onPageChange(page + 1)}
+          disabled={!hasNextPage}
+          title='Next Page'
+          aria-label='Next page'
+        >
+          <IoChevronForward />
+        </PageButton>
+      </Pager>
     </TabsRow>
   );
 };

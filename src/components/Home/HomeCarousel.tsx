@@ -4,8 +4,6 @@ import { Link } from 'react-router-dom';
 import { MdInfoOutline } from 'react-icons/md';
 import { IoChevronBack, IoChevronForward } from 'react-icons/io5';
 import {
-  FaBookmark,
-  FaRegBookmark,
   FaRegCalendar,
   FaRegCirclePlay,
   FaStar,
@@ -18,8 +16,6 @@ import type { Anime } from '../../hooks/animeInterface';
 import { resolveDisplayTitle } from '../../lib/displayLanguage';
 import { useTitleLogo } from '../../lib/titleLogo';
 import { infoPathFor, watchPathFor } from '../../utils/animePaths';
-import { useBookmarks } from '../../hooks/useBookmarks';
-import { showToast } from '../Toaster';
 
 // Hero carousel — fade crossfade swiper with the action
 // buttons, airing badge and ‹ n / N › pager rendered outside the swiper.
@@ -296,47 +292,6 @@ const ActionButton = styled(Link)`
   }
 `;
 
-const HeroListButton = styled.button`
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: center;
-  height: 2.75rem;
-  padding: 0 1.15rem;
-  color: var(--global-text);
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: auto;
-  cursor: pointer;
-  background: rgba(22, 22, 22, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: var(--radius-pill);
-  backdrop-filter: blur(12px);
-  transition: transform 0.2s ease-in-out, background 0.2s ease, border-color 0.2s ease;
-
-  &:active {
-    transform: scale(0.97);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: rgba(255, 255, 255, 0.14);
-      transform: translateY(-1px);
-    }
-  }
-  &[data-saved='true'] {
-    color: #080808;
-    background: #f5f5f5;
-    border-color: #f5f5f5;
-  }
-  @media (max-width: 500px) {
-    height: 2.75rem;
-    padding: 0 0.9rem;
-    font-size: 0.82rem;
-  }
-`;
-
 const Pagination = styled.div`
   position: absolute;
   right: clamp(1.25rem, 3vw, 2.75rem);
@@ -513,7 +468,6 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ data = [] }) => {
   const [loaded, setLoaded] = useState(false);
   const [isSmall, setIsSmall] = useState(false);
   const swiperRef = useRef<SwiperClass | null>(null);
-  const { isBookmarked, toggleBookmark } = useBookmarks();
 
   // ≤500px uses the poster-first image selection.
   useEffect(() => {
@@ -548,7 +502,6 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ data = [] }) => {
   }, [slides.length]);
 
   const active = slides[activeIndex];
-  const activeSaved = active ? isBookmarked(active.id) : false;
 
   return (
     <Wrapper>
@@ -609,36 +562,6 @@ export const HomeCarousel: FC<HomeCarouselProps> = ({ data = [] }) => {
             <FaRegCirclePlay size={18} />
             <span>Play</span>
           </ActionButton>
-          <HeroListButton
-            type='button'
-            data-saved={activeSaved}
-            aria-pressed={activeSaved}
-            aria-label={
-              activeSaved
-                ? `Remove ${resolveDisplayTitle(active.title)} from My List`
-                : `Add ${resolveDisplayTitle(active.title)} to My List`
-            }
-            title={activeSaved ? 'In My List' : 'Add to List'}
-            onClick={() => {
-              const title = resolveDisplayTitle(active.title);
-              void toggleBookmark({
-                id: active.id,
-                title,
-                image: active.image || active.cover || '',
-              });
-              showToast(
-                activeSaved ? `Removed ${title} from My List` : `Added ${title} to My List`,
-                { type: 'success' },
-              );
-            }}
-          >
-            {activeSaved ? (
-              <FaBookmark size={15} aria-hidden='true' />
-            ) : (
-              <FaRegBookmark size={15} aria-hidden='true' />
-            )}
-            <span>{activeSaved ? 'In My List' : 'Add to List'}</span>
-          </HeroListButton>
           <ActionButton
             data-variant='secondary'
             to={infoPathFor(active)}

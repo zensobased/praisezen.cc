@@ -11,7 +11,6 @@ import { lazyRetry as lazy } from './utils/lazyRetry';
 import {
   Navbar,
   ThemeProvider,
-  Footer,
   ShortcutsPopup,
   ScrollToTop,
   usePreserveScrollOnReload,
@@ -47,8 +46,6 @@ const History = lazy(() => import('./pages/History'));
 const Info = lazy(() => import('./pages/Info'));
 const Watch = lazy(() => import('./pages/Watch'));
 const BrowseCollection = lazy(() => import('./pages/BrowseCollection'));
-const MyList = lazy(() => import('./pages/MyList'));
-const Shorts = lazy(() => import('./pages/Shorts'));
 const SettingsPage = lazy(() => import('./pages/Settings'));
 
 // NOTE: no swiper custom-element register() — nothing renders
@@ -57,14 +54,9 @@ const SettingsPage = lazy(() => import('./pages/Settings'));
 // Routes are lazy so the legal chunks stay out of the initial bundle.
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
-const Dmca = lazy(() => import('./pages/Dmca'));
 const License = lazy(() => import('./pages/License'));
 const CommunityGuidelines = lazy(() => import('./pages/CommunityGuidelines'));
 const Cookies = lazy(() => import('./pages/Cookies'));
-// SEO/GEO static routes — entity + Q/A surfaces answer engines cite. Both
-// were previously missing (/about used to 404), so they are new indexable
-// URLs and are lazy like the rest of the static pages.
-const About = lazy(() => import('./pages/About'));
 const Faq = lazy(() => import('./pages/Faq'));
 
 function RouteFallback() {
@@ -145,8 +137,8 @@ function App() {
                   <Route path='/' element={<Home />} />
                   <Route path='/movies' element={<BrowseCollection mode='movies' />} />
                   <Route path='/series' element={<BrowseCollection mode='series' />} />
-                  <Route path='/lists' element={<MyList />} />
-                  <Route path='/shorts' element={<Shorts />} />
+                  <Route path='/lists' element={<Navigate to='/' replace />} />
+                  <Route path='/shorts' element={<Navigate to='/' replace />} />
                   <Route path='/settings' element={<SettingsPage />} />
                   <Route path='/calendar' element={<Navigate to='/schedule' replace />} />
                   {/* the live site 1:1: /home redirects to / */}
@@ -186,7 +178,7 @@ function App() {
                   />
                   {/* Accounts are removed. Old profile/auth links land on
                       useful local pages instead of dead screens. */}
-                  <Route path='/profile' element={<Navigate to='/lists' replace />} />
+                  <Route path='/profile' element={<Navigate to='/' replace />} />
                   <Route
                     path='/profile/settings'
                     element={<Navigate to='/settings' replace />}
@@ -203,15 +195,14 @@ function App() {
                   {/* Wave A legal routes */}
                   <Route path='/privacy' element={<Privacy />} />
                   <Route path='/terms' element={<Terms />} />
-                  <Route path='/dmca' element={<Dmca />} />
+                  <Route path='/dmca' element={<Navigate to='/' replace />} />
                   <Route path='/license' element={<License />} />
                   <Route path='/cookies' element={<Cookies />} />
                   <Route
                     path='/community-guidelines'
                     element={<CommunityGuidelines />}
                   />
-                  {/* SEO/GEO static routes (About + FAQ) */}
-                  <Route path='/about' element={<About />} />
+                  <Route path='/about' element={<Navigate to='/' replace />} />
                   <Route path='/faq' element={<Faq />} />
                   {/* Catch-all — the historically "frozen" single `*` route
                       (previously the minimal Page404): the user-ordered
@@ -221,7 +212,6 @@ function App() {
                 </Routes>
               </Suspense>
               </div>
-              <Footer />
               {/* sonner-compatible toast host (live `ty` config baked in) */}
               <Toaster />
               {/* in-flight episode downloads: progress pills, bottom-left */}

@@ -59,12 +59,6 @@ interface MediaSourceProps {
   /** Slugified series title — file name for the internal MKV download. */
   titleSlug?: string;
   /**
-   * True once the server pools settled for THIS episode. Until then both
-   * language options render (today's behaviour) so the menu never looks
-   * empty mid-load; after that, absent languages are hidden, not greyed.
-   */
-  serversReady?: boolean;
-  /**
    * Actually-playing server key (fallback tracking, display-only): the
    * picker highlights this instead of the manual selection while set.
    * Null = follow the selection.
@@ -671,6 +665,7 @@ const SelectDropdown: React.FC<DropdownProps> = ({
 
 export const MediaSource: React.FC<MediaSourceProps> = ({
   language,
+  setLanguage,
   episodeId,
   episodeTitle,
   episodeAirDate,
@@ -688,7 +683,6 @@ export const MediaSource: React.FC<MediaSourceProps> = ({
   episodeFiller = false,
   anilistId,
   titleSlug,
-  serversReady = true,
   activeServerKey = null,
   autoPlaying = false,
 }) => {
@@ -703,14 +697,7 @@ export const MediaSource: React.FC<MediaSourceProps> = ({
   const embedSub = serversSub.filter((s: any) => isEmbedServer(s));
   const embedDub = serversDub.filter((s: any) => isEmbedServer(s));
 
-  // Per-language availability for the current episode: disable a language
-  // option when it has no servers here (no dead clicks).
   const subAvailable = serversSub.length > 0;
-  const dubAvailable = serversDub.length > 0;
-  const langAvailable: Record<string, boolean> = {
-    sub: subAvailable,
-    dub: dubAvailable,
-  };
 
   // LangCountPill — whole-anime counts, computed in Watch.tsx from
   // lib/audioTracks (the server pools this page already fetched — no extra
@@ -753,29 +740,21 @@ export const MediaSource: React.FC<MediaSourceProps> = ({
     return badges;
   };
 
-  // Language options (Sub/Dub) — once the pools settle for this episode,
-  // absent languages are hidden outright (sub-only shows Sub, dub-only
-  // shows Dub). While loading, or when neither side has servers, both
-  // render (disabled as needed) so the trigger never goes empty.
+  // Both audio choices stay visible so a viewer can always try Dub; the
+  // Watch page fetches both pools and falls back with a notice if a title
+  // has no dub for this episode.
   const languageOptions: SelectOption[] = [
     {
       value: 'sub',
       label: 'Sub',
       icon: <FaClosedCaptioning />,
-      disabled: !langAvailable.sub,
     },
     {
       value: 'dub',
       label: 'Dub',
       icon: <FaMicrophone />,
-      disabled: !langAvailable.dub,
     },
   ];
-  const visibleLanguageOptions = (() => {
-    if (!serversReady) return languageOptions;
-    const shown = languageOptions.filter((o) => langAvailable[o.value]);
-    return shown.length > 0 ? shown : languageOptions;
-  })();
 
   // Server options for the CURRENT language (direct first, embed after),
   // values keyed `${lang}:${name}` so selection can never flip pools.
@@ -870,12 +849,18 @@ export const MediaSource: React.FC<MediaSourceProps> = ({
 
   const handleLanguageChange = (value: string) => {
     const next = value === 'dub' ? 'dub' : 'sub';
-    if (!langAvailable[next]) return;
-    const list = next === 'dub' ? directDub : directSub;
+    if (next === currentLang) return;
+    const list =
+      next === 'dub'
+        ? [...directDub, ...embedDub]
+        : [...directSub, ...embedSub];
     const first = list.find((s: any) => s?.name);
     if (first?.name && onSelectServer) {
       // A language change also switches to the first usable provider.
       onSelectServer(serverKey(next, first.name), next);
+    } else {
+      // No server yet: switch the language so Watch fetches that pool.
+      setLanguage(next);
     }
   };
 
@@ -973,7 +958,7 @@ export const MediaSource: React.FC<MediaSourceProps> = ({
                 <DropdownGroup>
                   <SelectDropdown
                     value={currentLang}
-                    options={visibleLanguageOptions}
+                    options={languageOptions}
                     onChange={handleLanguageChange}
                     ariaLabel='Language'
                     menuAlign='left'

@@ -30,7 +30,7 @@ import { AnimeDataList } from '../components/Watch/AnimeDataList';
 import { MediaSource } from '../components/Watch/Video/MediaSource';
 import { EpisodeListSkeleton } from '../components/Skeletons/Skeletons';
 import { Episode } from '../index';
-import { Comments } from '../components/Watch/Comments';
+import { showToast } from '../components/Toaster';
 // Immediate history upload after the first-playback record: a thin wrapper
 // over the 10s flush engine (guests no-op, idempotent diff-upsert).
 import { publishHistoryNow } from '../lib/sync';
@@ -56,7 +56,6 @@ import { recordWatchEvent } from '../lib/watchEvents';
 import {
   ensureTrackCounts,
   recordAudioTrackEpisode,
-  isDubProvenAbsent,
   useTrackCountsOrDefault,
 } from '../lib/audioTracks';
 import { isNsfw, useNsfw } from '../hooks/useNsfw';
@@ -286,7 +285,7 @@ const LightsGlobalStyle = createGlobalStyle`
 
 /* Cinejoy-style stacked watch page: the player runs full-width, the episode
    card grid lands right below it (full width), then the data sections split
-   into an asymmetric 2-col band, then comments. Theater mode just widens
+   into an asymmetric 2-col band. Theater mode just widens
    the column — the order never changes. */
 const WatchWrapper = styled.div`
   font-size: 0.9rem;
@@ -1131,82 +1130,51 @@ const WatchInner: React.FC = () => {
       try {
         const ep = Number(currentEpisode.number);
         const id = Number(animeId);
-        // Track counts (fast endpoint, locally cached) leave together with
-        // the current-language fan-out; their answer gates whether the dub
-        // call happens at all. priority=true bypasses the card-rail queue.
-        const trackTask = animeId
-          ? ensureTrackCounts(String(animeId), {
-              priority: true,
-              force: serverRetry > 0 && poolsEmptyForEpisode,
-            }).catch(() => null)
-          : Promise.resolve(null);
-
-        // BOTH language fan-outs leave at once (no waiting for the sub
-        // result): the visible player applies the current language's pool
-        // the moment it settles, and the other pool applies whenever it
-        // lands. A slow provider on one side never delays the other.
-        const firstPromise = fetchServers(
-          id,
-          ep,
-          language,
-          genreKeyRef.current || undefined,
-        ).catch((e) => {
-          console.error('Error fetching Zen servers:', e);
-          return [];
-        });
-
-        // The dub-skip decision needs only the /track answer (fast) — not
-        // the sub result. A language with no proven releases is never
-        // called: when this device has a recent pool observation proving
-        // the dub track is absent through this episode, the slowest
-        // /servers fan-out is skipped entirely. The 7-day TTL in
-        // lib/audioTracks re-checks so a later dub release is picked up.
-        await trackTask;
-        const other = language === 'dub' ? 'sub' : 'dub';
-        const dubProvenAbsent =
-          other === 'dub' && animeId
-            ? isDubProvenAbsent(String(animeId), ep)
-            : false;
-        const secondPromise = dubProvenAbsent
-          ? Promise.resolve([])
-          : fetchServers(
-              id,
-              ep,
-              other,
-              genreKeyRef.current || undefined,
-            ).catch((e) => {
-              console.error('Error fetching Zen servers:', e);
-              return [];
-            });
-
-        const first = await firstPromise;
-        if (!cancelled && Array.isArray(first)) {
-          const clean = sanitizeServers(first);
-          if (language === 'dub') {
-            setServersDub(clean);
-            observedDub = clean.length > 0;
-          } else {
-            setServersSub(clean);
-            observedSub = clean.length > 0;
-          }
+        // Track counts load in parallel and update the shared store; they
+        // never gate or delay the server pools.
+        if (animeId) {
+          void ensureTrackCounts(String(animeId), {
+            priority: true,
+            force: serverRetry > 0 && poolsEmptyForEpisode,
+          }).catch(() => null);
         }
-        const second = await secondPromise;
-        if (!cancelled && Array.isArray(second)) {
-          const clean = sanitizeServers(second);
-          if (other === 'dub') {
-            setServersDub(clean);
-            observedDub = clean.length > 0;
-          } else {
-            setServersSub(clean);
-            observedSub = clean.length > 0;
-          }
+
+        // Fetch both language pools at once, independent of the selected
+        // language. Switching Sub/Dub then needs no refetch and cannot cancel
+        // the other pool mid-flight.
+        const [subRaw, dubRaw] = await Promise.all([
+          fetchServers(
+            id,
+            ep,
+            'sub',
+            genreKeyRef.current || undefined,
+          ).catch((e) => {
+            console.error('Error fetching Zen servers:', e);
+            return [];
+          }),
+          fetchServers(
+            id,
+            ep,
+            'dub',
+            genreKeyRef.current || undefined,
+          ).catch((e) => {
+            console.error('Error fetching Zen servers:', e);
+            return [];
+          }),
+        ]);
+        if (cancelled) return;
+        if (Array.isArray(subRaw)) {
+          const clean = sanitizeServers(subRaw);
+          setServersSub(clean);
+          observedSub = clean.length > 0;
         }
-      } catch (error) {
-        console.error('Error fetching Zen servers:', error);
-      }
-      // Both languages settled → stamp the episode key; the gate may now
-      // open (the auto-select effect below resolves the selection first).
-      if (!cancelled) {
+        if (Array.isArray(dubRaw)) {
+          const clean = sanitizeServers(dubRaw);
+          setServersDub(clean);
+          observedDub = clean.length > 0;
+        }
+        // Both languages settled → stamp the episode key; the gate may now
+        // open (the auto-select effect below resolves the selection first).
         setPoolEpKey(serverEpKey);
         setServersSettled(true);
         // Record what the pools actually proved for this episode — the
@@ -1220,18 +1188,18 @@ const WatchInner: React.FC = () => {
             observedDub,
           );
         }
+      } catch (error) {
+        console.error('Error fetching Zen servers:', error);
       }
     };
     loadServers();
     return () => {
       cancelled = true;
     };
-    // `language` is a dep: flipping Sub/Dub re-fetches so the other pool is
-    // always present too (the missing dep left stale empty pools).
     // `serverRetry` re-runs the fetch on a manual re-check (empty pools for a
     // fresh release) — the key guard above keeps the pools, it just refetches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animeId, currentEpisode.number, episodeResolved, language, serverRetry]);
+  }, [animeId, currentEpisode.number, episodeResolved, serverRetry]);
 
   // Both pools settled empty for this episode. The backend scrapes sources
   // asynchronously, so a direct Watch load often arrives before the scrape
@@ -1339,6 +1307,11 @@ const WatchInner: React.FC = () => {
       language === 'dub' ? serversSub.length > 0 : serversDub.length > 0;
     if (currentEmpty && otherFull) {
       autoLangFallbackRef.current = true;
+      if (language === 'dub') {
+        showToast('Dub is not available for this episode. Playing sub.', {
+          type: 'info',
+        });
+      }
       setLanguage(language === 'dub' ? 'sub' : 'dub');
     }
   }, [poolEpKey, serverEpKey, serversSettled, serversSub, serversDub, language]);
@@ -2242,7 +2215,6 @@ const WatchInner: React.FC = () => {
         seriesTitle={
           animeInfo ? resolveDisplayTitle(animeInfo.title) : undefined
         }
-        serversReady={poolEpKey === serverEpKey && serversSettled}
         activeServerKey={activeServerKey}
         autoPlaying={autoPlaying}
       />
@@ -2300,18 +2272,6 @@ const WatchInner: React.FC = () => {
         <span style={{ fontSize: 12, color: '#86efac' }}>Saved</span>
       )}
     </WatchRatingRow>
-  ) : null;
-
-  const commentsEl = animeInfo ? (
-    <Comments
-      loading={loading}
-      mediaId={animeInfo.id}
-      episodeNumber={watchEpNum}
-      mediaFormat={animeInfo.type}
-      mediaStatus={animeInfo.status}
-      episodeCount={episodes.length}
-      mediaType='anime'
-    />
   ) : null;
 
   const episodeListEl = (
@@ -2759,7 +2719,7 @@ const WatchInner: React.FC = () => {
                     loading='lazy'
                   />
                   <div className='watchAboutContent'>
-                    <p className='watchAboutKicker'>About this title</p>
+                    <p className='watchAboutKicker'>Overview</p>
                     <h2>{resolveDisplayTitle(animeInfo.title)}</h2>
                     <p className='watchAboutCopy'>
                       {(animeInfo.description || '')
@@ -2789,7 +2749,6 @@ const WatchInner: React.FC = () => {
                 <AnimeDataList animeData={animeInfo} />
               </div>
             )}
-            {commentsEl}
             </div>
           </div>
         </div>

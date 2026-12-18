@@ -2,38 +2,27 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import styled from 'styled-components';
 import { IoChevronForward } from 'react-icons/io5';
 import {
-  fetchTrendingAnime,
-  fetchPopularAnime,
-  fetchTopAnime,
   fetchTopAiringAnime,
   fetchUpcomingSeasons,
   fetchRecentEpisodes,
-  fetchAdvancedSearch,
-  getCurrentSeason,
-  year,
   type Anime,
-  type Paging,
 } from '../index';
 import { HomeCarousel } from '../components/Home/HomeCarousel';
-import CardGrid, { StyledCardGrid } from '../components/Cards/CardGrid';
-import {
-  SkeletonSlide,
-  SkeletonCard,
-} from '../components/Skeletons/Skeletons';
-import { EpisodeCard } from '../components/Home/EpisodeCard';
-import { BrowseStrip } from '../components/Home/BrowseStrip';
-import { HomeTabs } from '../components/Home/HomeTabs';
+import { SkeletonSlide, SkeletonCard } from '../components/Skeletons/Skeletons';
+import { HomeTabs, type LatestFilter } from '../components/Home/HomeTabs';
+import { LatestEpisodesGrid } from '../components/Home/LatestEpisodesGrid';
 import { SidePanel } from '../components/Home/SidePanels';
 import { getUpcomingSeason } from '../lib/upcomingSeason';
-
 import { useSeo } from '../utils/seo';
-// NSFW gate: every browse row and the hero carousel run through filterAdult
-// (Hentai-genre rule, default OFF → hidden). Sync payloads stay unfiltered.
 import { filterAdult, useNsfw } from '../hooks/useNsfw';
+import {
+  ensureTrackCounts,
+  getTrackCounts,
+  subscribeToTrackCounts,
+} from '../lib/audioTracks';
 
-//   sr-only h1 → simpleLayout [hero, tabs block (heading + tabs + grid),
-//   TOP AIRING, UPCOMING, continue watching, JUST FINISHED, TOP MOVIES,
-//   genre chips] — the Zen-style full-width rail stack.
+// Miruro-style home: full-bleed hero, Latest Episodes (All / Sub / Dub),
+// Top Airing and Upcoming rails.
 
 const SimpleLayout = styled.div`
   display: flex;
@@ -47,7 +36,6 @@ const SimpleLayout = styled.div`
   }
 `;
 
-// Uses class `vh` (visually-hidden h1); can't edit shared CSS.
 const VisuallyHidden = styled.h1`
   position: absolute;
   width: 1px;
@@ -66,8 +54,6 @@ const TabsRoot = styled.div`
   gap: 1.25rem;
 `;
 
-/* Zen-style section head: heading with chevron on the left, pill tabs +
-   pager on the right. Phones wrap the tab row underneath the heading. */
 const TabsHeader = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -101,35 +87,49 @@ const GridSection = styled.section`
   padding: 0;
 `;
 
-// NEWEST tab = latest episodes (AniList airingSchedules, deduped by anime),
-// Matching what the app shows; falls back to trending on failure.
-const TAB_FETCHERS: Record<
-  string,
-  (page: number, perPage: number) => Promise<Paging>
-> = {
-  newest: async (page, perPage) => {
-    try {
-      return await fetchRecentEpisodes(page, perPage);
-    } catch (e) {
-      console.error('Newest failed, falling back to trending:', e);
-      return fetchTrendingAnime(page, perPage);
-    }
-  },
-  popular: (page, perPage) => fetchPopularAnime(page, perPage),
-  topRated: (page, perPage) => fetchTopAnime(page, perPage),
-};
+const LatestSkeletonGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.25rem 0.85rem;
+  width: 100%;
 
-const TAB_KEYS = ['newest', 'popular', 'topRated'];
-const TAB_HEADINGS: Record<string, string> = {
-  newest: 'Latest Episodes',
-  popular: 'Popular Anime',
-  topRated: 'Top Rated Anime',
-};
-const TAB_TTL = 900000; // live tab cache window: 15 minutes
+  @media (max-width: 1400px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 760px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 0.6rem;
+  }
+`;
 
-// Below-fold rails + background loops never block first paint: idle
-// first, 2.5s fallback (devices without rIC), cancelled on unmount.
-// Mount fan-out drops from ~8 request chains to hero + tab grid.
+const EmptyLatest = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 12rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: var(--surface-1);
+  border: 1px solid var(--line-soft);
+  border-radius: 1rem;
+
+  h3 {
+    margin: 0;
+    color: var(--global-text);
+    font-size: 1rem;
+  }
+  p {
+    margin: 0;
+    color: var(--global-text-muted);
+    font-size: 0.85rem;
+  }
+`;
+
 function deferNonCritical(work: () => void): () => void {
   if (typeof window === 'undefined') return () => {};
   const ric = (
@@ -159,27 +159,8 @@ function deferNonCritical(work: () => void): () => void {
 }
 
 const Home = () => {
-  const perPage = window.innerWidth > 1604 ? 18 : 12;
+  const perPage = window.innerWidth > 1200 ? 18 : 12;
 
-  // JUST FINISHED season/year (shared by the panel query + its listPath so
-  // the "view all" page shows the same just-finished season — not every
-  // old FINISHED title).
-  const justFinishedSeason = useMemo(() => {
-    const SEASONS = ['WINTER', 'SPRING', 'SUMMER', 'FALL'];
-    const cur = getCurrentSeason().toUpperCase();
-    const curIdx = SEASONS.indexOf(cur);
-    const prevSeason = curIdx <= 0 ? 'FALL' : SEASONS[curIdx - 1];
-    const prevYear =
-      prevSeason === 'FALL' && cur === 'WINTER'
-        ? Number(year) - 1
-        : Number(year);
-    return { season: prevSeason, year: String(prevYear) };
-  }, []);
-  const justFinishedPath =
-    `/search?status=FINISHED&sort=END_DATE_DESC`;
-
-  // UPCOMING season/year (same treatment — the panel queries next season,
-  // so its listPath must too instead of every NOT_YET_RELEASED title).
   const upcomingSeason = useMemo(() => {
     const next = getUpcomingSeason();
     return { season: next.season, year: String(next.year) };
@@ -189,33 +170,16 @@ const Home = () => {
     `&startDate_like=${upcomingSeason.year}%25` +
     `&status=NOT_YET_RELEASED&sort=START_DATE`;
 
-  // NSFW: rows are filtered at render derivation.
   const { nsfwEnabled } = useNsfw();
 
-  const [activeTab, setActiveTab] = useState<string>(() => {
-    try {
-      const saved = localStorage.getItem('home tab');
-      if (saved) {
-        const { tab, timestamp } = JSON.parse(saved);
-        if (
-          TAB_KEYS.includes(tab) &&
-          Date.now() - timestamp < TAB_TTL
-        ) {
-          return tab;
-        }
-      }
-    } catch {
-      /* ignore corrupt entry */
-    }
-    return 'newest';
-  });
+  const [latestFilter, setLatestFilter] = useState<LatestFilter>('all');
   const [page, setPage] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(false);
-
-  // Tabbed grid.
   const [tabAnime, setTabAnime] = useState<Anime[]>([]);
   const [tabLoading, setTabLoading] = useState(true);
   const [tabError, setTabError] = useState(false);
+  const [tracksChecked, setTracksChecked] = useState(false);
+  const [trackTick, setTrackTick] = useState(0);
 
   const [topAiring, setTopAiring] = useState<Anime[]>([]);
   const [topAiringLoading, setTopAiringLoading] = useState(true);
@@ -223,14 +187,9 @@ const Home = () => {
   const [upcoming, setUpcoming] = useState<Anime[]>([]);
   const [upcomingLoading, setUpcomingLoading] = useState(true);
   const [upcomingError, setUpcomingError] = useState(false);
-  const [topMovies, setTopMovies] = useState<Anime[]>([]);
-  const [topMoviesLoading, setTopMoviesLoading] = useState(true);
-  const [topMoviesError, setTopMoviesError] = useState(false);
-  const [justFinished, setJustFinished] = useState<Anime[]>([]);
-  const [finishedLoading, setFinishedLoading] = useState(true);
-  const [finishedError, setFinishedError] = useState(false);
 
-  // Hero / TOP AIRING share one query (page 1, 12 per page).
+  useEffect(() => subscribeToTrackCounts(() => setTrackTick((n) => n + 1)), []);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -248,7 +207,6 @@ const Home = () => {
     };
   }, []);
 
-  // UPCOMING (below the fold — deferred).
   useEffect(() => {
     let cancelled = false;
     const cancelDeferred = deferNonCritical(() => {
@@ -269,66 +227,13 @@ const Home = () => {
     };
   }, []);
 
-  // TOP MOVIES (below the fold — deferred; format=MOVIE, sort=SCORE_DESC).
-  useEffect(() => {
-    let cancelled = false;
-    const cancelDeferred = deferNonCritical(() => {
-      (async () => {
-        try {
-          const data = await fetchAdvancedSearch('', 1, 12, {
-            format: 'MOVIE',
-            sort: ['SCORE_DESC'],
-          });
-          if (!cancelled) setTopMovies(data.results);
-        } catch {
-          if (!cancelled) setTopMoviesError(true);
-        } finally {
-          if (!cancelled) setTopMoviesLoading(false);
-        }
-      })();
-    });
-    return () => {
-      cancelled = true;
-      cancelDeferred();
-    };
-  }, []);
-
-  // JUST FINISHED (below the fold — deferred) — the titles that ENDED most
-  // recently (AniList END_DATE_DESC across all FINISHED shows), so the
-  // panel reflects "just finished" literally instead of a popular show from
-  // a season that may have ended months ago. ListPath shares the same sort
-  // so "view all" matches the panel.
-  useEffect(() => {
-    let cancelled = false;
-    const cancelDeferred = deferNonCritical(() => {
-      (async () => {
-        try {
-          const data = await fetchAdvancedSearch('', 1, 12, {
-            status: 'FINISHED',
-            sort: ['END_DATE_DESC'],
-          });
-          if (!cancelled) setJustFinished(data.results);
-        } catch {
-          if (!cancelled) setFinishedError(true);
-        } finally {
-          if (!cancelled) setFinishedLoading(false);
-        }
-      })();
-    });
-    return () => {
-      cancelled = true;
-      cancelDeferred();
-    };
-  }, [justFinishedSeason]);
-
-  // Tabbed grid — refetch on tab/page change.
   useEffect(() => {
     let cancelled = false;
     setTabLoading(true);
     setTabError(false);
     (async () => {
       try {
-        const data = await TAB_FETCHERS[activeTab](page, perPage);
+        const data = await fetchRecentEpisodes(page, perPage);
         if (cancelled) return;
         setTabAnime(data.results);
         setHasNextPage(data.hasNextPage);
@@ -344,7 +249,26 @@ const Home = () => {
     return () => {
       cancelled = true;
     };
-  }, [activeTab, page, perPage]);
+  }, [page, perPage]);
+
+  useEffect(() => {
+    if (latestFilter === 'all' || tabAnime.length === 0) {
+      setTracksChecked(true);
+      return;
+    }
+    let cancelled = false;
+    setTracksChecked(false);
+    Promise.all(
+      tabAnime.map((anime) =>
+        ensureTrackCounts(String(anime.id)).catch(() => null),
+      ),
+    ).finally(() => {
+      if (!cancelled) setTracksChecked(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [latestFilter, tabAnime]);
 
   useSeo({
     title: 'Zen — Free Anime Streaming | Watch Sub & Dub Online',
@@ -365,7 +289,6 @@ const Home = () => {
     },
   });
 
-  // Toast texts → console (no toast system locally; reported).
   useEffect(() => {
     if (topAiringError)
       console.error('Failed to load top airing anime', 'Please try again later.');
@@ -375,84 +298,56 @@ const Home = () => {
       console.error('Failed to load upcoming anime', 'Please try again later.');
   }, [upcomingError]);
   useEffect(() => {
-    if (topMoviesError)
-      console.error('Failed to load top movies', 'Please try again later.');
-  }, [topMoviesError]);
-  useEffect(() => {
-    if (finishedError)
-      console.error(
-        'Failed to load just-finished anime',
-        'Please try again later.',
-      );
-  }, [finishedError]);
-  useEffect(() => {
     if (tabError)
       console.error('Failed to load anime list', 'Please try again later.');
   }, [tabError]);
 
-  useEffect(() => {
-    localStorage.setItem(
-      'home tab',
-      JSON.stringify({ tab: activeTab, timestamp: Date.now() }),
-    );
-  }, [activeTab]);
-
-  const handleTabChange = useCallback((tab: string) => {
-    setActiveTab(tab);
+  const handleTabChange = useCallback((tab: LatestFilter) => {
+    setLatestFilter(tab);
     setPage(1);
   }, []);
 
-  // A failed request must not masquerade as "still loading": there is no
-  // retry surface behind an endless skeleton. SidePanel hides empty rails;
-  // the hero keeps its skeleton only until the request settles.
-  const heroLoading = topAiringLoading;
-  const upcomingPanelLoading = upcomingLoading;
-  const moviesPanelLoading = topMoviesLoading;
-  const finishedPanelLoading = finishedLoading;
-
-  // NSFW-derived views (filterAdult per row and for the carousel): Hentai
-  // titles drop out while the preference is OFF (default).
   const heroList = useMemo(
     () => filterAdult(topAiring, nsfwEnabled),
     [topAiring, nsfwEnabled],
-  );
-  const tabList = useMemo(
-    () => filterAdult(tabAnime, nsfwEnabled),
-    [tabAnime, nsfwEnabled],
   );
   const upcomingList = useMemo(
     () => filterAdult(upcoming, nsfwEnabled),
     [upcoming, nsfwEnabled],
   );
-  const moviesList = useMemo(
-    () => filterAdult(topMovies, nsfwEnabled),
-    [topMovies, nsfwEnabled],
-  );
-  const finishedList = useMemo(
-    () => filterAdult(justFinished, nsfwEnabled),
-    [justFinished, nsfwEnabled],
-  );
+  const tabList = useMemo(() => {
+    const base = filterAdult(tabAnime, nsfwEnabled);
+    if (latestFilter === 'all') return base;
+    return base.filter(
+      (anime) =>
+        (getTrackCounts(String(anime.id))?.[latestFilter] ?? 0) > 0,
+    );
+    // trackTick re-runs the filter as the cached track counts arrive.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabAnime, nsfwEnabled, latestFilter, trackTick]);
+
+  const latestLoading =
+    tabLoading ||
+    (latestFilter !== 'all' && !tracksChecked && tabAnime.length > 0);
 
   return (
     <>
       <VisuallyHidden>Zen - Watch Anime Online Free</VisuallyHidden>
-      {/* One container entrance (same utility Trending/Schedule use) so the
-          skeleton→content swap isn't a hard cut on the most-visited page. */}
       <SimpleLayout className='animFadeIn'>
-        {heroLoading ? (
+        {topAiringLoading ? (
           <SkeletonSlide />
         ) : (
-          <HomeCarousel data={heroList} loading={heroLoading} />
+          <HomeCarousel data={heroList} loading={topAiringLoading} />
         )}
 
         <TabsRoot>
           <TabsHeader>
             <SectionHeading>
-              {TAB_HEADINGS[activeTab] ?? 'Explore the catalog'}
+              Latest Episodes
               <IoChevronForward aria-hidden='true' />
             </SectionHeading>
             <HomeTabs
-              activeTab={activeTab}
+              activeTab={latestFilter}
               onTabChange={handleTabChange}
               page={page}
               onPageChange={setPage}
@@ -460,27 +355,37 @@ const Home = () => {
             />
           </TabsHeader>
           <GridSection>
-            {tabLoading ? (
-              <StyledCardGrid>
+            {latestLoading ? (
+              <LatestSkeletonGrid>
                 {Array.from({ length: perPage }, (_, index) => (
                   <SkeletonCard key={index} />
                 ))}
-              </StyledCardGrid>
+              </LatestSkeletonGrid>
             ) : tabList.length > 0 ? (
-              <CardGrid
-                animeData={tabList}
-                hasNextPage={hasNextPage}
-                onLoadMore={() => {}}
-                posterOnly
-              />
-            ) : null}
+              <LatestEpisodesGrid animeData={tabList} />
+            ) : (
+              <EmptyLatest>
+                <h3>
+                  {latestFilter === 'dub'
+                    ? 'No dubbed episodes on this page'
+                    : latestFilter === 'sub'
+                      ? 'No subtitled episodes on this page'
+                      : 'No episodes found'}
+                </h3>
+                <p>
+                  {latestFilter !== 'all'
+                    ? 'Try the All tab or move to another page.'
+                    : 'Please try again in a moment.'}
+                </p>
+              </EmptyLatest>
+            )}
           </GridSection>
         </TabsRoot>
 
         <SidePanel
           title='Top Airing'
           animeData={heroList}
-          loading={heroLoading}
+          loading={topAiringLoading}
           ranked
           listPath='/search?status=RELEASING&sort=POPULARITY_DESC'
         />
@@ -488,29 +393,9 @@ const Home = () => {
         <SidePanel
           title='Upcoming'
           animeData={upcomingList}
-          loading={upcomingPanelLoading}
+          loading={upcomingLoading}
           listPath={upcomingPath}
         />
-
-        {/* Live gates this on settings.watchOnHome === 'Show' (setting not
-            available locally — always rendered, reported). */}
-        <EpisodeCard />
-
-        <SidePanel
-          title='Just Finished'
-          animeData={finishedList}
-          loading={finishedPanelLoading}
-          listPath={justFinishedPath}
-        />
-
-        <SidePanel
-          title='Top Movies'
-          animeData={moviesList}
-          loading={moviesPanelLoading}
-          listPath='/search?format=MOVIE&sort=SCORE_DESC'
-        />
-
-        <BrowseStrip />
       </SimpleLayout>
     </>
   );

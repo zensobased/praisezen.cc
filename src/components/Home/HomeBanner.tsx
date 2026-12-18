@@ -91,8 +91,8 @@ const NoticeSubText = styled.p`
 
 const MESSAGES = [
   'Share it With your Friends!',
-  'Add it to your Bookmarks!',
-  'Comments are Back!',
+  'Pick a random title from the menu!',
+  'New episodes every day!',
 ];
 
 // Five avatars hotlinked from the app; the two inline base64 avatars

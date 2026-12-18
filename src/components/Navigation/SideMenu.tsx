@@ -7,7 +7,6 @@ import {
   FiCalendar,
   FiClock,
   FiSettings,
-  FiBookmark,
   FiCompass,
 } from 'react-icons/fi';
 import { useTheme } from '../ThemeContext';
@@ -33,7 +32,6 @@ const NAV_ITEMS = [
   { name: 'Trending', path: '/trending', icon: FiTrendingUp },
   { name: 'Schedule', path: '/schedule', icon: FiCalendar },
   { name: 'History', path: '/history', icon: FiClock },
-  { name: 'My List', path: '/lists', icon: FiBookmark },
 ];
 
 const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {

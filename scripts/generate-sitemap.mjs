@@ -233,7 +233,7 @@ llmsLines.push(
   '- Canonical host: https://praisezen.cc (HTTPS).',
   '- All sitemap URLs are prerendered HTML with self-referential canonicals.',
   '- `?ep=` watch query strings canonicalise to the base watch URL.',
-  '- NSFW titles, private library pages and search-result URLs are noindex.',
+  '- NSFW titles, private pages and search-result URLs are noindex.',
   `- Sitemap: ${SITE}/sitemap.xml`,
   '',
 );

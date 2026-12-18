@@ -206,23 +206,16 @@ export const SITE_LINKS = [
   { label: 'Movies', path: '/movies' },
   { label: 'Trending', path: '/trending' },
   { label: 'Schedule', path: '/schedule' },
-  { label: 'Shorts', path: '/shorts' },
-  { label: 'About', path: '/about' },
   { label: 'FAQ', path: '/faq' },
   { label: 'Privacy', path: '/privacy' },
   { label: 'Terms', path: '/terms' },
-  { label: 'DMCA', path: '/dmca' },
   { label: 'License', path: '/license' },
   { label: 'Cookies', path: '/cookies' },
   { label: 'Community', path: '/community-guidelines' },
 ];
 
 export function siteFooter() {
-  return `<footer><nav aria-label="Zen"><ul class="akx__links">${SITE_LINKS.map(
-    (link) => `<li><a href="${esc(link.path)}">${esc(link.label)}</a></li>`,
-  ).join(
-    '',
-  )}</ul><p>Zen is a free, open-source anime streaming client. Catalog data from AniList. Not affiliated with any anime studio or streaming service.</p></footer>`;
+  return '';
 }
 
 /**
@@ -314,7 +307,6 @@ export function renderStaticBody(
       { label: 'Browse movies', path: '/movies' },
       { label: 'Airing schedule', path: '/schedule' },
       { label: 'Trending', path: '/trending' },
-      { label: 'About', path: '/about' },
       { label: 'FAQ', path: '/faq' },
     ]
       .map(

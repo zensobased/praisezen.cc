@@ -1425,7 +1425,12 @@ query ($page: Int, $perPage: Int, $greater: Int, $lesser: Int) {
     if (media?.isAdult) continue;
     if (!media?.title?.english && !media?.title?.romaji) continue;
     seen.add(id);
-    results.push(mapAnilistMediaToAnime(media));
+    const mapped = mapAnilistMediaToAnime(media) as ReturnType<
+      typeof mapAnilistMediaToAnime
+    > & { latestEpisode?: number; latestAiredAt?: number };
+    mapped.latestEpisode = Number(s?.episode) || undefined;
+    mapped.latestAiredAt = Number(s?.airingAt) || undefined;
+    results.push(mapped);
     if (results.length >= perPage) break;
   }
   const pageInfo = data?.Page?.pageInfo ?? {};

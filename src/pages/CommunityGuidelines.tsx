@@ -14,7 +14,7 @@ const CommunityGuidelines = () => {
   useSeo({
     title: 'Community Guidelines | Zen',
     description:
-      'Community guidelines for Zen — how to take part in comments, replies, and ratings, what is not allowed, and how reports work.',
+      'Community guidelines for Zen — how to take part in ratings, what is not allowed, and how reports work.',
     canonicalPath: '/community-guidelines',
     jsonLd: breadcrumbLd('Community Guidelines', '/community-guidelines'),
   });
@@ -24,11 +24,11 @@ const CommunityGuidelines = () => {
       title='Community Guidelines'
       eyebrow='Community & safety'
       revision='August 29, 2026'
-      intro='Zen’s community should make it easier to talk about anime, not harder to feel safe. These guidelines apply to comments, replies, ratings, and any other community contribution.'
+      intro='Zen’s community should make it easier to talk about anime, not harder to feel safe. These guidelines apply to ratings and any other community contribution.'
       sections={sections}
     >
       <h2 id='be-human'>1. Be human</h2>
-      <p>Talk about the show, the scene, or the idea. Disagree without targeting the person. Keep spoilers clearly marked when a reasonable viewer could encounter them before watching. Give other users room to enjoy different genres, languages, dubs, subtitles, and opinions. These guidelines apply wherever Zen provides a community surface, including comments, replies, ratings, reports, and reactions.</p>
+      <p>Give other users room to enjoy different genres, languages, dubs, subtitles, and opinions. These guidelines apply wherever Zen provides a community surface, including ratings and reports.</p>
 
       <h2 id='not-allowed'>2. What is not allowed</h2>
       <ul>
@@ -38,14 +38,13 @@ const CommunityGuidelines = () => {
         <li>Copyright-infringing uploads, stolen personal material, or instructions to attack the service.</li>
         <li>Repeated spoilers, deliberate misinformation, brigading, or attempts to evade a moderation action.</li>
       </ul>
-      <p>GIF reactions are optional decoration. Choose them as you would choose words: do not use them to harass someone, evade filters, or post content that would violate these guidelines if written out.</p>
 
       <h2 id='reports'>3. Reporting and moderation</h2>
-      <p>Report a community post or reply when it violates these guidelines. For a product or playback defect, use the <a href='https://github.com/zensobased/praisezen.cc/issues' target='_blank' rel='noreferrer'>project issue tracker</a>. For copyright notices, use the <Link to='/dmca'>DMCA & content-report page</Link>.</p>
+      <p>For a product or playback defect, use the <a href='https://github.com/zensobased/praisezen.cc/issues' target='_blank' rel='noreferrer'>project issue tracker</a>.</p>
       <p>Reports should include the relevant URL, a concise description, and only the information needed to investigate. Maintainers may remove content, limit posting, or take no action when a report does not establish a violation. Actions may be temporary or permanent and may be applied without public discussion to protect privacy or safety. Do not use public issues to post passwords, private legal documents, or personal contact details.</p>
 
       <h2 id='privacy'>4. Privacy and safety</h2>
-      <p>Do not publish your email address, location, school, phone number, passwords, private messages, or another person’s personal information. Community contributions may be visible to other users and may be retained when needed for moderation, security, or legal obligations. Read the <Link to='/privacy'>Privacy Policy</Link> to understand local storage, and use Settings to clear your history and saved list.</p>
+      <p>Do not publish your email address, location, school, phone number, passwords, private messages, or another person’s personal information. Read the <Link to='/privacy'>Privacy Policy</Link> to understand local storage, and use Settings to clear your history.</p>
     </LegalPage>
   );
 };

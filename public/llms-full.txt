@@ -42,23 +42,6 @@ Summary: Check the latest anime airing schedule on Zen. Find out what anime epis
 - How the schedule works
 - Where to watch an episode after it airs
 
-### Anime trailers and shorts
-URL: https://praisezen.cc/shorts
-Title: Shorts — Anime Trailers | Zen
-Summary: Watch anime trailers and teasers in a fast vertical feed on Zen. Swipe through upcoming and airing series, then open the full title page to watch.
-- What are Shorts?
-- Finding something to watch
-
-### About Zen
-URL: https://praisezen.cc/about
-Title: About Zen — Open-Source Anime Streaming
-Summary: What Zen is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no sign-in.
-- What Zen is
-- Why it exists
-- Is Zen safe?
-- Open source
-- Contact
-
 ### Frequently asked questions
 URL: https://praisezen.cc/faq
 Title: Frequently Asked Questions — Zen
@@ -82,14 +65,6 @@ Summary: Terms of service for Zen — how the open-source anime client, local da
 - Third-party data and playback
 - Changes
 
-### Copyright & DMCA
-URL: https://praisezen.cc/dmca
-Title: Copyright & DMCA Notices | Zen
-Summary: Copyright and DMCA notices for Zen — how to submit a copyright concern or community-content report, and how reviews and counter-notices work.
-- How to submit a notice
-- What the project can and cannot remove
-- Community content reports
-
 ### Open Source License
 URL: https://praisezen.cc/license
 Title: AGPL-3.0 License | Zen
@@ -101,7 +76,7 @@ Summary: Zen is free software under the GNU AGPL-3.0 — what the license permit
 ### Cookie Policy
 URL: https://praisezen.cc/cookies
 Title: Cookie Policy | Zen
-Summary: What Zen stores in your browser: one cookie for player preferences, local storage for your library and settings, no advertising or tracking cookies, and how to clear it.
+Summary: What Zen stores in your browser: one cookie for player preferences, local storage for your watch history and settings, no advertising or tracking cookies, and how to clear it.
 - The one cookie
 - Local storage
 - Clearing it
@@ -109,7 +84,7 @@ Summary: What Zen stores in your browser: one cookie for player preferences, loc
 ### Community Guidelines
 URL: https://praisezen.cc/community-guidelines
 Title: Community Guidelines | Zen
-Summary: Community guidelines for Zen — how to take part in comments, replies, and ratings, what is not allowed, and how reports work.
+Summary: Community guidelines for Zen — how to take part in ratings, what is not allowed, and how reports work.
 - Be respectful
 - Keep it on topic and spoiler-safe
 - Reporting and enforcement
@@ -120,10 +95,10 @@ Summary: Community guidelines for Zen — how to take part in comments, replies,
 Zen is a free, open-source anime streaming website where you can watch subtitled and dubbed (sub and dub) anime online in HD. It uses AniList for titles, cover art, scores and airing schedules, and its client source code is public on GitHub under the GNU AGPL-3.0 license.
 
 ### Is Zen free to use?
-Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. There is no sign-in; bookmarks, watch history and ratings are saved on your device.
+Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. There is no sign-in; watch history, ratings and preferences are saved on your device.
 
 ### Do I need to sign in to watch anime on Zen?
-No. Zen has no login or sign-up. Search the catalog, open any title and play episodes right away. Bookmarks, watch history, ratings and caption settings stay on this device.
+No. Zen has no login or sign-up. Search the catalog, open any title and play episodes right away. Watch history, ratings and caption settings stay on this device.
 
 ### Does Zen have English subtitles and English dubs?
 Yes. Zen lists both subtitled and English-dubbed versions whenever a source provides them, and Settings lets you choose your preferred title and character language. Availability still differs between titles and between episodes of the same title.
@@ -132,13 +107,13 @@ Yes. Zen lists both subtitled and English-dubbed versions whenever a source prov
 Catalog and metadata refresh continuously from AniList, so newly released episodes normally appear shortly after they air. The homepage rails and the schedule page are the fastest way to see the latest additions.
 
 ### Is Zen safe?
-Zen does not ask for payment details, identity documents or sign-in, and the site runs no advertising. Report anything that looks suspicious through the issue tracker or the contact address on the DMCA page.
+Zen does not ask for payment details, identity documents or sign-in, and the site runs no advertising. Report anything that looks suspicious through the project issue tracker.
 
 ### Where does Zen get its anime data?
 Titles, images, descriptions, scores, genres and airing information are requested from AniList, with TMDB-backed enrichment for some episode details. Playback resolution may use public third-party sources whose availability Zen does not control.
 
 ### Does Zen host the video files itself?
-No. Zen is an open-source discovery and playback client: it does not intentionally host or maintain a permanent library of episode files on its own servers, which is why the DMCA page explains exactly what the project can and cannot remove.
+No. Zen is an open-source discovery and playback client: it does not intentionally host or maintain a permanent library of episode files on its own servers. Playback comes from third-party providers.
 
 ### Is Zen open source? Can I self-host it?
 Yes. The client source code is published on GitHub under the GNU Affero General Public License v3.0, so anyone can read it, report problems, or fork and run their own copy under the license terms.
@@ -146,11 +121,11 @@ Yes. The client source code is published on GitHub under the GNU Affero General 
 ### Can I watch Zen on my phone, tablet or TV?
 Yes. Zen runs in any modern browser on phones, tablets, desktops and most TV browsers, and it can be installed as a Progressive Web App without going through an app store.
 
-### How do I report a broken video or a copyright issue?
-Broken videos, wrong subtitles and bad sources belong in the project issue tracker. Copyright notices go to the DMCA & copyright page (sho.islam0311@proton.me) and must include the exact URL, title and episode reference.
+### How do I report a broken video?
+Broken videos, wrong subtitles and bad sources belong in the project issue tracker. Include the exact URL, title and episode reference so the problem can be checked.
 
 ### Does Zen track my watch history?
-Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Watch history and bookmarks are stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList.
+Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Watch history is stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList.
 
 ## Anime catalog (top titles by popularity)
 
@@ -563,5 +538,5 @@ year, episodes, genres — detail URL.
 - Canonical host: https://praisezen.cc (HTTPS).
 - All sitemap URLs are prerendered HTML with self-referential canonicals.
 - `?ep=` watch query strings canonicalise to the base watch URL.
-- NSFW titles, private library pages and search-result URLs are noindex.
+- NSFW titles, private pages and search-result URLs are noindex.
 - Sitemap: https://praisezen.cc/sitemap.xml

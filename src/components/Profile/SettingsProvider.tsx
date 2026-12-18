@@ -51,7 +51,6 @@ type StoredSettings = {
   cardLayout: string;
   cardSize: string;
   listLayout: string;
-  comments: boolean;
   /** Local-only extension: no default-server preference exists in the schema. */
   defaultServers: string;
 };
@@ -84,7 +83,6 @@ const LIVE_DEFAULTS: StoredSettings = {
   cardLayout: 'classic',
   cardSize: 'medium',
   listLayout: 'auto',
-  comments: true,
   defaultServers: 'Default',
 };
 
@@ -235,7 +233,6 @@ function buildStoredSettings(): StoredSettings {
     autoSkip: normBool(stored.autoSkip, LIVE_DEFAULTS.autoSkip),
     autoPlay: normBool(stored.autoPlay, LIVE_DEFAULTS.autoPlay),
     autoNext: normBool(stored.autoNext, LIVE_DEFAULTS.autoNext),
-    comments: normBool(stored.comments, LIVE_DEFAULTS.comments),
     defaultServers:
       typeof stored.defaultServers === 'string' && stored.defaultServers
         ? stored.defaultServers
@@ -264,8 +261,6 @@ function toStoredPatch(
     stored.langCharacter = toLangCharacter(patch.characterNameLanguage);
   if ('hideSpoiler' in patch)
     stored.hideSpoiler = normBool(patch.hideSpoiler, LIVE_DEFAULTS.hideSpoiler);
-  if ('comments' in patch)
-    stored.comments = normBool(patch.comments, LIVE_DEFAULTS.comments);
   if ('autoSync' in patch)
     stored.autoSync = normBool(patch.autoSync, LIVE_DEFAULTS.autoSync);
   if ('syncThreshold' in patch) {
@@ -303,7 +298,6 @@ interface SettingsContextType {
     titleLanguage: string;
     characterNameLanguage: string;
     hideSpoiler: boolean;
-    comments: boolean;
     autoSync: boolean;
     syncThreshold: number;
   };
@@ -371,7 +365,6 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({
     titleLanguage: stored.langTitle,
     characterNameLanguage: stored.langCharacter,
     hideSpoiler: stored.hideSpoiler,
-    comments: stored.comments,
     autoSync: stored.autoSync,
     syncThreshold: stored.syncThreshold,
   };

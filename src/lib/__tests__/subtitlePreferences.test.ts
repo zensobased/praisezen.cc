@@ -269,10 +269,10 @@ describe('resolveSubtitlePreferences', () => {
       color: 'red',
       font: 'comic',
       background: 'plaid',
-      weight: '700',
+      weight: '800',
     };
     expect(resolveSubtitlePreferences(stored, 'phone')).toEqual(
-      fixed({ weight: '700' }),
+      fixed({ weight: '800' }),
     );
 
     const scaled = {
@@ -285,6 +285,13 @@ describe('resolveSubtitlePreferences', () => {
       ...fitted('tv'),
       position: '60',
     });
+  });
+
+  it('migrates an old 600-weight save to the bold 700 default', () => {
+    const stored = fixed({ weight: '600', size: '120' });
+    expect(resolveSubtitlePreferences(stored, 'desktop')).toEqual(
+      fixed({ weight: '700', size: '120' }),
+    );
   });
 
   it('reads a set scaled to the player back unchanged on any device', () => {
@@ -308,14 +315,14 @@ describe('getSubtitleStyle', () => {
       color: '#ffffff',
       fontSize: '20px',
       fontFamily: 'Helvetica, "Helvetica Neue", Arial, sans-serif',
-      fontWeight: '600',
+      fontWeight: '700',
       lineHeight: '1.35',
       backgroundColor: 'transparent',
       borderRadius: '0',
       padding: '2px 0',
       WebkitTextStroke: '1.80px #000000',
       textShadow:
-        '0 0 4px #000000, 0 0 8px #000000, 1px 1px #000000, -1px -1px #000000, 1px -1px #000000, -1px 1px #000000',
+        '1.8px 0 0 #000000, -1.8px 0 0 #000000, 0 1.8px 0 #000000, 0 -1.8px 0 #000000, 0 2px 4px rgba(0, 0, 0, 0.55)',
       opacity: '1',
       boxSizing: 'border-box',
       textAlign: 'center',
@@ -342,7 +349,7 @@ describe('getSubtitleStyle', () => {
     });
     expect(style.WebkitTextStroke).toBe('4.41px #000000');
     expect(style.textShadow).toBe(
-      '0 0 9.8px #000000, 0 0 19.6px #000000, 2.45px 2.45px #000000, -2.45px -2.45px #000000, 2.45px -2.45px #000000, -2.45px 2.45px #000000',
+      '4.41px 0 0 #000000, -4.41px 0 0 #000000, 0 4.41px 0 #000000, 0 -4.41px 0 #000000, 0 4.9px 9.8px rgba(0, 0, 0, 0.55)',
     );
   });
 

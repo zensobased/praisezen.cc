@@ -3452,6 +3452,22 @@ body {
   box-shadow: none;
 }
 
+.navDivider {
+  width: 1px;
+  height: 1.35rem;
+  margin: 0 0.25rem;
+  background: var(--line-soft);
+}
+
+.navIsland .navIconButton {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.navIsland .navIconButton svg {
+  font-size: 1rem;
+}
+
 @supports (backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px)) {
   .navIsland {
     -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -3561,7 +3577,7 @@ body {
 }
 
 .navActions {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 0.1rem;
   padding: 0.2rem;
@@ -3585,7 +3601,8 @@ body {
 }
 
 .navIconButton:hover,
-.navIconButton[aria-expanded='true'] {
+.navIconButton[aria-expanded='true'],
+.navIconButton.active {
   color: #080808;
   background: #f5f5f5;
 }
@@ -3684,6 +3701,12 @@ body {
   .navSearch {
     display: none;
   }
+  .navActions {
+    display: flex;
+  }
+  .navActions .navIconButton:not(.navSearchMobile) {
+    display: none;
+  }
   .navSearchMobile {
     display: grid;
   }
@@ -3692,6 +3715,10 @@ body {
 @media (max-width: 760px) {
   .topBar > .navIsland {
     display: none;
+  }
+  .navActions .navIconButton,
+  .navActions .navIconButton:not(.navSearchMobile) {
+    display: grid;
   }
 }
 
