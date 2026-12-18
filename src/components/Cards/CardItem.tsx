@@ -15,7 +15,6 @@ import {
   useTrackCounts,
   type TrackCounts,
 } from '../../lib/audioTracks';
-import { API_ENDPOINT_BASE } from '../../hooks/useApi';
 
 interface CardItemProps {
   anime: Anime;
@@ -77,7 +76,7 @@ const CardItem: React.FC<CardItemProps> = ({
     const id = String(anime.id);
     const el = rootRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      void ensureTrackCounts(id, API_ENDPOINT_BASE);
+      void ensureTrackCounts(id);
       return;
     }
     let fired = false;
@@ -86,7 +85,7 @@ const CardItem: React.FC<CardItemProps> = ({
         if (!fired && entries.some((entry) => entry.isIntersecting)) {
           fired = true;
           io.disconnect();
-          void ensureTrackCounts(id, API_ENDPOINT_BASE);
+          void ensureTrackCounts(id);
         }
       },
       { rootMargin: '400px 0px' },

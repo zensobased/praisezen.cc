@@ -23,6 +23,8 @@
 // Storage (localStorage `aniraku:track-counts`):
 //   { [animeId]: { sub, dub, ts, missing? } }
 
+import { backendGetUrl } from './apiBase';
+
 const STORAGE_KEY = 'aniraku:track-counts';
 const TRACK_TTL_MS = 24 * 60 * 60 * 1000;
 // Backend has no data at all (movies, unaired, unmapped) — retry sooner than
@@ -118,7 +120,6 @@ function runQueued<T>(task: () => Promise<T>): Promise<T> {
 
 export function ensureTrackCounts(
   animeId: string,
-  apiBase: string,
   options: { priority?: boolean; force?: boolean } = {},
 ): Promise<TrackCounts | null> {
   const id = String(animeId || '');
@@ -133,8 +134,8 @@ export function ensureTrackCounts(
   const task = (async () => {
     try {
       const res = await (options.priority
-        ? defaultFetchTrack(apiBase, id)
-        : runQueued(() => defaultFetchTrack(apiBase, id)));
+        ? defaultFetchTrack(id)
+        : runQueued(() => defaultFetchTrack(id)));
       if (res.status === 404) {
         record[id] = { sub: 0, dub: 0, ts: Date.now(), missing: true };
         return record[id];
@@ -157,11 +158,10 @@ export function ensureTrackCounts(
 }
 
 async function defaultFetchTrack(
-  apiBase: string,
   id: string,
 ): Promise<{ status: number; data: unknown }> {
   const res = await fetch(
-    `${apiBase.replace(/\/+$/, '')}/api/v1/anime/${encodeURIComponent(id)}/track`,
+    backendGetUrl(`/api/v1/anime/${encodeURIComponent(id)}/track`),
     {
       headers: { Accept: 'application/json' },
       cache: 'default',

@@ -67,7 +67,7 @@ import {
 // Runtime SEO through the shared helper: title, description, keywords,
 // og/twitter, canonical, JSON-LD, and cleanup.
 import { SITE_URL, useSeo } from '../utils/seo';
-import { anilistQuery, infoPath, API_ENDPOINT_BASE } from '../hooks/useApi';
+import { anilistQuery, infoPath } from '../hooks/useApi';
 import { ensureTrackCounts, useTrackCounts } from '../lib/audioTracks';
 import { infoPathFor, watchPathFor } from '../utils/animePaths';
 import {
@@ -3261,7 +3261,7 @@ const Info: React.FC = () => {
   const trackCounts = useTrackCounts(animeId || '');
   useEffect(() => {
     if (!animeId) return;
-    void ensureTrackCounts(animeId, API_ENDPOINT_BASE);
+    void ensureTrackCounts(animeId);
   }, [animeId]);
   useEffect(() => {
     setTitleLogoFailed(false);

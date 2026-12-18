@@ -18,6 +18,13 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
+    env:
+      # Public production hosts, base64-encoded (never secrets). The backend
+      # CORS gate does not allow praisezen.cc directly, so GET calls use its
+      # CORS-enabled proxy; playback k-links use the same host directly.
+      VITE_BACKEND_HOST_B64: YXBpLmFuaXJha3UudGVjaA==
+      VITE_PLAYBACK_HOST_B64: YXBpLmFuaXJha3UudGVjaA==
+      VITE_GRAPHQL_HOST_B64: Z3JhcGhxbC5hbmlyYWt1LnRlY2g=
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

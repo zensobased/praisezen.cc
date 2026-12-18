@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { Anime } from './animeInterface';
 import {
-  playbackUrl, API_BASE } from '../lib/apiBase';
+  playbackUrl, API_BASE, backendGetUrl, canUseBackendPost } from '../lib/apiBase';
 import { getUpcomingSeason } from '../lib/upcomingSeason';
 
 // Aniraku data layer — post-Consumet wiring
@@ -1011,7 +1011,9 @@ export async function fetchAnimeEpisodes(
   const cacheKey = generateCacheKey('animeEpisodes', animeId);
   const cached = animeEpisodesCache.get(cacheKey);
   if (cached) return cached;
-  const url = `${BACKEND_BASE}/api/v1/anime/${encodeURIComponent(animeId)}/episodes`;
+  const url = backendGetUrl(
+    `/api/v1/anime/${encodeURIComponent(animeId)}/episodes?_v=${Date.now()}`,
+  );
   // Retry timeouts/network errors with backoff — a slow scrape is normal,
   // not a dead end. 4xx (except 429) is definitive; retrying can't help.
   const retryDelaysMs = [0, 3000, 8000];
@@ -1019,12 +1021,10 @@ export async function fetchAnimeEpisodes(
   for (const delay of retryDelaysMs) {
     if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
     try {
-      const { data } = await episodesAxios.get(url, {
-        // `_v` already bypasses intermediary caches. Do NOT send Cache-Control
-        // or Pragma: they are not CORS-safelisted, so the preflight fails and
-        // the direct backend request is blocked before it starts.
-        params: { _v: Date.now() },
-      });
+      // `_v` already bypasses intermediary caches. Do NOT send Cache-Control
+      // or Pragma: they are not CORS-safelisted, so the preflight fails and
+      // the request is blocked before it starts.
+      const { data } = await episodesAxios.get(url);
       const list = Array.isArray(data?.episodes) ? data.episodes : [];
       const mapped = list.map((ep: any) => ({
         id: `${animeId}-episode-${ep?.number}`,
@@ -1098,6 +1098,9 @@ export async function fetchStream({
   );
   const cached = zenStreamCache.get(cacheKey);
   if (cached) return cached;
+  if (!canUseBackendPost()) {
+    throw new Error('Stream API needs a direct backend connection');
+  }
   // /stream resolves playable source URLs — a streaming hop, NOT a
   // server-selection/metadata call. It therefore rides the PLAYBACK base
   // (the backend directly on deployments that bypass the function) instead
@@ -1127,18 +1130,17 @@ export async function fetchServers(
   // /servers is NOT cached: server pools and their k-links expire quickly,
   // and a stale cached pool pushes playback into the fallback path (picking
   // another server). Always fetch fresh.
-  const params: Record<string, string> = {
+  const params = new URLSearchParams({
     animeId: String(animeId),
     episode: String(episode),
     lang,
-  };
-  if (genres) params.genres = genres;
-  // Direct backend in production (API_BASE is the base64-resolved host), so
-  // this no longer spends a Cloudflare Pages Function invocation. No custom
-  // request headers: they would force a CORS preflight the backend rejects.
+  });
+  if (genres) params.set('genres', genres);
+  // No custom request headers: they would force a CORS preflight the backend
+  // rejects. On origins outside its CORS allowlist, backendGetUrl routes
+  // this GET through the backend's CORS-enabled proxy.
   const { data } = await backendLongAxios.get(
-    `${BACKEND_BASE}/api/v1/servers`,
-    { params },
+    backendGetUrl(`/api/v1/servers?${params.toString()}`),
   );
   return data;
 }

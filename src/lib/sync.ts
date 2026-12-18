@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { fetchAnimeEpisodes, anilistQuery } from '../hooks/useApi';
-import { API_BASE } from './apiBase';
+import { API_BASE, backendGetTarget, canUseBackendPost } from './apiBase';
 import { showEpisodeAlert } from './webNotifications';
 import {
   type HistoryRow,
@@ -903,7 +903,10 @@ export async function fetchNotifications(
 
     let backendRows = lastKnownBackendRows;
     try {
-      const res = await fetch(`${API_BASE}/api/v1/notifications`, { headers });
+      const target = backendGetTarget('/api/v1/notifications', {
+        Authorization: headers.Authorization,
+      });
+      const res = await fetch(target.url, { headers: target.headers });
       if (!res.ok) throw new Error(`backend ${res.status}`);
       const payload: unknown = await res.json();
       backendRows = (Array.isArray(payload) ? payload : [])
@@ -989,11 +992,12 @@ export function readNotificationReadIds(): Set<string> {
 async function putNotificationRead(id: string): Promise<void> {
   try {
     const headers = await authHeaders();
-    if (!headers.Authorization) return;
-    await fetch(`${API_BASE}/api/v1/notifications/${id}/read`, {
-      method: 'PUT',
-      headers,
-    });
+    if (headers.Authorization && canUseBackendPost()) {
+      await fetch(`${API_BASE}/api/v1/notifications/${id}/read`, {
+        method: 'PUT',
+        headers,
+      });
+    }
   } catch {
     // offline — the next 30s poll reconciles the row with the server
   }

@@ -63,6 +63,54 @@ const securePlaybackBase =
 
 export const PLAYBACK_BASE = securePlaybackBase;
 
+/** Origins the backend CORS gate accepts without the GET proxy. */
+const BACKEND_DIRECT_ORIGINS = new Set([
+  'https://aniraku.tech',
+  'https://www.aniraku.tech',
+  'http://localhost:3000',
+]);
+
+function canCallBackendDirect(): boolean {
+  if (!API_BASE) return true; // dev same-origin Vite proxy
+  if (typeof window === 'undefined') return true;
+  return BACKEND_DIRECT_ORIGINS.has(window.location.origin);
+}
+
+/** POST/PUT calls cannot use the backend's GET proxy. */
+export function canUseBackendPost(): boolean {
+  return canCallBackendDirect();
+}
+
+export interface BackendGetTarget {
+  url: string;
+  headers?: Record<string, string>;
+}
+
+/**
+ * Resolve a backend GET path. On origins the backend CORS gate does not
+ * trust (such as the GitHub Pages site), route through the backend's own
+ * CORS-enabled GET proxy. Auth headers travel as the proxy's `headers`
+ * query parameter so the browser sends a simple request (no preflight).
+ */
+export function backendGetTarget(
+  path: string,
+  headers?: Record<string, string>,
+): BackendGetTarget {
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  if (!API_BASE) return { url: cleanPath, headers };
+  const target = `${API_BASE}${cleanPath}`;
+  if (canCallBackendDirect()) return { url: target, headers };
+  const params = new URLSearchParams({ url: target });
+  if (headers && Object.keys(headers).length > 0) {
+    params.set('headers', JSON.stringify(headers));
+  }
+  return { url: `${API_BASE}/api/v1/proxy?${params.toString()}` };
+}
+
+export function backendGetUrl(path: string): string {
+  return backendGetTarget(path).url;
+}
+
 /**
  * Prefix a relative API/playback URL with the playback base. Absolute URLs
  * pass through untouched; with no override configured this is an identity

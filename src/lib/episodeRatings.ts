@@ -5,7 +5,7 @@
 // Guests keep ratings in localStorage under the
 // `aniraku-episode-ratings-{animeId}` key.
 import { supabase } from './supabase';
-import { API_BASE } from './apiBase';
+import { API_BASE, backendGetTarget, canUseBackendPost } from './apiBase';
 
 export const EPISODE_RATINGS_LS_KEY = 'aniraku-episode-ratings';
 
@@ -96,9 +96,11 @@ export async function fetchEpisodeRatings(
   animeId: string | number,
 ): Promise<Record<number, number> | null> {
   try {
-    const res = await fetch(`${API_BASE}/api/v1/anime/${animeId}/ratings`, {
+    const headers = await authHeaders();
+    const target = backendGetTarget(`/api/v1/anime/${animeId}/ratings`, headers);
+    const res = await fetch(target.url, {
       cache: 'no-store',
-      headers: await authHeaders(),
+      headers: target.headers,
     });
     if (!res.ok) return null;
     const data = (await res.json()) as {
@@ -120,6 +122,7 @@ export async function saveEpisodeRating(
   score: number,
 ): Promise<boolean> {
   try {
+    if (!canUseBackendPost()) return false;
     const res = await fetch(
       `${API_BASE}/api/v1/anime/${animeId}/episode/${episode}/rating`,
       {

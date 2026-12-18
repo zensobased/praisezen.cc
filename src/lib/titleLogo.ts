@@ -11,7 +11,7 @@
 // dataset is authoritative — no third-party logo mirror is consulted.
 
 import { useSyncExternalStore } from 'react';
-import { API_ENDPOINT_BASE } from '../hooks/useApi';
+import { backendGetUrl } from './apiBase';
 
 const STORAGE_KEY = 'aniraku:title-logos';
 const TTL_MS = 30 * 24 * 60 * 60 * 1000; // artwork is static — 30 days
@@ -88,7 +88,7 @@ export function getTitleLogo(animeId: string): string | null {
 async function fetchFromBackend(id: string): Promise<string | null> {
   try {
     const res = await fetch(
-      `${API_ENDPOINT_BASE.replace(/\/+$/, '')}/api/v1/anime/${encodeURIComponent(id)}/logo`,
+      backendGetUrl(`/api/v1/anime/${encodeURIComponent(id)}/logo`),
       { headers: { Accept: 'application/json' } },
     );
     if (!res.ok) return null;

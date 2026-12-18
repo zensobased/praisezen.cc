@@ -17,7 +17,6 @@ import {
   fetchAnimeInfo,
   fetchAnimeExtras,
   useCountdown,
-  API_ENDPOINT_BASE,
   infoPath,
 } from '../index';
 import { EpisodeList } from '../components/Watch/EpisodeList';
@@ -1137,7 +1136,7 @@ const WatchInner: React.FC = () => {
         // the current-language fan-out; their answer gates whether the dub
         // call happens at all. priority=true bypasses the card-rail queue.
         const trackTask = animeId
-          ? ensureTrackCounts(String(animeId), API_ENDPOINT_BASE, {
+          ? ensureTrackCounts(String(animeId), {
               priority: true,
               force: serverRetry > 0 && poolsEmptyForEpisode,
             }).catch(() => null)
