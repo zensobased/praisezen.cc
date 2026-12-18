@@ -7,12 +7,12 @@
   {
     "id": "is-zen-free",
     "question": "Is Zen free to use?",
-    "answer": "Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. An optional free account only exists for syncing watch history, bookmarks, ratings and comments across devices."
+    "answer": "Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. There is no sign-in; bookmarks, watch history and ratings are saved on your device."
   },
   {
-    "id": "do-i-need-an-account",
-    "question": "Do I need an account to watch anime on Zen?",
-    "answer": "No. You can search the catalog, open any title and play episodes as a guest. An account is only needed for account-backed features such as cloud sync, ratings, comments and your profile."
+    "id": "do-i-need-to-sign-in",
+    "question": "Do I need to sign in to watch anime on Zen?",
+    "answer": "No. Zen has no login or sign-up. Search the catalog, open any title and play episodes right away. Bookmarks, watch history, ratings and caption settings stay on this device."
   },
   {
     "id": "sub-and-dub",
@@ -27,7 +27,7 @@
   {
     "id": "is-zen-safe",
     "question": "Is Zen safe?",
-    "answer": "Zen does not ask for payment details or identity documents, browsing works without signing in, and the site runs no advertising. Report anything that looks suspicious through the issue tracker or the contact address on the DMCA page."
+    "answer": "Zen does not ask for payment details, identity documents or sign-in, and the site runs no advertising. Report anything that looks suspicious through the issue tracker or the contact address on the DMCA page."
   },
   {
     "id": "where-does-data-come-from",
@@ -57,6 +57,6 @@
   {
     "id": "does-zen-track-me",
     "question": "Does Zen track my watch history?",
-    "answer": "Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Guest watch history and bookmarks are stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList."
+    "answer": "Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Watch history and bookmarks are stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList."
   }
 ]

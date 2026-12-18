@@ -1,18 +1,33 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { healUnifiedHistory, purgeUnplayedSelectionsLocal } from './lib/watchHistory';
 import { PAGE_BUILD, reactToWorker } from './lib/workerUpdate';
 
-// One-time union of the suffixed `watched-episodes-{animeId}` keys into the
-// unified `watched-episodes` record History reads. Heals watches recorded
-// before the unified writer existed (Info-checked but History-missing).
-healUnifiedHistory();
-
-// One-time purge of "selected but never played" entries left by older
-// builds that recorded on episode select/navigation. Local only here —
-// signed-in users get the server-side half at merge-on-login.
-purgeUnplayedSelectionsLocal();
+// One-time local history heal/purge. Loaded after first paint so the history
+// module (and its storage helpers) never sits on the initial critical path.
+function scheduleHistoryHeal() {
+  const run = () => {
+    void import('./lib/watchHistory')
+      .then(({ healUnifiedHistory, purgeUnplayedSelectionsLocal }) => {
+        try {
+          healUnifiedHistory();
+          purgeUnplayedSelectionsLocal();
+        } catch {
+          // corrupt storage is non-fatal
+        }
+      })
+      .catch(() => {});
+  };
+  const w = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof w.requestIdleCallback === 'function') {
+    w.requestIdleCallback(run, { timeout: 2500 });
+  } else {
+    window.setTimeout(run, 1200);
+  }
+}
+scheduleHistoryHeal();
 
 // Deploy-version cache rollover. The build ID changes on every production
 // build; when a new build boots, drop only ephemeral state (session caches

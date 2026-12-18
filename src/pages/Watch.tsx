@@ -33,7 +33,7 @@ import { Episode } from '../index';
 import { Comments } from '../components/Watch/Comments';
 // Immediate history upload after the first-playback record: a thin wrapper
 // over the 10s flush engine (guests no-op, idempotent diff-upsert).
-import { publishHistoryNow, getSessionUserId } from '../lib/sync';
+import { publishHistoryNow } from '../lib/sync';
 // Unreleased-title/episode fallback copy.
 import {
   UNRELEASED_ANIME_MESSAGE,
@@ -42,13 +42,10 @@ import {
   isMovieFormat,
   isUnreleasedStatus,
 } from '../lib/upcomingMessages';
-// Item 2 (episode ratings) — transport.
+// Episode ratings are stored on this device.
 import {
-  fetchEpisodeRatings,
-  mergeGuestRatingsOnLogin,
   normalizeScore,
   readGuestRatings,
-  saveEpisodeRating,
   writeGuestRatings,
 } from '../lib/episodeRatings';
 import { resolveDisplayTitle } from '../lib/displayLanguage';
@@ -1074,6 +1071,11 @@ const WatchInner: React.FC = () => {
     () => (Array.isArray(animeInfo?.genres) ? animeInfo.genres.join(',') : ''),
     [animeInfo?.genres],
   );
+  // Latest genres for the server fetch without making it a dependency — the
+  // fetch starts as soon as the episode resolves and must not restart when
+  // title details land a moment later.
+  const genreKeyRef = useRef('');
+  genreKeyRef.current = genreKey;
   // Aniraku returns direct HLS servers + 1-2 embed servers (FlixCloud
   // Yuta/Syota/Mike, type:"embed"). Embed is kept as fallback, never dropped.
   // The full server list also feeds the provider picker (multiple providers).
@@ -1101,11 +1103,9 @@ const WatchInner: React.FC = () => {
     serversSub.length === 0 &&
     serversDub.length === 0;
   useEffect(() => {
-    // GATED on infoResolved: by the time this runs, animeInfo (→ genreKey)
-    // is final, so the ONE fetch already carries the genres. The old ungated
-    // run fetched once bare and again when animeInfo landed — that mid-flight
-    // pool swap re-resolved the selection and restarted playback.
-    if (!infoResolved) return;
+    // Start as soon as the real episode is resolved; genres are passed from
+    // a ref when title details arrive later, so the slow /servers fan-out
+    // never waits on the detail request.
     let cancelled = false;
     // Episode changed → drop the previous episode's pools IMMEDIATELY so its
     // stale source URLs can never feed the new episode, and close the gate.
@@ -1118,9 +1118,8 @@ const WatchInner: React.FC = () => {
     }
     // Placeholder episode (list not resolved yet) — the /servers fan-out is
     // the slowest call in the app; never spend it on the wrong episode.
+    // Leave the pools unsettled so the player gate waits for the real fetch.
     if (!animeId || !currentEpisode.number || !episodeResolved) {
-      setPoolEpKey(serverEpKey);
-      setServersSettled(true);
       return;
     }
     const loadServers = async () => {
@@ -1150,7 +1149,7 @@ const WatchInner: React.FC = () => {
           id,
           ep,
           language,
-          genreKey || undefined,
+          genreKeyRef.current || undefined,
         ).catch((e) => {
           console.error('Error fetching Zen servers:', e);
           return [];
@@ -1174,7 +1173,7 @@ const WatchInner: React.FC = () => {
               id,
               ep,
               other,
-              genreKey || undefined,
+              genreKeyRef.current || undefined,
             ).catch((e) => {
               console.error('Error fetching Zen servers:', e);
               return [];
@@ -1232,7 +1231,7 @@ const WatchInner: React.FC = () => {
     // `serverRetry` re-runs the fetch on a manual re-check (empty pools for a
     // fresh release) — the key guard above keeps the pools, it just refetches.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animeId, currentEpisode.number, genreKey, language, infoResolved, serverRetry]);
+  }, [animeId, currentEpisode.number, episodeResolved, language, serverRetry]);
 
   // Both pools settled empty for this episode. The backend scrapes sources
   // asynchronously, so a direct Watch load often arrives before the scrape
@@ -1582,39 +1581,10 @@ const WatchInner: React.FC = () => {
     return () => window.removeEventListener('zen:shortcut', onShortcut);
   }, []);
 
-  // Own episode ratings
-  // authed → backend (`GET /api/v1/anime/{id}/ratings`) with guest-merge on
-  // login (server wins per-episode, guest-only uploads); guest → LS
-  // `aniraku-episode-ratings-{animeId}`. Session identity resolves through
-  // lib/sync's bridge (Info.tsx pattern) — no auth-hook import.
+  // Episode ratings are stored on this device.
   useEffect(() => {
     if (!animeId) return;
-    let cancelled = false;
-    setEpRatings({});
-    getSessionUserId()
-      .then((userId) => {
-        if (cancelled) return;
-        if (userId) {
-          // Merge any pre-login guest ratings, then show the union.
-          mergeGuestRatingsOnLogin(animeId)
-            .then((ratings) => {
-              if (!cancelled) setEpRatings(ratings || {});
-            })
-            .catch(() => {
-              fetchEpisodeRatings(animeId).then((ratings) => {
-                if (!cancelled) setEpRatings(ratings || {});
-              });
-            });
-        } else {
-          if (!cancelled) setEpRatings(readGuestRatings(animeId));
-        }
-      })
-      .catch(() => {
-        // offline / unconfigured — no ratings to show
-      });
-    return () => {
-      cancelled = true;
-    };
+    setEpRatings(readGuestRatings(animeId));
   }, [animeId]);
 
   // Theater persistence: `aniraku:ui:theater` (legacy) + `aniraku:ui`
@@ -2055,8 +2025,7 @@ const WatchInner: React.FC = () => {
     }
   }, [loading, episodes, episodesFailed]);
 
-  // Save an episode rating.
-  // authed → saveEpisodeRating (server); guest → LS `…-{animeId}`.
+  // Save an episode rating on this device.
   const saveRating = useCallback(
     async (score: number) => {
       if (epRatingSaving || !animeId || !currentEpisode.number) return;
@@ -2067,15 +2036,10 @@ const WatchInner: React.FC = () => {
       setEpRatingSaved(false);
       const next = { ...epRatings, [epNumber]: selectedScore };
       setEpRatings(next);
-      const userId = await getSessionUserId().catch(() => null);
-      if (userId) {
-        await saveEpisodeRating(animeId, epNumber, selectedScore);
-      } else {
-        try {
-          writeGuestRatings(animeId, next);
-        } catch {
-          // storage unavailable
-        }
+      try {
+        writeGuestRatings(animeId, next);
+      } catch {
+        // storage unavailable
       }
       setEpRatingSaving(false);
       setEpRatingSaved(true);
@@ -2198,7 +2162,7 @@ const WatchInner: React.FC = () => {
   // post-boot overlay. The `infoResolved` hold above guarantees the gate
   // decision always precedes the player mount; flipping the setting
   // re-renders through useNsfw's shared state and lifts the gate live.
-  // Copy: Info.tsx NsfwCard pattern (Open Settings → /profile/settings,
+  // Copy: Info.tsx NsfwCard pattern (Open Settings → /settings,
   // Go Back → /) with the Watch-specific paragraph.
   if (animeInfo && isNsfw(animeInfo) && !nsfwEnabled) {
     return (
@@ -2211,7 +2175,7 @@ const WatchInner: React.FC = () => {
             settings to view it.
           </NsfwText>
           <NsfwActions>
-            <NsfwBtn to='/profile/settings'>Open Settings</NsfwBtn>
+            <NsfwBtn to='/settings'>Open Settings</NsfwBtn>
             <NsfwOutline to='/'>Go Back</NsfwOutline>
           </NsfwActions>
         </NsfwGateCard>

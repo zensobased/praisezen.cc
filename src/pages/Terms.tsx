@@ -5,7 +5,7 @@ import { useSeo, breadcrumbLd } from '../utils/seo';
 
 const sections = [
   { id: 'service', label: 'The service' },
-  { id: 'accounts', label: 'Accounts & sync' },
+  { id: 'local', label: 'Local data & no sign-in' },
   { id: 'community', label: 'Community conduct' },
   { id: 'sources', label: 'Third-party sources' },
   { id: 'reports', label: 'Reports & enforcement' },
@@ -17,7 +17,7 @@ const Terms = () => {
   useSeo({
     title: 'Terms of Service | Zen',
     description:
-      'Terms of service for Zen — how the open-source anime client, account features, community tools, and third-party metadata sources fit together.',
+      'Terms of service for Zen — how the open-source anime client, local data, community tools, and third-party metadata sources fit together.',
     canonicalPath: '/terms',
     jsonLd: breadcrumbLd('Terms of Service', '/terms'),
   });
@@ -26,21 +26,20 @@ const Terms = () => {
     <LegalPage
       title='Terms of Service'
       revision='December 18, 2026'
-      intro='These terms explain how Zen’s hosted web experience, open-source client, account features, community tools, and third-party data sources fit together. They are written to be readable; please review them before using an account or posting content.'
+      intro='These terms explain how Zen’s hosted web experience, open-source client, local data, community tools, and third-party data sources fit together. They are written to be readable; please review them before using the site.'
       sections={sections}
     >
       <h2 id='service'>1. What Zen is</h2>
-      <p>Zen is an open-source anime discovery and playback client for the web and supported Android builds. The service uses AniList and other configured metadata sources to help people find titles, view episode information, track progress, maintain bookmarks, and participate in community features.</p>
+      <p>Zen is an open-source anime discovery and playback client for the web. The service uses AniList and other configured metadata sources to help people find titles, view episode information, track progress, maintain bookmarks, and take part in community features.</p>
       <p><strong>Zen does not represent itself as the owner, studio, distributor, or official streaming service for the anime titles shown in the interface.</strong> Zen does not intentionally host a permanent library of episode files. Playback availability depends on third-party sources and may vary by title, device, region, or time.</p>
 
-      <h2 id='accounts'>2. Accounts, sync, and local data</h2>
-      <p>You may browse much of Zen without an account. New account sign-ups are closed. Existing accounts can still sign in for cloud-backed features such as synced watch history, ratings, bookmarks, comments, and profile information. Zen does not connect to external anime library services.</p>
-      <p>You are responsible for keeping your login credentials secure and for activity performed through your account. Some progress and bookmark information can be stored locally in your browser for guest use. Local data may not follow you to another device until you sign in and the relevant feature has synchronized successfully.</p>
-      <p>You can review or clear supported history, bookmarks, and account data from Settings. Account deletion is intended to remove the Zen profile data controlled by the service, but copies in backups, logs, browser storage, third-party providers, or public posts may have separate retention rules.</p>
+      <h2 id='local'>2. Local data and no sign-in</h2>
+      <p>Zen has no sign-in, login, or cloud profile. Bookmarks, watch history, ratings, caption preferences and other settings are stored in your browser on this device. Clearing site data or using the controls in Settings removes them.</p>
+      <p>Because there is no sign-in, your list and history do not sync between devices or browsers. You are responsible for the device and browser you use to access the service.</p>
 
       <h2 id='community'>3. Community conduct and user content</h2>
-      <p>Comments, replies, profiles, ratings, and other user-submitted material must be lawful, relevant, and respectful. Do not post harassment, threats, targeted abuse, hate, sexual material involving minors, doxxing, malware, spam, impersonation, copyright-infringing uploads, or instructions intended to compromise the service or another person’s account.</p>
-      <p>You keep ownership of material you submit, but you grant Zen the limited permission needed to store, display, moderate, and technically distribute it as part of the community features you use. Do not submit material you do not have permission to share. GIF reactions are supplied by third-party services and should be treated as decorative reactions, not as a substitute for text or a way to evade moderation.</p>
+      <p>Comments, replies, ratings, and other user-submitted material must be lawful, relevant, and respectful. Do not post harassment, threats, targeted abuse, hate, sexual material involving minors, doxxing, malware, spam, impersonation, copyright-infringing uploads, or instructions intended to compromise the service or another person’s device.</p>
+      <p>You keep ownership of material you submit, but you grant Zen the limited permission needed to display, moderate, and technically distribute it as part of the community features you use. Do not submit material you do not have permission to share. GIF reactions are supplied by third-party services and should be treated as decorative reactions, not as a substitute for text or a way to evade moderation.</p>
       <p>See the <Link to='/community-guidelines'>Community Guidelines</Link> for the short version of these rules.</p>
 
       <h2 id='sources'>4. Metadata, playback, and third-party sources</h2>

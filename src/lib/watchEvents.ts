@@ -18,12 +18,7 @@ import {
   deriveStatusAfterWatch,
   type ListStatus,
 } from './listStatus';
-import {
-  getSessionUserId,
-  readLocalBookmarks,
-  upsertBookmarkRow,
-  writeLocalBookmarks,
-} from './sync';
+import { readLocalBookmarks, writeLocalBookmarks } from './sync';
 
 export interface WatchEpisodeLike {
   id?: unknown;
@@ -194,17 +189,6 @@ export function recordWatchEvent(
           String(entry.id) === idKey ? updatedEntry : entry,
         );
         writeLocalBookmarks(updated);
-        // upsertBookmarkRow (not setBookmarkStatus): total-only changes
-        // must also reach the server — setBookmarkStatus early-returns
-        // when the status is unchanged.
-        void getSessionUserId()
-          .then((userId) => {
-            if (userId) return upsertBookmarkRow(userId, updatedEntry);
-            return undefined;
-          })
-          .catch(() => {
-            // offline — local status already applied
-          });
       }
     }
   } catch {

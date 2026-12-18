@@ -68,7 +68,7 @@ const MyList = () => {
         <h1 className='pageTitle'>My List</h1>
         <p className='pageLede'>
           Everything you saved, in one place. Add titles from any poster or
-          detail page; your list follows you when you sign in.
+          detail page; your list is saved on this device.
         </p>
         <p className='libraryMeta'>
           {sorted.length === 0
@@ -83,7 +83,7 @@ const MyList = () => {
           <h2>Your list is waiting</h2>
           <p>
             Save a title with the bookmark control on any poster. It will stay
-            here across visits and sync to your account.
+            here across visits on this device.
           </p>
           <Link to='/movies' className='primaryButton'>
             Browse movies

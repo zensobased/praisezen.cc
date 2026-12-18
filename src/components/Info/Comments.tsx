@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { FaComments } from 'react-icons/fa';
 import { useTheme } from '../ThemeContext';
-import TacLoginNotice from '../TacLoginNotice';
 import type { Anime } from '../../hooks/animeInterface';
 
 // The Anime Community comments embed.
@@ -261,6 +260,29 @@ const InfoComments: React.FC<InfoCommentsProps> = ({ media, loading = false }) =
   const [commentsEnabled] = useState<boolean>(readCommentsSetting);
   // Collapsed/expanded by clicking the title; starts from the setting above.
   const [showFrame, setShowFrame] = useState<boolean>(commentsEnabled);
+  // Load the third-party embed only when the section nears the viewport.
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   // ColorScheme, recomputed on theme change (deps [themeName, compact]).
   const [scheme, setScheme] = useState<ColorScheme>(() => buildScheme());
 
@@ -291,7 +313,7 @@ const InfoComments: React.FC<InfoCommentsProps> = ({ media, loading = false }) =
 
   // Publish config, load embed.js, then reload the embed.
   useEffect(() => {
-    if (!commentsEnabled) return;
+    if (!commentsEnabled || !inView) return;
     if (anilistId === null || chapter === null) return;
     const w = window as TacWindow;
     w.theAnimeCommunityConfig = {
@@ -313,7 +335,7 @@ const InfoComments: React.FC<InfoCommentsProps> = ({ media, loading = false }) =
     return () => {
       cancelled = true;
     };
-  }, [anilistId, chapter, scheme, commentsEnabled]);
+  }, [anilistId, chapter, scheme, commentsEnabled, inView]);
 
   // Timestamp bridge — re-dispatches TAC clicks for the Watch player.
   // Origin-checked: only the TAC embed frame may drive player seeks.
@@ -341,8 +363,7 @@ const InfoComments: React.FC<InfoCommentsProps> = ({ media, loading = false }) =
 
   return (
     <>
-      <TacLoginNotice />
-      <Section>
+      <Section ref={sectionRef}>
       <Container>
         <TitleBar onClick={() => setShowFrame((v) => !v)}>
           <TitleWrapper>

@@ -1,17 +1,14 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { FiFilm, FiHome, FiList, FiTv, FiUser } from 'react-icons/fi';
+import { FiCompass, FiFilm, FiHome, FiList, FiTv } from 'react-icons/fi';
 import type { IconType } from 'react-icons';
 import './BottomNav.css';
 
 // Mobile primary navigation. The floating dock mirrors the public nav
-// architecture on phones while the top island keeps search, notifications
-// and settings one tap away.
+// architecture on phones while the top bar keeps search and the site menu
+// one tap away.
 
 const FOCUSED_ROUTES = new Set([
-  '/login',
-  '/auth/forgot-password',
-  '/auth/new-password',
   '/privacy',
   '/terms',
   '/dmca',
@@ -47,10 +44,10 @@ const BottomNav = () => {
 
   const items: BottomTab[] = [
     { key: 'home', label: 'Home', icon: FiHome, to: '/' },
+    { key: 'browse', label: 'Browse', icon: FiCompass, to: '/search' },
     { key: 'movies', label: 'Movies', icon: FiFilm, to: '/movies' },
     { key: 'shows', label: 'Shows', icon: FiTv, to: '/series' },
     { key: 'list', label: 'My List', icon: FiList, to: '/lists' },
-    { key: 'profile', label: 'Profile', icon: FiUser, to: '/profile' },
   ];
 
   return (

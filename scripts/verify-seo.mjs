@@ -154,16 +154,7 @@ for (const file of files) {
 
   const robotsTag = /<meta[^>]+name="robots"[^>]*>/i.exec(html);
   const robots = robotsTag ? attr(robotsTag[0], 'content') || '' : '';
-  const shouldNoindex = [
-    '/login',
-    '/history',
-    '/profile',
-    '/settings',
-    '/lists',
-    '/auth/forgot-password',
-    '/auth/new-password',
-    '/auth/confirm',
-  ].includes(route);
+  const shouldNoindex = ['/history', '/settings', '/lists'].includes(route);
 
   if (shouldNoindex && !/noindex/i.test(robots)) {
     fail(`${route}: expected noindex robots, got "${robots}"`);
@@ -298,9 +289,7 @@ if (!fs.existsSync(sitemapIndex)) {
       fail(`utility page must not be in the sitemap: ${url}`);
     }
     if (
-      /\/(login|signup|history|profile|settings|lists|auth\/|sync\/callback)/.test(
-        url,
-      )
+      /\/(history|settings|lists)/.test(url)
     ) {
       fail(`noindex/private route must not be in the sitemap: ${url}`);
     }

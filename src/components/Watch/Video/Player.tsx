@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import HomemadeAppleUrl from './fonts/Homemade-Apple.woff2';
 import ButterflyKidsUrl from './fonts/Butterfly-Kids.woff2';
 import './PlayerStyles.css';
-import { useAuth } from '../../../hooks/useAuth';
 import { showToast } from '../../Toaster';
 import { createTimelineHoverPreview } from '../lib/watchTimelineHover';
 import {
@@ -39,7 +38,6 @@ import {
 } from '../../../lib/sync';
 import {
   LOCAL_HISTORY_KEYS,
-  getEpisodeProgress,
   readLocalHistoryRows,
 } from '../../../lib/watchHistory';
 import styled from 'styled-components';
@@ -69,6 +67,14 @@ import {
 } from '../../../lib/subtitlePreferences';
 import { detectDeviceClass, readDeviceSignals } from '../../../lib/deviceClass';
 import { useSettings } from '../../../components/Profile/SettingsProvider';
+import {
+  getArtplayerModule,
+  getHlsModule,
+  preloadPlayerModules,
+} from './playerPreload';
+
+// Start fetching the player engines as soon as this module is evaluated.
+preloadPlayerModules();
 import { TbPlayerTrackPrev, TbPlayerTrackNext } from 'react-icons/tb';
 import { FaCheck } from 'react-icons/fa6';
 import { RiCheckboxBlankFill } from 'react-icons/ri';
@@ -1207,8 +1213,6 @@ export function Player({
     hasTriggeredEnd: false,
   });
   const { settings, setSettings } = useSettings();
-  const supabaseAuth = useAuth();
-  const isLoggedIn = Boolean(supabaseAuth?.user);
   const [src, setSrc] = useState<string>('');
   const [srcType, setSrcType] = useState<'hls' | 'mp4'>('hls');
   const [subTracks, setSubTracks] = useState<
@@ -1800,27 +1804,9 @@ export function Player({
       // Merged-row read failed — raw store value already captured.
     }
 
-    if (!isLoggedIn) {
-      applySeed(localSeconds);
-      return stopCountdown;
-    }
-    // Server-first for signed-in users via the shared resume helper
-    // (max(progress), tie → newest timestamp — same rule as mergeHistoryRow).
-    // Errors fall back to the local value captured above.
-    void (async () => {
-      try {
-        const winner = await getEpisodeProgress(animeId, Number(episode));
-        if (winner && winner.currentTime > 0) {
-          applySeed(Math.max(winner.currentTime, localSeconds));
-          return;
-        }
-      } catch {
-        // Offline / unconfigured client — local fallback below.
-      }
-      applySeed(localSeconds);
-    })();
+    applySeed(localSeconds);
     return stopCountdown;
-  }, [animeId, episode, embedded, isLoggedIn]);
+  }, [animeId, episode, embedded]);
 
   // Countdown reached zero with a target still open → perform the
   // guarded seek now (`if (resumeCountdown > 0
@@ -2627,7 +2613,7 @@ export function Player({
       window.removeEventListener('pagehide', saveIframeProgressOnUnload);
       window.removeEventListener('beforeunload', saveIframeProgressOnUnload);
     };
-  }, [isEmbedded, isFlixcloudEmbed, episodeKey, settings, isLoggedIn]);
+  }, [isEmbedded, isFlixcloudEmbed, episodeKey, settings]);
 
   const handlePlaybackEnded = async () => {
     // Transition lock — double-fires (vidstack ended + bridge) can't
@@ -2751,10 +2737,10 @@ export function Player({
         })
       | undefined;
 
-    // hls.js pre-warm: the dynamic import is the single biggest startup cost
-    // on the HLS path — kick it off in parallel with the ArtPlayer mount.
+    // hls.js pre-warm: share the module-level preload started when the Watch
+    // chunk loaded, so the engine is usually ready before the player mounts.
     if (!hlsPreloadPromiseRef.current) {
-      hlsPreloadPromiseRef.current = import('hls.js')
+      hlsPreloadPromiseRef.current = getHlsModule()
         .then((mod) => (mod as { default?: unknown } | null)?.default ?? null)
         .catch(() => null);
     }
@@ -2866,6 +2852,33 @@ export function Player({
           showToast(`Subtitles: ${nextTrack.label}`, { type: 'success' });
         }
         return result;
+      };
+
+      const cycleSubtitles = () => {
+        if (subtitleTracks.length === 0) {
+          showToast('No subtitles available');
+          return;
+        }
+        const liveArt = artInstanceRef.current as unknown as {
+          _zenSubtitles?: SubtitleTrack[];
+          _zenActiveSubtitleUrl?: string | null;
+          _zenSubtitleEnabled?: boolean;
+          subtitle?: { option?: { url?: string }; url?: string };
+        } | null;
+        if (!liveArt) return;
+        const subtitles = liveArt._zenSubtitles || subtitleTracks;
+        const currentSub =
+          liveArt._zenSubtitleEnabled === true
+            ? liveArt._zenActiveSubtitleUrl ||
+              liveArt.subtitle?.option?.url ||
+              liveArt.subtitle?.url ||
+              null
+            : null;
+        const currentIdx = subtitles.findIndex((s) => s.url === currentSub);
+        const nextIdx = (currentIdx + 1) % (subtitles.length + 1);
+        void switchSubtitleTrack(
+          nextIdx >= subtitles.length ? null : subtitles[nextIdx],
+        );
       };
 
       const subtitleSettingOptions =
@@ -3133,6 +3146,17 @@ export function Player({
             },
           },
           {
+            name: 'captionsQuick',
+            position: 'right',
+            index: 19,
+            html: `<i class="art-icon">${SETTING_ICON_CAPTIONS}</i>`,
+            tooltip: 'Captions (C)',
+            style: { width: '40px', margin: '0' },
+            click: function () {
+              cycleSubtitles();
+            },
+          },
+          {
             // Screenshot: custom control. ArtPlayer's built-in screenshot
             // method is frozen via defineProperty (not overridable) and its
             // download path fails silently on protected sources — the
@@ -3366,7 +3390,7 @@ export function Player({
               let HlsCtor: typeof import('hls.js').default;
               try {
                 const preloaded = (await (hlsPreloadPromiseRef.current ||
-                  import('hls.js'))) as any;
+                  getHlsModule())) as any;
                 HlsCtor = (preloaded?.default || preloaded) as typeof import('hls.js').default;
               } catch {
                 showToast('HLS engine failed to load — try another server.', {
@@ -3404,7 +3428,7 @@ export function Player({
                 { kiwi: shouldPreferNativeHls(url) },
               );
               const hlsConfig: any = {
-                enableWorker: false,
+                enableWorker: true,
                 // Fragment loader backed by the prefetch pool: pooled
                 // segments are served from memory; every miss delegates to
                 // the default network loader.
@@ -3678,7 +3702,14 @@ export function Player({
                   forcedLevel = null;
                   forcedQualityLabel = null;
                   hls.autoLevelCapping = -1;
-                  hls.startLevel = 0;
+                  // Start on the lightest rendition so the first frame arrives
+                  // fast, then let ABR climb to the best quality the network
+                  // can hold.
+                  const lightest = levels[levels.length - 1];
+                  hls.startLevel =
+                    lightest && Number.isFinite(Number(lightest.index))
+                      ? Number(lightest.index)
+                      : -1;
                   hls.currentLevel = -1;
                   hls.nextLevel = -1;
                 }
@@ -3980,7 +4011,7 @@ export function Player({
 
       let Artplayer: typeof import('artplayer').default;
       try {
-        const mod = await import('artplayer');
+        const mod = await getArtplayerModule();
         Artplayer = mod.default;
       } catch {
         showToast('Player failed to load — check your connection.', {
@@ -4190,25 +4221,44 @@ export function Player({
       // ORIGINAL source URL (the main video's src is a MediaSource blob once
       // hls.js attaches) plus the same proxy the main engine uses. Streams
       // it can't decode fall back to a hidden second video.
+      // Attach the storyboard controller lazily on the first timeline hover.
+      // Building it at mount fetched storyboard metadata and warmed frames
+      // while the episode was still starting, competing with the first
+      // segments for bandwidth.
       if (art.video && progressControl && artRoot) {
-        hoverPreviewCleanupRef.current = createHoverFramePreview({
-          video: art.video,
-          control: progressControl,
-          playerRoot: artRoot,
-          frameSlot,
-          onFrameToggled: () => timelineHoverCleanupRef.current?.reposition(),
-          createStoryboard: ({ onBroken }) =>
-            createHoverStoryboard(src, srcType === 'hls', proxied, onBroken),
-          createFallback: () =>
-            createSeekFrameSource({
-              video: art.video as HTMLVideoElement,
-              root: artRoot,
-              src,
-              isHls: srcType === 'hls',
-              hlsLoader: hlsPreloadPromiseRef.current,
-              buildUrl: proxied,
-            }),
+        let hoverPreviewCleanup: (() => void) | null = null;
+        const attachHoverPreview = () => {
+          if (hoverPreviewCleanup) return;
+          hoverPreviewCleanup = createHoverFramePreview({
+            video: art.video as HTMLVideoElement,
+            control: progressControl,
+            playerRoot: artRoot,
+            frameSlot,
+            onFrameToggled: () => timelineHoverCleanupRef.current?.reposition(),
+            createStoryboard: ({ onBroken }) =>
+              createHoverStoryboard(src, srcType === 'hls', proxied, onBroken),
+            createFallback: () =>
+              createSeekFrameSource({
+                video: art.video as HTMLVideoElement,
+                root: artRoot,
+                src,
+                isHls: srcType === 'hls',
+                hlsLoader: hlsPreloadPromiseRef.current,
+                buildUrl: proxied,
+              }),
+          });
+        };
+        progressControl.addEventListener('pointerenter', attachHoverPreview, {
+          once: true,
         });
+        hoverPreviewCleanupRef.current = () => {
+          progressControl.removeEventListener(
+            'pointerenter',
+            attachHoverPreview,
+          );
+          hoverPreviewCleanup?.();
+          hoverPreviewCleanup = null;
+        };
       }
       // Chapter segments (Intro │ Main episode │ Outro) — same mount point
       // as the buffer indicator, appended after it + the hover-marker layer

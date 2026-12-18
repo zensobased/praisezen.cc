@@ -17,12 +17,8 @@ import {
   usePreserveScrollOnReload,
   SettingsProvider,
 } from './index';
-// Account state lives in the Supabase provider. External AniList/MAL
-// linking and new account sign-ups are not offered.
-import { AuthProvider as SupabaseAuthProvider } from './providers/AuthProvider';
 import ReactGA from 'react-ga4';
 import { initDevtoolsTaunt } from './lib/devtoolsTaunt';
-import { runNewEpisodeNotifications, subscribeToSession } from './lib/sync';
 import { Toaster } from './components/Toaster';
 // Floating episode-download pills (progress + cancel, bottom-left).
 import DownloadStack from './components/DownloadStack';
@@ -50,7 +46,6 @@ const Schedule = lazy(() => import('./pages/Schedule'));
 const History = lazy(() => import('./pages/History'));
 const Info = lazy(() => import('./pages/Info'));
 const Watch = lazy(() => import('./pages/Watch'));
-const ProfilePage = lazy(() => import('./pages/Profile'));
 const BrowseCollection = lazy(() => import('./pages/BrowseCollection'));
 const MyList = lazy(() => import('./pages/MyList'));
 const Shorts = lazy(() => import('./pages/Shorts'));
@@ -59,10 +54,7 @@ const SettingsPage = lazy(() => import('./pages/Settings'));
 // NOTE: no swiper custom-element register() — nothing renders
 // <swiper-container>; carousels use swiper/react (code-split with Home).
 
-// Routes are lazy so the auth/legal chunks stay out of the initial bundle.
-const Auth = lazy(() => import('./pages/Auth'));
-const NewPassword = lazy(() => import('./pages/NewPassword'));
-const AuthConfirm = lazy(() => import('./pages/AuthConfirm'));
+// Routes are lazy so the legal chunks stay out of the initial bundle.
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Dmca = lazy(() => import('./pages/Dmca'));
@@ -127,53 +119,9 @@ function App() {
     initDevtoolsTaunt();
   }, []);
 
-  // NEW-EPISODE NOTIFICATION CHECK — app-wide (was Home-only: users who
-  // deep-linked straight into an episode page never triggered it and missed
-  // alerts the app delivered). Runs on session sign-in and every time the
-  // tab becomes visible; the per-anime episode-number comparison inside
-  // runNewEpisodeNotifications dedupes, so re-runs are cheap (one batched
-  // AniList call) and never double-insert (Supabase unique violation).
-  useEffect(() => {
-    let cancelled = false;
-    let currentUserId: string | null = null;
-    const run = () => {
-      if (!currentUserId || cancelled) return;
-      runNewEpisodeNotifications(currentUserId).catch(() => {
-        // best-effort: AniList/Supabase unreachable → no notifications
-      });
-    };
-    const unsubscribe = subscribeToSession((userId) => {
-      const changed = userId !== currentUserId;
-      currentUserId = userId;
-      if (userId && changed) run();
-    });
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') run();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    // First pass on app boot (deferred past first paint). iOS Safari does not
-    // expose requestIdleCallback as a global identifier on every version;
-    // referencing the bare name throws a ReferenceError and blanks the app.
-    const idleCallback =
-      typeof window.requestIdleCallback === 'function'
-        ? window.requestIdleCallback.bind(window)
-        : null;
-    const deferred = idleCallback
-      ? idleCallback(() => run(), { timeout: 2500 })
-      : window.setTimeout(run, 2500);
-    return () => {
-      cancelled = true;
-      unsubscribe();
-      document.removeEventListener('visibilitychange', onVisible);
-      if (idleCallback) window.cancelIdleCallback(deferred);
-      else clearTimeout(deferred);
-    };
-  }, []);
-
   return (
     <>
       <Router>
-        <SupabaseAuthProvider>
           <ThemeProvider>
             <SettingsProvider>
               <Navbar />
@@ -236,23 +184,22 @@ function App() {
                     path='/watch/:animeId/:animeTitle/:episodeNumber/*'
                     element={<Navigate to='..' replace />}
                   />
-                  <Route path='/profile' element={<ProfileRoute />} />
+                  {/* Accounts are removed. Old profile/auth links land on
+                      useful local pages instead of dead screens. */}
+                  <Route path='/profile' element={<Navigate to='/lists' replace />} />
                   <Route
                     path='/profile/settings'
                     element={<Navigate to='/settings' replace />}
                   />
-                  {/* Account creation and external library connections are closed;
-                      old links land back on the home page. */}
                   <Route path='/signup' element={<Navigate to='/' replace />} />
                   <Route path='/sync/callback' element={<Navigate to='/' replace />} />
-                  {/* Sign-in is for existing accounts only. */}
-                  <Route path='/login' element={<Auth mode='login' />} />
+                  <Route path='/login' element={<Navigate to='/' replace />} />
                   <Route
                     path='/auth/forgot-password'
-                    element={<Auth mode='forgot' />}
+                    element={<Navigate to='/' replace />}
                   />
-                  <Route path='/auth/new-password' element={<NewPassword />} />
-                  <Route path='/auth/confirm' element={<AuthConfirm />} />
+                  <Route path='/auth/new-password' element={<Navigate to='/' replace />} />
+                  <Route path='/auth/confirm' element={<Navigate to='/' replace />} />
                   {/* Wave A legal routes */}
                   <Route path='/privacy' element={<Privacy />} />
                   <Route path='/terms' element={<Terms />} />
@@ -282,19 +229,9 @@ function App() {
               </AppErrorBoundary>
             </SettingsProvider>
           </ThemeProvider>
-        </SupabaseAuthProvider>
       </Router>
     </>
   );
-}
-
-// Legacy /profile?settings=1 deep links move to the real settings page.
-function ProfileRoute() {
-  const location = useLocation();
-  if (new URLSearchParams(location.search).get('settings') === '1') {
-    return <Navigate to='/settings' replace />;
-  }
-  return <ProfilePage />;
 }
 
 // The global shortcut hook lives inside the navbar shell; here it needs

@@ -2,18 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Episode } from './animeInterface';
 import { watchPathFor } from '../utils/animePaths';
 import {
-  ensureDataSync,
-  fetchServerHistoryRows,
-  forgetSyncedAnime,
-  forgetSyncedEpisode,
-  getSessionUserId,
-  subscribeToSession,
-} from '../lib/sync';
-import {
-  reconcileLocalHistory,
-  removeAnimeFromServer,
   removeAnimeLocal,
-  removeEpisodeFromServer,
   removeEpisodeLocal,
   subscribeToWatchHistory,
 } from '../lib/watchHistory';
@@ -284,35 +273,8 @@ export function useWatchHistory(): UseWatchHistoryResult {
     return () => window.removeEventListener('storage', onStorage);
   }, [refresh]);
 
-  // Arm the session bridge + throttled `watch_history` upsert engine, and
-  // run merge-on-login as soon as a Supabase session user exists (local
-  // `aniraku-watch-history`/native rows → server → reconcile back so resume
-  // prefers max(server, local)). Session detection goes through lib/sync
-  // (supabase.auth directly — no auth-hook import).
-  //
-  // For a signed-in user the server `watch_history` rows are pulled on every
-  // session (re)establish / page mount and reconciled into the native stores
-  // via watchHistory.ts (`reconcileLocalHistory`): server rows land locally
-  // (server wins for what it has), local-only rows remain (local fills gaps),
-  // and resume/max-progress semantics are unchanged (reconcile never lowers
-  // stored progress — max(server, local)). Guests skip the fetch and read
-  // local as today. Rendering (watchPathFor/slug links) is untouched.
-  useEffect(() => subscribeToSession((userId) => {
-    if (!userId) return; // guest → local as today
-    ensureDataSync(userId); // merge-on-login (uploads local-only) + engine
-    fetchServerHistoryRows(userId)
-      .then((rows) => {
-        if (rows.length) reconcileLocalHistory(rows);
-        refresh(); // rebuild entries from the reconciled native stores
-      })
-      .catch(() => {
-        // offline / unconfigured — local entries stay visible
-      });
-  }), [refresh]);
-
-  // Same-tab sync events (merge-on-login reconcile, throttled flushes from
-  // the Watch page's LS writes) — the `storage` listener above only covers
-  // cross-tab writes.
+  // Same-tab history events from Watch/Player writes — the `storage`
+  // listener above only covers cross-tab writes.
   useEffect(() => subscribeToWatchHistory(() => {
     refresh();
   }), [refresh]);
@@ -348,19 +310,6 @@ export function useWatchHistory(): UseWatchHistoryResult {
       // via the shared lib so History and Continue Watching stay in sync.
       removeAnimeLocal(animeId);
       refresh();
-
-      // Server mirror (Aniraku removeWatchHistoryEntries): drop the anime's
-      // `watch_history` rows for the session user and forget its sync
-      // snapshot so the throttled engine cannot re-upload them.
-      forgetSyncedAnime(animeId);
-      getSessionUserId()
-        .then((userId) => {
-          if (userId) return removeAnimeFromServer(userId, animeId);
-          return undefined;
-        })
-        .catch(() => {
-          // offline / unconfigured client — local removal already applied
-        });
     },
     [refresh],
   );
@@ -371,15 +320,6 @@ export function useWatchHistory(): UseWatchHistoryResult {
       if (!animeId || !Number.isFinite(ep) || ep <= 0) return;
       removeEpisodeLocal(animeId, ep);
       refresh();
-      forgetSyncedEpisode(animeId, ep);
-      getSessionUserId()
-        .then((userId) => {
-          if (userId) return removeEpisodeFromServer(userId, animeId, ep);
-          return undefined;
-        })
-        .catch(() => {
-          // offline / unconfigured client — local removal already applied
-        });
     },
     [refresh],
   );

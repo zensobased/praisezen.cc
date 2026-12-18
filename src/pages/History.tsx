@@ -11,11 +11,6 @@ import useWatchHistory, {
 } from '../hooks/useWatchHistory';
 import type { Episode } from '../hooks/animeInterface';
 import { clearWatchHistory, publishWatchHistory } from '../lib/watchHistory';
-import {
-  forgetSyncedAnime,
-  getSessionUserId,
-  publishHistoryNow,
-} from '../lib/sync';
 import ThemedSelect from '../components/ThemedSelect';
 import PageHero from '../components/shared/PageHero';
 import { useSeo } from '../utils/seo';
@@ -1181,13 +1176,6 @@ const History = () => {
     }
     repushTimerRef.current = window.setTimeout(() => {
       repushTimerRef.current = null;
-      for (const animeId of animeIds) forgetSyncedAnime(animeId);
-      getSessionUserId()
-        .then((userId) => (userId ? publishHistoryNow(userId) : undefined))
-        .catch(() => {
-          // offline / unconfigured — local restore already applied; the next
-          // session's merge-on-login uploads the local-only rows anyway
-        });
     }, UNDO_REPUSH_DELAY_MS);
   }, []);
 
@@ -1270,8 +1258,7 @@ const History = () => {
           playback: localStorage.getItem(LOCAL_STORAGE_KEYS.EPISODE_PLAYBACK),
         },
       };
-      const userId = await getSessionUserId();
-      await clearWatchHistory({ userId });
+      await clearWatchHistory();
       refresh();
       setSelectedIds(new Set());
       if (snapshot.count > 0) showUndoBar(snapshot);
@@ -1390,8 +1377,7 @@ const History = () => {
           />
         </div>
         <p className='historyHint'>
-          Watch history is saved on this device as episodes play. Sign in to
-          sync it across devices.
+          Watch history is saved on this device as episodes play.
         </p>
 
         <MainColumn>

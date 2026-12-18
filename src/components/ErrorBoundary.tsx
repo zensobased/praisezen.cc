@@ -267,7 +267,7 @@ export class ErrorBoundary extends React.Component<
           <Title>Something went wrong</Title>
           <Message>{firstLine(message)}</Message>
           <Note>
-            No account or playback data was changed. Reload to retry, or
+            No saved data was changed. Reload to retry, or
             report this diagnostic to the Zen project.
           </Note>
           <Details>

@@ -5,7 +5,7 @@ import React, {
   useState,
   useMemo,
 } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import styled, { css } from 'styled-components';
 import {
   FaPlay,
@@ -57,13 +57,8 @@ import { registerOverlayHandler } from '../components/overlayStack';
 // NSFW gate: Hentai titles gate the page when OFF (default), and
 // recommendations run through filterAdult. Sync payloads stay unfiltered.
 import { filterAdult, isNsfw, useNsfw } from '../hooks/useNsfw';
-// Episode ratings fetch plus the per-episode RatingBadge in the episode grid.
-// The session id comes from lib/sync's bridge (no auth-hook import).
-import { getSessionUserId } from '../lib/sync';
-import {
-  EPISODE_RATINGS_LS_KEY,
-  fetchEpisodeRatings,
-} from '../lib/episodeRatings';
+// Episode ratings are local to this device.
+import { readGuestRatings } from '../lib/episodeRatings';
 // Runtime SEO through the shared helper: title, description, keywords,
 // og/twitter, canonical, JSON-LD, and cleanup.
 import { SITE_URL, useSeo } from '../utils/seo';
@@ -3243,9 +3238,8 @@ const Info: React.FC = () => {
   // Bookmark store (module singleton; supabase session bridge, no
   // auth-hook import). Declared with the other hooks, above every early
   // return, so the hook order stays stable.
-  const { bookmarks, userId, isBookmarked, toggleBookmark, setListStatus } =
+  const { bookmarks, isBookmarked, toggleBookmark, setListStatus } =
     useBookmarks();
-  const navigate = useNavigate();
   // NSFW preference and episode ratings; both hooks sit above every early
   // return.
   const { nsfwEnabled } = useNsfw();
@@ -3308,14 +3302,6 @@ const Info: React.FC = () => {
       spaceBelow < panelHeight + 8 && spaceAbove > spaceBelow,
     );
   }, [listMenuOpen]);
-  // Bookmarking requires an account: guests are bounced to /login instead of
-  // writing a local-only row (library is a synced, per-user concept now).
-  const requireLogin = (): boolean => {
-    if (userId) return true;
-    showToast('Log in to add anime to your library', { type: 'warning' });
-    navigate('/login');
-    return false;
-  };
   const [animeInfo, setAnimeInfo] = useState<Anime | null>(null);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [episodesLoading, setEpisodesLoading] = useState(true);
@@ -3490,38 +3476,10 @@ const Info: React.FC = () => {
     };
   }, [animeId]);
 
-  // Own episode ratings: signed-in →
-  // backend (`GET /api/v1/anime/{id}/ratings`); guest → LS
-  // `aniraku-episode-ratings-{animeId}`.
+  // Episode ratings are stored on this device.
   useEffect(() => {
     if (!animeId) return;
-    let cancelled = false;
-    setEpisodeRatings({});
-    getSessionUserId()
-      .then((userId) => {
-        if (cancelled) return;
-        if (userId) {
-          fetchEpisodeRatings(animeId).then((ratings) => {
-            if (!cancelled && ratings) setEpisodeRatings(ratings);
-          });
-        } else {
-          try {
-            const stored = JSON.parse(
-              localStorage.getItem(`${EPISODE_RATINGS_LS_KEY}-${animeId}`) ||
-                '{}',
-            );
-            if (!cancelled) setEpisodeRatings(stored || {});
-          } catch {
-            if (!cancelled) setEpisodeRatings({});
-          }
-        }
-      })
-      .catch(() => {
-        // offline / unconfigured — no ratings to show
-      });
-    return () => {
-      cancelled = true;
-    };
+    setEpisodeRatings(readGuestRatings(animeId));
   }, [animeId]);
 
   // Runtime SEO through the shared useSeo helper: per-title
@@ -3764,7 +3722,7 @@ const Info: React.FC = () => {
             settings to view it.
           </NsfwText>
           <NsfwActions>
-            <NsfwBtn to='/profile/settings'>Open Settings</NsfwBtn>
+            <NsfwBtn to='/settings'>Open Settings</NsfwBtn>
             <NsfwOutline to='/'>Go Back</NsfwOutline>
           </NsfwActions>
         </NsfwCard>
@@ -4233,7 +4191,6 @@ const Info: React.FC = () => {
                           bookmarked ? 'Change list status' : 'Add to List'
                         }
                         onClick={() => {
-                          if (!requireLogin()) return;
                           if (bookmarked) {
                             setListMenuOpen((open) => !open);
                             return;
@@ -4267,7 +4224,6 @@ const Info: React.FC = () => {
                         aria-haspopup='menu'
                         aria-expanded={listMenuOpen}
                         onClick={() => {
-                          if (!requireLogin()) return;
                           setListMenuOpen((open) => !open);
                         }}
                       >
@@ -4307,7 +4263,7 @@ const Info: React.FC = () => {
                           <ListMenuDivider />
                           <ListMenuLink
                             role='menuitem'
-                            to='/profile?tab=bookmarks'
+                            to='/lists'
                             onClick={() => setListMenuOpen(false)}
                           >
                             <FaTh aria-hidden='true' />

@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import { FaPlay, FaTimes, FaTv } from 'react-icons/fa';
 import { useMediaQuery } from './useMediaQuery';
-import TacLoginNotice from '../TacLoginNotice';
 
 // TheAnimeCommunity comments embed.
 // The embed contract:
@@ -602,6 +601,32 @@ export const Comments: React.FC<CommentsProps> = ({
   // Compact sheet opened (gates embed config + count fetch on mobile).
   const [sheetOpened, setSheetOpened] = useState(false);
   const [count, setCount] = useState<number | null>(null);
+  // Wide layout: wait until the comments section scrolls near the viewport
+  // before loading the third-party embed, so it never competes with the
+  // player's first segments.
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    if (compact) return;
+    const node = sectionRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [compact]);
 
   useEffect(() => {
     setOverall(!canShowEpisode);
@@ -646,11 +671,13 @@ export const Comments: React.FC<CommentsProps> = ({
       ? z.framePad
       : `${z.framePad} ${z.hidden}`;
 
-  // Config + embed loader; skip on compact until the sheet opens.
+  // Config + embed loader; skip on compact until the sheet opens, and on
+  // wide layouts until the section scrolls into view.
   useEffect(() => {
     if (!settingEnabled) return;
     if (anilistId === null || chapter === null) return;
     if (compact && !sheetOpened) return;
+    if (!compact && !inView) return;
     window.theAnimeCommunityConfig = {
       AniList_ID: anilistId,
       episodeChapterNumber: chapter,
@@ -670,7 +697,7 @@ export const Comments: React.FC<CommentsProps> = ({
     return () => {
       disposed = true;
     };
-  }, [anilistId, chapter, mediaType, colorScheme, compact, sheetOpened, settingEnabled]);
+  }, [anilistId, chapter, mediaType, colorScheme, compact, sheetOpened, inView, settingEnabled]);
 
   // Comment count — fetched only in compact mode.
   useEffect(() => {
@@ -767,7 +794,6 @@ export const Comments: React.FC<CommentsProps> = ({
     subtitleParts.push(`Tap to join the discussion`);
     return (
       <>
-        <TacLoginNotice />
         <CompactCommentsButton
           onOpen={openSheet}
           subtitle={subtitleParts.join(` · `)}
@@ -783,8 +809,7 @@ export const Comments: React.FC<CommentsProps> = ({
   // titleWrapper > (label + `Comments`), tab buttons, then framePad > frame.
   return (
     <>
-      <TacLoginNotice />
-      <div className={z.commentSectionContainer}>
+      <div className={z.commentSectionContainer} ref={sectionRef}>
       <div
         className={z.titleContainer}
         onClick={() => setOverall((value) => !value)}

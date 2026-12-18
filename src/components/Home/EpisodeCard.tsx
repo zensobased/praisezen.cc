@@ -7,7 +7,6 @@ import { IoIosCloseCircleOutline, IoIosArrowForward } from 'react-icons/io';
 import { watchPathFor } from '../../utils/animePaths';
 import {
   type HistoryRow,
-  removeAnimeFromServer,
   removeAnimeLocal,
   subscribeToWatchHistory,
 } from '../../lib/watchHistory';
@@ -15,13 +14,6 @@ import {
   episodeWatchTime,
   mostRecentEpisode,
 } from '../../lib/episodeWatchTimes';
-import {
-  ensureDataSync,
-  fetchServerHistoryRows,
-  forgetSyncedAnime,
-  getSessionUserId,
-  subscribeToSession,
-} from '../../lib/sync';
 
 // One rendered Continue Watching card (local native row or a
 // `watch_history` server row), normalized to the ContinueWatching
@@ -287,33 +279,8 @@ export const EpisodeCard: React.FC = () => {
     }
   }, [historyRevision]);
 
-  // Session-scoped server fetch (supabase.auth via lib/sync — no auth hook),
-  // mirroring Aniraku's `if (!user) return` + fetch-on-user effect.
-  useEffect(() => {
-    let cancelled = false;
-    const unsubscribe = subscribeToSession((userId) => {
-      if (!userId) {
-        if (!cancelled) setServerRows([]);
-        return;
-      }
-      ensureDataSync(userId);
-      fetchServerHistoryRows(userId)
-        .then((rows) => {
-          if (!cancelled) setServerRows(rows);
-        })
-        .catch(() => {
-          // offline / unconfigured client — local cards stay visible
-        });
-    });
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, []);
-
-  // Same-tab history events (merge-on-login reconcile, throttled flushes)
-  // refresh both native sources; cross-tab `storage` is handled by the
-  // shared subscribeToWatchHistory helper.
+  // Same-tab history events refresh the local cards; cross-tab `storage` is
+  // handled by the shared subscribeToWatchHistory helper.
   useEffect(
     () =>
       subscribeToWatchHistory(() => {
@@ -466,12 +433,6 @@ export const EpisodeCard: React.FC = () => {
     setServerRows((rows) =>
       rows.filter((row) => String(row.anime_id) !== card.animeId),
     );
-    forgetSyncedAnime(card.animeId);
-    getSessionUserId()
-      .then((userId) => (userId ? removeAnimeFromServer(userId, card.animeId) : undefined))
-      .catch(() => {
-        // offline / unconfigured client — local removal already applied
-      });
   };
 
   const cardsToRender = episodesToRender.map((card, index) => {

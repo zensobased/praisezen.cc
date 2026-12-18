@@ -1,11 +1,5 @@
-// Episode ratings transport: fetch own ratings and save an episode rating.
-//   - Bearer auth uses the Supabase session.
-//   - GET  ${API_BASE}/api/v1/anime/{id}/ratings           (own ratings)
-//   - POST ${API_BASE}/api/v1/anime/{id}/episode/{ep}/rating  {score}
-// Guests keep ratings in localStorage under the
-// `aniraku-episode-ratings-{animeId}` key.
-import { supabase } from './supabase';
-import { API_BASE, canUseBackendDirect } from './apiBase';
+// Episode ratings are stored only on this device under the
+// `aniraku-episode-ratings-{animeId}` key. No sign-in is needed.
 
 export const EPISODE_RATINGS_LS_KEY = 'aniraku-episode-ratings';
 
@@ -51,88 +45,23 @@ export function writeGuestRatings(
   }
 }
 
-/**
- * Merge guest ratings into the server on login: server wins per-episode,
- * guest-only episodes upload. Returns the merged map.
- */
-export async function mergeGuestRatingsOnLogin(
-  animeId: string | number,
-): Promise<Record<number, number>> {
-  const guest = readGuestRatings(animeId);
-  const server = await fetchEpisodeRatings(animeId);
-  if (!server) return guest;
-  const merged: Record<number, number> = { ...guest, ...server };
-  const guestOnly = Object.entries(guest).filter(([ep]) => !(ep in server));
-  for (const [ep, score] of guestOnly) {
-    await saveEpisodeRating(animeId, Number(ep), score);
-  }
-  if (guestOnly.length) {
-    try {
-      localStorage.removeItem(episodeRatingsKey(animeId));
-    } catch {
-      // storage unavailable
-    }
-  }
-  return merged;
-}
-
-async function authHeaders(
-  extra: Record<string, string> = {},
-): Promise<Record<string, string>> {
-  try {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
-    return {
-      ...extra,
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
-  } catch {
-    return { ...extra };
-  }
-}
-
-/** Own ratings for one anime: `{ [episode_number]: score }` or null. */
+/** Episode ratings are local to this device. */
 export async function fetchEpisodeRatings(
   animeId: string | number,
 ): Promise<Record<number, number> | null> {
-  try {
-    if (!canUseBackendDirect()) return null;
-    const res = await fetch(`${API_BASE}/api/v1/anime/${animeId}/ratings`, {
-      cache: 'no-store',
-      headers: await authHeaders(),
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      ratings?: Array<{ episode_number: number; score: number }>;
-    } | null;
-    if (!data?.ratings) return null;
-    return Object.fromEntries(
-      data.ratings.map((r) => [Number(r.episode_number), Number(r.score)]),
-    );
-  } catch {
-    return null;
-  }
+  return readGuestRatings(animeId);
 }
 
-/** Persist one episode rating (1-10) server-side. Returns success. */
+/** Persist one episode rating (1-10) on this device. */
 export async function saveEpisodeRating(
   animeId: string | number,
   episode: number,
   score: number,
 ): Promise<boolean> {
-  try {
-    if (!canUseBackendDirect()) return false;
-    const res = await fetch(
-      `${API_BASE}/api/v1/anime/${animeId}/episode/${episode}/rating`,
-      {
-        method: 'POST',
-        headers: await authHeaders({ 'Content-Type': 'application/json' }),
-        body: JSON.stringify({ score }),
-      },
-    );
-    return res.ok;
-  } catch {
-    return false;
-  }
+  const normalized = normalizeScore(score);
+  if (normalized === null) return false;
+  const next = { ...readGuestRatings(animeId), [episode]: normalized };
+  writeGuestRatings(animeId, next);
+  return true;
 }
 

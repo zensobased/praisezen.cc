@@ -177,7 +177,7 @@ const llmsLines = [
   '> Zen (https://praisezen.cc) is a free, open-source anime streaming',
   '> website. Watch anime online in HD with subtitles and English dubs. Catalog,',
   '> scores and airing schedules come from AniList. Browsing and watching need',
-  '> no account or payment; new account sign-ups are closed. Source code:',
+  '> no sign-in or payment. Source code:',
   '> https://github.com/zensobased/praisezen.cc (AGPL-3.0).',
   '',
   `Generated from the production content set on ${catalogUpdated}.`,
@@ -233,7 +233,7 @@ llmsLines.push(
   '- Canonical host: https://praisezen.cc (HTTPS).',
   '- All sitemap URLs are prerendered HTML with self-referential canonicals.',
   '- `?ep=` watch query strings canonicalise to the base watch URL.',
-  '- NSFW titles, account pages and search-result URLs are noindex.',
+  '- NSFW titles, private library pages and search-result URLs are noindex.',
   `- Sitemap: ${SITE}/sitemap.xml`,
   '',
 );

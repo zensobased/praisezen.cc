@@ -97,13 +97,8 @@ const Cookies = () => {
       </p>
       <ul>
         <li>
-          <strong>Keeping you signed in:</strong> your account session is held
-          in local storage when you sign in.
-        </li>
-        <li>
           <strong>Your library:</strong> bookmarks, watch history, episode
-          progress and episode ratings. While you are not signed in these exist
-          only on this device.
+          progress and episode ratings. These stay on this device only.
         </li>
         <li>
           <strong>Your preferences:</strong> theme, language, subtitles, the
@@ -139,10 +134,6 @@ const Cookies = () => {
           keep its own cookies or similar storage for its own service, such as a
           sign-in to that service. To stop it loading at all, set{' '}
           <strong>Comments</strong> to <strong>Disabled</strong> in Settings.
-        </li>
-        <li>
-          <strong>Accounts and sync.</strong> Sign-in and account data are
-          handled by Supabase.
         </li>
         <li>
           <strong>Anime information.</strong> Titles, artwork and airing dates
@@ -190,10 +181,10 @@ const Cookies = () => {
           Blocking storage or cookies means the player forgets your settings
           between videos.
         </li>
-        <li>Deleting site data signs you out and resets your preferences.</li>
+        <li>Deleting site data resets your preferences.</li>
         <li>
-          Deleting site data also erases a library kept only on that device.
-          Sign in first to keep it.
+          Deleting site data also erases your saved list, history and ratings,
+          because they live only on this device.
         </li>
         <li>
           Setting <strong>Comments</strong> to <strong>Disabled</strong> in
@@ -205,7 +196,7 @@ const Cookies = () => {
       <p>
         Questions about this page can go to{' '}
         <a href='mailto:sho.islam0311@proton.me'>sho.islam0311@proton.me</a>.
-        The wider picture, including account data and retention, is in the{' '}
+        The wider picture, including local storage and retention, is in the{' '}
         <Link to='/privacy'>Privacy Policy</Link>.
       </p>
       <p>

@@ -123,24 +123,6 @@ const ShortcutsPopup: React.FC<ShortcutsPopupProps> = ({
                 </div>
               </div>
               <div className="shortcutItem">
-                <span className="shortcutDescription">Open Notifications</span>
-                <div className="shortcutKeys">
-                  <kbd>Shift</kbd>
-                  <span>+</span>
-                  <kbd>M</kbd>
-                </div>
-              </div>
-              <div className="shortcutItem">
-                <span className="shortcutDescription">Open Side Menu</span>
-                <div className="shortcutKeys">
-                  <kbd>Shift</kbd>
-                  <span>+</span>
-                  <kbd>T</kbd>
-                  <span>or</span>
-                  <kbd>V</kbd>
-                </div>
-              </div>
-              <div className="shortcutItem">
                 <span className="shortcutDescription">Toggle Theme</span>
                 <div className="shortcutKeys">
                   <kbd>Shift</kbd>
@@ -307,7 +289,7 @@ const ShortcutsPopup: React.FC<ShortcutsPopupProps> = ({
                   Manage your anime list
                 </span>
               </div>
-              <Link to="/profile" className="settingLink" onClick={onClose}>
+              <Link to="/lists" className="settingLink" onClick={onClose}>
                 Open
               </Link>
             </div>

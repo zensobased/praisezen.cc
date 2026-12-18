@@ -3,35 +3,19 @@ import {
   LEGACY_BOOKMARKS_KEY,
   BOOKMARKS_KEY,
   type BookmarkEntry,
-  deleteBookmarkRow,
-  ensureBookmarksMerged,
-  ensureDataSync,
   readLocalBookmarks,
   subscribeToBookmarks,
-  subscribeToSession,
-  upsertBookmarkRow,
   writeLocalBookmarks,
 } from '../lib/sync';
 import { statusForNewBookmark, type ListStatus } from '../lib/listStatus';
 
-// useBookmarks — local-first bookmark store with merge-on-login Supabase
-//
-// Local store: `aniraku:bookmarks` (JSON array of {id,title,image,...}).
-// Merge-on-login folds in both `aniraku:bookmarks` and the legacy
-// `aniraku-bookmarks` key: read cloud → upsert local-only rows → store the
-// union. Guests stay LS-only; signed-in
-// toggles are optimistic-LS + server upsert/delete passthrough.
-// Sign-out cleanup of these keys is the contract — not done here.
-//
-// Module-level singleton so N card instances share one query/subscription.
-// Session detection goes through `lib/sync` (supabase.auth directly) — no
-// auth-hook import (owns those files).
+// useBookmarks — local-only bookmark store.
+// Bookmarks live in `aniraku:bookmarks` on this device. No sign-in, no server.
 
 const listeners = new Set<() => void>();
 
 let started = false;
 let storeBookmarks: BookmarkEntry[] = [];
-let storeUserId: string | null = null;
 
 function publish(): void {
   listeners.forEach((listener) => {
@@ -60,24 +44,6 @@ function startStore(): void {
   started = true;
   storeBookmarks = readLocalBookmarks();
 
-  subscribeToSession((userId) => {
-    storeUserId = userId;
-    if (userId) {
-      ensureDataSync(userId);
-      ensureBookmarksMerged(userId)
-        .then((union) => {
-          storeBookmarks = union;
-          publish();
-        })
-        .catch(() => {
-          publish();
-        });
-    } else {
-      refreshLocal();
-    }
-  });
-
-  // Cross-tab mirror (another tab toggling a bookmark).
   if (typeof window !== 'undefined') {
     window.addEventListener('storage', (event) => {
       if (
@@ -88,9 +54,6 @@ function startStore(): void {
         refreshLocal();
       }
     });
-    // Same-tab bookmark writes (toggles, merge-on-login, import adoption,
-    // status advances) — e.g. an import finishing on Profile refreshes
-    // bookmark icons on a mounted Info page without remount.
     subscribeToBookmarks(() => refreshLocal());
   }
 }
@@ -102,21 +65,11 @@ export interface ToggleableBookmark {
 }
 
 export interface UseBookmarksResult {
-  /** Current union (cloud ∪ local after merge-on-login). */
   bookmarks: BookmarkEntry[];
-  /** Session user id driving the server sync (null = guest/local-only). */
+  /** Always null — kept for call-site compatibility. */
   userId: string | null;
   isBookmarked: (id: number | string) => boolean;
-  /**
-   * Guest: LS-only toggle. Signed-in: LS optimistic write, then server
-   * upsert (add) / delete (remove).
-   */
   toggleBookmark: (entry: ToggleableBookmark) => Promise<void>;
-  /**
-   * Explicit list-status action: adds the entry with that status when it
-   * isn't bookmarked yet, otherwise transitions the existing status.
-   * Same optimistic-LS + server-upsert path as toggleBookmark.
-   */
   setListStatus: (
     entry: ToggleableBookmark,
     status: ListStatus,
@@ -127,7 +80,6 @@ export interface UseBookmarksResult {
 export function useBookmarks(): UseBookmarksResult {
   startStore();
   const bookmarks = useSyncExternalStore(subscribe, () => storeBookmarks);
-  const userId = useSyncExternalStore(subscribe, () => storeUserId);
 
   const isBookmarked = useCallback(
     (id: number | string): boolean => {
@@ -155,50 +107,17 @@ export function useBookmarks(): UseBookmarksResult {
               title: entry.title ?? '',
               image: entry.image ?? '',
               added_at: Date.now(),
-              // Brand-new bookmarks start as Plan to Watch; the first
-              // watch event advances them to Watching (hidden mechanism).
               status: statusForNewBookmark(),
             },
           ];
 
-      // optimistic local write first
       storeBookmarks = next;
       writeLocalBookmarks(next);
       publish();
-
-      const userIdAtClick = storeUserId;
-      if (!userIdAtClick) return; // guest — LS is the whole truth
-      try {
-        if (exists) {
-          await deleteBookmarkRow(userIdAtClick, numericId);
-        } else {
-          await upsertBookmarkRow(userIdAtClick, {
-            id: numericId,
-            title: entry.title ?? '',
-            image: entry.image ?? '',
-            added_at: Date.now(),
-            status: statusForNewBookmark(),
-          });
-        }
-      } catch {
-        // local mirror stays usable when the cloud request fails
-      }
     },
     [],
   );
 
-  /**
-   * Explicit list-status action (Info page "Add to List" split button).
-   * Adds the entry with that status when it isn't bookmarked yet, or
-   * transitions the status of an existing one. Same write path as
-   * toggleBookmark: LS optimistic first, then the server row when signed
-   * in. Guests are LS-only. Provider (MAL/AniList) receives the status on
-   * the next export run — `POST /sync/update` needs episode progress, so
-   * there is no status-only push endpoint.
-   *
-   * Never lowers a stored `total_episodes` (monotonic totals invariant);
-   * `totalEpisodes` only fills rows that don't have one yet.
-   */
   const setListStatus = useCallback(
     async (
       entry: ToggleableBookmark,
@@ -236,21 +155,11 @@ export function useBookmarks(): UseBookmarksResult {
       storeBookmarks = next;
       writeLocalBookmarks(next);
       publish();
-
-      const userIdAtClick = storeUserId;
-      if (!userIdAtClick) return; // guest — LS is the whole truth
-      const row = next.find((r) => r.id === numericId);
-      if (!row) return;
-      try {
-        await upsertBookmarkRow(userIdAtClick, row);
-      } catch {
-        // local mirror stays usable when the cloud request fails
-      }
     },
     [],
   );
 
-  return { bookmarks, userId, isBookmarked, toggleBookmark, setListStatus };
+  return { bookmarks, userId: null, isBookmarked, toggleBookmark, setListStatus };
 }
 
 export default useBookmarks;

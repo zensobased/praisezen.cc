@@ -1,9 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FiX, FiHome, FiTrendingUp, FiCalendar, FiClock, FiSettings, FiLogIn } from 'react-icons/fi';
+import {
+  FiX,
+  FiHome,
+  FiTrendingUp,
+  FiCalendar,
+  FiClock,
+  FiSettings,
+  FiBookmark,
+  FiCompass,
+} from 'react-icons/fi';
 import { useTheme } from '../ThemeContext';
-import { useAuth as useSupabaseAuth } from '../../hooks/useAuth';
-import { avatarUrl, defaultAvatar } from '../../lib/avatars';
 import { BRAND_LOGO } from '../../lib/brand';
 
 interface SideMenuProps {
@@ -22,23 +29,16 @@ const THEME_LABELS: Record<ThemeName, string> = {
 
 const NAV_ITEMS = [
   { name: 'Home', path: '/', icon: FiHome },
+  { name: 'Browse', path: '/search', icon: FiCompass },
   { name: 'Trending', path: '/trending', icon: FiTrendingUp },
   { name: 'Schedule', path: '/schedule', icon: FiCalendar },
   { name: 'History', path: '/history', icon: FiClock },
+  { name: 'My List', path: '/lists', icon: FiBookmark },
 ];
 
 const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
   const location = useLocation();
   const { theme, setTheme } = useTheme();
-  // Supabase account state (null outside provider = guest)
-  const supabaseAuth = useSupabaseAuth();
-  const supabaseUser = supabaseAuth?.user ?? null;
-  const supabaseProfile = supabaseAuth?.profile ?? null;
-  const supabaseAvatar: string | null =
-    supabaseUser &&
-    (supabaseAuth?.uploadedAvatarUrl ||
-      avatarUrl(supabaseProfile?.avatar_url) ||
-      defaultAvatar(supabaseUser.id).url);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -81,13 +81,7 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
 
         <nav className="sideMenuNav" aria-label="Side navigation">
           <div className="navList">
-            {(supabaseUser
-              ? NAV_ITEMS
-              : [
-                  ...NAV_ITEMS,
-                  { name: 'Login', path: '/login', icon: FiLogIn },
-                ]
-            ).map((item) => {
+            {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = location.pathname === item.path;
               return (
@@ -123,50 +117,16 @@ const SideMenu = ({ isOpen, onClose }: SideMenuProps) => {
         </div>
 
         <div className="bottomSection">
-          <div className="profileRow">
-            <Link
-              to="/profile"
-              className="profileLink"
-              onClick={onClose}
-              aria-label="Profile"
-            >
-              {supabaseAvatar ? (
-                <img
-                  src={supabaseAvatar}
-                  alt={
-                    supabaseProfile?.display_name ||
-                    supabaseProfile?.username ||
-                    'Profile'
-                  }
-                  className="profileAvatar"
-                  referrerPolicy="no-referrer"
-                />
-              ) : (
-                <img src={BRAND_LOGO} alt="" className="profileFallback" />
-              )}
-              <div className="profileNameGroup">
-                <span className="profileName">
-                  {supabaseUser
-                    ? supabaseProfile?.display_name ||
-                      supabaseProfile?.username ||
-                      'Profile'
-                    : 'Profile'}
-                </span>
-                {supabaseUser && (
-                  <span className="profileMeta">Signed in to Zen</span>
-                )}
-              </div>
-            </Link>
-            <Link
-              to="/profile/settings"
-              className="settingsBtn"
-              onClick={onClose}
-              aria-label="Settings"
-              title="Settings"
-            >
-              <FiSettings />
-            </Link>
-          </div>
+          <Link
+            to="/settings"
+            className="settingsBtn"
+            onClick={onClose}
+            aria-label="Settings"
+            title="Settings"
+          >
+            <FiSettings />
+            <span>Settings</span>
+          </Link>
         </div>
       </div>
     </>

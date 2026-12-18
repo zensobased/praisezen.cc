@@ -45,7 +45,7 @@ const sections = [
     content: (
       <Paragraph>
         <strong>Data Collection</strong>: We collect minimal user data necessary
-        for the functioning of Zen, such as account information and user
+        for the functioning of Zen, such as local preferences and user
         preferences.
         <br></br>
         <br></br>

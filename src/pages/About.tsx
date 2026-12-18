@@ -15,12 +15,12 @@ const FEATURES = [
     body: 'A cinematic desktop layout and a thumb-friendly phone layout, from the same source.',
   },
   {
-    title: 'Your list follows you',
-    body: 'Sign in only when you want to sync bookmarks, history and ratings across devices.',
+    title: 'Your list stays yours',
+    body: 'Bookmarks, watch history and ratings are saved on this device, with no sign-in.',
   },
   {
-    title: 'No account required',
-    body: 'Browse, search and watch as a guest. An account is optional, not a toll gate.',
+    title: 'No sign-in, ever',
+    body: 'Browse, search and watch right away. There is no login, profile or sign-up wall.',
   },
   {
     title: 'Open source',
@@ -32,7 +32,7 @@ const About = () => {
   useSeo({
     title: 'About Zen — Open-Source Anime Streaming',
     description:
-      'What Zen is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no required account.',
+      'What Zen is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no sign-in.',
     canonicalPath: '/about',
     jsonLd: breadcrumbLd('About', '/about'),
   });
@@ -45,8 +45,7 @@ const About = () => {
         <p className='pageLede'>
           Zen is a free, open-source client for finding and watching anime. It
           is built around the catalog, not the clutter: one clear shelf, a
-          player that stays out of the way, and an account you only need when
-          you want one.
+          fast player that stays out of the way, and no sign-in to get started.
         </p>
       </header>
 
@@ -55,9 +54,8 @@ const About = () => {
           <h2>What this is</h2>
           <p>
             Zen is an anime streaming site where you can watch in HD with
-            English subtitles or dubbing, and download titles without creating
-            an account. Titles, artwork, scores and airing data come from
-            AniList; playback comes from third-party sources.
+            English subtitles or dubbing. Titles, artwork, scores and airing
+            data come from AniList; playback comes from third-party sources.
           </p>
           <h2>Is it safe?</h2>
           <p>

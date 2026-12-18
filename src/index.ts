@@ -18,10 +18,8 @@ export { default as ShortcutsPopup } from './components/ShortcutsPopup';
 export { ThemeProvider, useTheme } from './components/ThemeContext';
 
 // User components
-// Settings completeness bundle: the superset page (Data card w/ Clear
-// Bookmarks + inline Undo, two-step Clear History, Danger Zone delete
-// account, Account rows). Import it directly from './pages/Settings' —
-// NOT through this barrel (see Pages note below).
+// Settings page: import it directly from './pages/Settings' — NOT through
+// this barrel (see Pages note below).
 export {
   SettingsProvider,
   useSettings,

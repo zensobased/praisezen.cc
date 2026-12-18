@@ -1,4 +1,3 @@
-import { supabase } from './supabase';
 import {
   stampEpisodeWatch,
   clearEpisodeWatches,
@@ -566,90 +565,33 @@ function readLocalEpisodeProgress(
   };
 }
 
-/** Server candidate: scoped `watch_history` row (RLS enforces ownership). */
-async function readServerEpisodeProgress(
-  userId: string,
-  animeId: number,
-  episode: number,
-): Promise<EpisodeProgress | null> {
-  try {
-    const { data, error } = await supabase
-      .from('watch_history')
-      .select('progress,duration,timestamp')
-      .eq('user_id', userId)
-      .eq('anime_id', animeId)
-      .eq('episode_number', episode)
-      .maybeSingle();
-    if (error || !data) return null;
-    const row = data as { progress?: unknown; duration?: unknown; timestamp?: unknown };
-    const progress = toCount(row.progress);
-    const duration = toCount(row.duration);
-    return {
-      currentTime: progress,
-      playbackPercentage:
-        duration > 0
-          ? Math.min(100, Math.round((progress / duration) * 100))
-          : 0,
-      timestamp: toCount(row.timestamp),
-      source: 'server',
-    };
-  } catch {
-    // offline / unconfigured client — treated as "no server row"
-    return null;
-  }
-}
-
 /**
- * Resume point for one episode.
- *
- * - Signed in → server-first: a scoped `watch_history` row
- *   (eq user_id + anime_id + episode_number) is the primary source; the local
- *   `all_episode_times` entry fills the gap when the server has none (and is
- *   returned if the server query fails).
- * - Guest → local `all_episode_times` only (no session probe when `userId`
- *   is passed as `null`).
- * - Both present → max(progress) wins, ties go to the newest timestamp
- *   (identical to `mergeHistoryRow`).
- * - `null` when neither store knows the episode.
- *
- * @param animeId numeric AniList id (string accepted, coerced)
- * @param episode episode number (1-based)
- * @param userId  optional: omit → auto-detect via `supabase.auth.getSession()`;
- *                pass a userId to skip the probe; pass `null` to force
- *                local-only (guest).
+ * Resume point for one episode, read from this device's `all_episode_times`
+ * store. The optional user id is ignored; history is local-only.
  */
 export async function getEpisodeProgress(
   animeId: string | number,
   episode: number,
-  userId?: string | null,
+  _userId?: string | null,
 ): Promise<EpisodeProgress | null> {
   const numericId = Number(animeId);
   const numericEpisode = Number(episode);
   if (!Number.isFinite(numericId) || numericId <= 0) return null;
   if (!Number.isFinite(numericEpisode) || numericEpisode <= 0) return null;
-
-  const local = readLocalEpisodeProgress(numericId, numericEpisode);
-
-  let uid = userId;
-  if (uid === undefined) {
-    try {
-      const { data } = await supabase.auth.getSession();
-      uid = data.session?.user?.id ?? null;
-    } catch {
-      uid = null;
-    }
-  }
-  if (!uid) return local; // guest → local as today
-
-  const server = await readServerEpisodeProgress(uid, numericId, numericEpisode);
-  if (!server) return local;
-  if (!local) return server;
-  // max(progress), tie → newest timestamp (same rule as mergeHistoryRow)
-  if (server.currentTime !== local.currentTime) {
-    return server.currentTime > local.currentTime ? server : local;
-  }
-  return server.timestamp >= local.timestamp ? server : local;
+  return readLocalEpisodeProgress(numericId, numericEpisode);
 }
+
+// Kept for call-site compatibility; no server rows exist.
+export async function removeAnimeFromServer(
+  _userId: string,
+  _animeId: string | number,
+): Promise<void> {}
+
+export async function removeEpisodeFromServer(
+  _userId: string,
+  _animeId: string | number,
+  _episodeNumber: number,
+): Promise<void> {}
 
 // Events (ports Aniraku subscribeToWatchHistory / publish)
 
@@ -834,41 +776,6 @@ export function removeEpisodeLocal(
   publishWatchHistory({ type: 'remove', keys: [`${key}:${ep}`] });
 }
 
-/** Best-effort server delete scoped to `user_id` (RLS enforces ownership). */
-export async function removeAnimeFromServer(
-  userId: string,
-  animeId: string | number,
-): Promise<void> {
-  try {
-    await supabase
-      .from('watch_history')
-      .delete()
-      .eq('user_id', userId)
-      .eq('anime_id', Number(animeId));
-  } catch {
-    // offline / unconfigured client — local removal already happened
-  }
-}
-
-/** Best-effort single-episode server delete (per-episode removal path). */
-export async function removeEpisodeFromServer(
-  userId: string,
-  animeId: string | number,
-  episodeNumber: number,
-): Promise<void> {
-  const ep = Math.floor(Number(episodeNumber));
-  if (!Number.isFinite(ep) || ep <= 0) return;
-  try {
-    await supabase
-      .from('watch_history')
-      .delete()
-      .eq('user_id', userId)
-      .eq('anime_id', Number(animeId))
-      .eq('episode_number', ep);
-  } catch {
-    // offline / unconfigured client — local removal already happened
-  }
-}
 
 export interface PurgedEpisode {
   animeId: string;
@@ -976,7 +883,7 @@ export function purgeUnplayedSelectionsLocal(): PurgedEpisode[] {
 
 /** Clear local history and (optionally) every server row for the user. */
 export async function clearWatchHistory(
-  { userId }: { userId?: string | null } = {},
+  _options: { userId?: string | null } = {},
 ): Promise<void> {
   try {
     localStorage.removeItem(LOCAL_HISTORY_KEYS.WATCHED_EPISODES);
@@ -1001,11 +908,4 @@ export async function clearWatchHistory(
     // storage unavailable
   }
   publishWatchHistory({ type: 'clear', keys: [] });
-  if (userId) {
-    try {
-      await supabase.from('watch_history').delete().eq('user_id', userId);
-    } catch {
-      // server unreachable
-    }
-  }
 }

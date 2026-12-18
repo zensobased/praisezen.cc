@@ -3,7 +3,7 @@
 > Zen (https://praisezen.cc) is a free, open-source anime streaming
 > website. Watch anime online in HD with subtitles and English dubs. Catalog,
 > scores and airing schedules come from AniList. Browsing and watching need
-> no account or payment; new account sign-ups are closed. Source code:
+> no sign-in or payment. Source code:
 > https://github.com/zensobased/praisezen.cc (AGPL-3.0).
 
 Generated from the production content set on 2026-12-14.
@@ -52,7 +52,7 @@ Summary: Watch anime trailers and teasers in a fast vertical feed on Zen. Swipe 
 ### About Zen
 URL: https://praisezen.cc/about
 Title: About Zen — Open-Source Anime Streaming
-Summary: What Zen is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no required account.
+Summary: What Zen is, how it works, and the open-source project behind it. A free anime streaming client powered by AniList metadata, with no ads and no sign-in.
 - What Zen is
 - Why it exists
 - Is Zen safe?
@@ -69,16 +69,16 @@ URL: https://praisezen.cc/privacy
 Title: Privacy Policy | Zen
 Summary: Privacy policy for Zen — what information the client may handle, why it is needed, which parts stay in your browser, and the choices you have.
 - What stays in your browser
-- What an account adds
+- No sign-in
 - Third-party requests
 - Your choices
 
 ### Terms of Service
 URL: https://praisezen.cc/terms
 Title: Terms of Service | Zen
-Summary: Terms of service for Zen — how the open-source anime client, account features, community tools, and third-party metadata sources fit together.
+Summary: Terms of service for Zen — how the open-source anime client, local data, community tools, and third-party metadata sources fit together.
 - The hosted site and the source code
-- Accounts and community features
+- Local data and community features
 - Third-party data and playback
 - Changes
 
@@ -109,7 +109,7 @@ Summary: What Zen stores in your browser: one cookie for player preferences, loc
 ### Community Guidelines
 URL: https://praisezen.cc/community-guidelines
 Title: Community Guidelines | Zen
-Summary: Community guidelines for Zen — how to take part in comments, replies, profiles, and ratings, what is not allowed, and how reports work.
+Summary: Community guidelines for Zen — how to take part in comments, replies, and ratings, what is not allowed, and how reports work.
 - Be respectful
 - Keep it on topic and spoiler-safe
 - Reporting and enforcement
@@ -120,10 +120,10 @@ Summary: Community guidelines for Zen — how to take part in comments, replies,
 Zen is a free, open-source anime streaming website where you can watch subtitled and dubbed (sub and dub) anime online in HD. It uses AniList for titles, cover art, scores and airing schedules, and its client source code is public on GitHub under the GNU AGPL-3.0 license.
 
 ### Is Zen free to use?
-Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. An optional free account only exists for syncing watch history, bookmarks, ratings and comments across devices.
+Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. There is no sign-in; bookmarks, watch history and ratings are saved on your device.
 
-### Do I need an account to watch anime on Zen?
-No. You can search the catalog, open any title and play episodes as a guest. An account is only needed for account-backed features such as cloud sync, ratings, comments and your profile.
+### Do I need to sign in to watch anime on Zen?
+No. Zen has no login or sign-up. Search the catalog, open any title and play episodes right away. Bookmarks, watch history, ratings and caption settings stay on this device.
 
 ### Does Zen have English subtitles and English dubs?
 Yes. Zen lists both subtitled and English-dubbed versions whenever a source provides them, and Settings lets you choose your preferred title and character language. Availability still differs between titles and between episodes of the same title.
@@ -132,7 +132,7 @@ Yes. Zen lists both subtitled and English-dubbed versions whenever a source prov
 Catalog and metadata refresh continuously from AniList, so newly released episodes normally appear shortly after they air. The homepage rails and the schedule page are the fastest way to see the latest additions.
 
 ### Is Zen safe?
-Zen does not ask for payment details or identity documents, browsing works without signing in, and the site runs no advertising. Report anything that looks suspicious through the issue tracker or the contact address on the DMCA page.
+Zen does not ask for payment details, identity documents or sign-in, and the site runs no advertising. Report anything that looks suspicious through the issue tracker or the contact address on the DMCA page.
 
 ### Where does Zen get its anime data?
 Titles, images, descriptions, scores, genres and airing information are requested from AniList, with TMDB-backed enrichment for some episode details. Playback resolution may use public third-party sources whose availability Zen does not control.
@@ -150,7 +150,7 @@ Yes. Zen runs in any modern browser on phones, tablets, desktops and most TV bro
 Broken videos, wrong subtitles and bad sources belong in the project issue tracker. Copyright notices go to the DMCA & copyright page (sho.islam0311@proton.me) and must include the exact URL, title and episode reference.
 
 ### Does Zen track my watch history?
-Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Guest watch history and bookmarks are stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList.
+Zen does not share or sell your personal information with anyone for marketing, advertising, or data-broker purposes. Watch history and bookmarks are stored in your own browser’s local storage, the site runs no advertising, and metadata requests go directly from your browser to AniList.
 
 ## Anime catalog (top titles by popularity)
 
@@ -563,5 +563,5 @@ year, episodes, genres — detail URL.
 - Canonical host: https://praisezen.cc (HTTPS).
 - All sitemap URLs are prerendered HTML with self-referential canonicals.
 - `?ep=` watch query strings canonicalise to the base watch URL.
-- NSFW titles, account pages and search-result URLs are noindex.
+- NSFW titles, private library pages and search-result URLs are noindex.
 - Sitemap: https://praisezen.cc/sitemap.xml

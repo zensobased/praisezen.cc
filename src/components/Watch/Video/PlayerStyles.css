@@ -343,6 +343,37 @@
   );
 }
 
+/* Caption readability: balanced wrapping, comfortable leading and safe
+   margins on narrow or fullscreen players. Inline styles from the caption
+   preferences still own colour, size, font, stroke and background. */
+.watch-art-mount .art-video-player .art-subtitle {
+  z-index: 60 !important;
+  max-width: 92% !important;
+  margin-inline: auto !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+  paint-order: stroke fill;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  pointer-events: none;
+}
+
+.watch-art-mount .art-video-player .art-subtitle p {
+  margin: 0;
+}
+
+.watch-art-mount .art-video-player .art-subtitle:empty {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .watch-art-mount .art-video-player .art-subtitle {
+    max-width: 94% !important;
+    line-height: 1.38 !important;
+  }
+}
+
 /* ── Control pills: the two floating groups ─────────────────────────────── */
 .watch-art-mount .art-video-player .art-controls {
   height: var(--art-control-height);
