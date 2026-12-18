@@ -33,7 +33,7 @@
     "express": "^5.3.0",
     "hls.js": "^1.6.2",
     "lru-cache": "latest",
-    "mediabunny": "^1.65.2",
+    "mediabunny": "^1.66.7",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "react": "^19.3.1",
