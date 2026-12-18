@@ -59,6 +59,10 @@ import {
   useTrackCountsOrDefault,
 } from '../lib/audioTracks';
 import { isNsfw, useNsfw } from '../hooks/useNsfw';
+import {
+  combineServerPools,
+  fetchExtraServers,
+} from '../lib/extraServers';
 // Runtime SEO through the shared helper.
 import { SITE_URL, useSeo } from '../utils/seo';
 
@@ -1106,6 +1110,7 @@ const WatchInner: React.FC = () => {
     // a ref when title details arrive later, so the slow /servers fan-out
     // never waits on the detail request.
     let cancelled = false;
+    const extraAbort = new AbortController();
     // Episode changed → drop the previous episode's pools IMMEDIATELY so its
     // stale source URLs can never feed the new episode, and close the gate.
     if (lastServerFetchKeyRef.current !== serverEpKey) {
@@ -1125,8 +1130,6 @@ const WatchInner: React.FC = () => {
       // Ground-truth observations for lib/audioTracks: did each language's
       // pool actually return servers for this episode? The counts NEVER
       // invent rows — an unobserved language simply stays unknown.
-      let observedSub = false;
-      let observedDub = false;
       try {
         const ep = Number(currentEpisode.number);
         const id = Number(animeId);
@@ -1139,7 +1142,10 @@ const WatchInner: React.FC = () => {
           }).catch(() => null);
         }
 
-        // Fetch both language pools at once, independent of the selected
+        // Extra embed pools load in parallel but never gate the player:
+        // they are appended when they arrive.
+        const extrasPromise = fetchExtraServers(id, ep, extraAbort.signal);
+        // Backend language pools load together, independent of the selected
         // language. Switching Sub/Dub then needs no refetch and cannot cancel
         // the other pool mid-flight.
         const [subRaw, dubRaw] = await Promise.all([
@@ -1163,31 +1169,65 @@ const WatchInner: React.FC = () => {
           }),
         ]);
         if (cancelled) return;
-        if (Array.isArray(subRaw)) {
-          const clean = sanitizeServers(subRaw);
-          setServersSub(clean);
-          observedSub = clean.length > 0;
-        }
-        if (Array.isArray(dubRaw)) {
-          const clean = sanitizeServers(dubRaw);
-          setServersDub(clean);
-          observedDub = clean.length > 0;
-        }
+        const cleanSub = Array.isArray(subRaw)
+          ? sanitizeServers(subRaw)
+          : [];
+        const cleanDub = Array.isArray(dubRaw)
+          ? sanitizeServers(dubRaw)
+          : [];
+        setServersSub(cleanSub);
+        setServersDub(cleanDub);
         // Both languages settled → stamp the episode key; the gate may now
         // open (the auto-select effect below resolves the selection first).
         setPoolEpKey(serverEpKey);
         setServersSettled(true);
-        // Record what the pools actually proved for this episode — the
+        // Record what the backend pools proved for this episode — the
         // whole-anime counts on this page, the episode list and the cards
         // all read from this store.
-        if (animeId && currentEpisode.number) {
-          recordAudioTrackEpisode(
-            String(animeId),
-            Number(currentEpisode.number),
-            observedSub,
-            observedDub,
+        const recordTracks = (hasSub: boolean, hasDub: boolean) => {
+          if (animeId && currentEpisode.number) {
+            recordAudioTrackEpisode(
+              String(animeId),
+              Number(currentEpisode.number),
+              hasSub,
+              hasDub,
+            );
+          }
+        };
+        recordTracks(cleanSub.length > 0, cleanDub.length > 0);
+
+        // Append the extra embed pools once they settle. Sanitize them with
+        // the same browser-playable/expired-token rules as backend rows.
+        void extrasPromise.then((rawExtras) => {
+          if (cancelled) return;
+          const extras = {
+            sub: sanitizeServers(rawExtras.sub),
+            dub: sanitizeServers(rawExtras.dub),
+            xxikuDub: sanitizeServers(rawExtras.xxikuDub),
+          };
+          if (
+            extras.sub.length === 0 &&
+            extras.dub.length === 0 &&
+            extras.xxikuDub.length === 0
+          ) {
+            return;
+          }
+          setServersSub(
+            (prev) =>
+              combineServerPools(prev, [], {
+                sub: extras.sub,
+                dub: [],
+                xxikuDub: [],
+              }).sub,
           );
-        }
+          setServersDub(
+            (prev) => combineServerPools([], prev, extras).dub,
+          );
+          recordTracks(
+            cleanSub.length > 0 || extras.sub.length > 0,
+            cleanDub.length > 0 || extras.dub.length > 0,
+          );
+        });
       } catch (error) {
         console.error('Error fetching Zen servers:', error);
       }
@@ -1195,6 +1235,7 @@ const WatchInner: React.FC = () => {
     loadServers();
     return () => {
       cancelled = true;
+      extraAbort.abort();
     };
     // `serverRetry` re-runs the fetch on a manual re-check (empty pools for a
     // fresh release) — the key guard above keeps the pools, it just refetches.
