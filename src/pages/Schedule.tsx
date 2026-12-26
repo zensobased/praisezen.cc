@@ -12,11 +12,14 @@ import { FiChevronRight } from 'react-icons/fi';
 import { IoCalendarOutline, IoListOutline } from 'react-icons/io5';
 import { fetchAiringDay, type AiringEntry } from '../index';
 import { useNsfw, filterAdult } from '../hooks/useNsfw';
-import { useEdgeFade } from '../hooks/useEdgeFade';
-import { edgeFadeCss } from '../components/shared/edgeFade';
+import { AudioSwitch, type LatestFilter } from '../components/Home/HomeTabs';
+import {
+  ensureTrackCounts,
+  getTrackCounts,
+  useTrackCounts,
+} from '../lib/audioTracks';
 import { infoPathFor } from '../utils/animePaths';
 import { resolveDisplayTitle } from '../lib/displayLanguage';
-import PageHero from '../components/shared/PageHero';
 import { useSeo, breadcrumbLd } from '../utils/seo';
 
 /* ============================================================
@@ -41,20 +44,6 @@ const PageWrapper = styled.div`
   margin: 0 auto;
 `;
 
-// Visually-hidden heading, consistent `.vh`.
-const VisuallyHiddenH1 = styled.h1`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-`;
-
 /* -------------------------------------------------------- page header --- */
 
 const PageHeader = styled.div`
@@ -65,13 +54,6 @@ const PageHeader = styled.div`
   justify-content: flex-end;
   margin-top: -0.75rem;
   padding-top: 0;
-`;
-
-const HeaderControls = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
 `;
 
 /* Month navigation (calendar view): ‹ November 2025 › + Today. */
@@ -116,39 +98,6 @@ const NavButton = styled.button`
     cursor: default;
     opacity: 0.5;
     transform: none;
-  }
-`;
-
-/* Calendar / List segmented toggle — active side is the white block. */
-const ViewToggle = styled.div`
-  display: flex;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  background: var(--global-div);
-  border: 1px solid var(--global-border-color);
-  border-radius: var(--radius-pill);
-`;
-
-const ViewToggleButton = styled.button<{ $active: boolean }>`
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-  padding: 0.4rem 0.85rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  font-family: var(--app-font-family);
-  color: ${({ $active }) =>
-    $active ? 'var(--primary-accent-contrast)' : 'var(--global-text-muted)'};
-  cursor: pointer;
-  background: ${({ $active }) => ($active ? 'var(--global-text)' : 'transparent')};
-  border: none;
-  border-radius: var(--radius-pill);
-
-  @media (max-width: 500px) {
-    span {
-      /* icons only on tight screens */
-      display: none;
-    }
   }
 `;
 
@@ -273,141 +222,6 @@ const DayThumb = styled.img`
 `;
 
 /* --------------------------------------------------------- list view --- */
-/* (The classic day-strip + time-slot board — preserved.) */
-
-const QuickNav = styled.nav`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.7rem 0;
-  margin: 0;
-  border-bottom: 1px solid var(--line-soft);
-`;
-
-const QuickNavGroup = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  justify-content: center;
-`;
-
-const QuickNavButton = styled.button`
-  display: inline-flex;
-  gap: 0.4rem;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.15rem;
-  padding: 0 0.75rem;
-  font-size: 0.72rem;
-  font-weight: 620;
-  color: var(--global-text);
-  cursor: pointer;
-  white-space: nowrap;
-  background: transparent;
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      border-color: var(--global-text-muted);
-    }
-  }
-  &:active {
-    transform: scale(0.98);
-  }
-  &:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
-`;
-
-const DayStripScroll = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  align-items: stretch;
-  justify-content: center;
-  width: 100%;
-  overflow: auto hidden;
-  text-align: center;
-  scrollbar-width: none;
-
-  ${edgeFadeCss}
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-`;
-
-const DayStripWrapper = styled.div`
-  display: flex;
-  gap: 0.45rem;
-  align-items: center;
-  justify-content: center;
-  width: max-content;
-  min-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  user-select: none;
-
-  @media (max-width: 720px) {
-    justify-content: flex-start;
-  }
-`;
-
-const DayName = styled.button<{ $selected: boolean }>`
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  gap: 0.1rem;
-  align-items: center;
-  justify-content: center;
-  min-width: 3.9rem;
-  min-height: 3.2rem;
-  padding: 0.4rem 0.65rem;
-  font-family: var(--app-font-family);
-  color: ${({ $selected }) =>
-    $selected ? 'var(--primary-accent-contrast)' : 'var(--global-text-muted)'};
-  cursor: pointer;
-  background: ${({ $selected }) =>
-    $selected ? 'var(--global-text)' : 'var(--surface-1)'};
-  border: 1px solid
-    ${({ $selected }) => ($selected ? 'var(--global-text)' : 'var(--line-soft)')};
-  border-radius: 0.8rem;
-  transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    border-color 160ms ease,
-    transform 160ms ease;
-
-  span {
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  b {
-    font-size: 1rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: ${({ $selected }) =>
-        $selected ? 'var(--primary-accent-contrast)' : 'var(--global-text)'};
-      border-color: var(--line-strong);
-    }
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-`;
-
 /* ------------------------------------------------------ airing slots --- */
 
 const AiringContainer = styled.div`
@@ -581,10 +395,17 @@ const SlotWrapper = styled.div`
   }
 `;
 
-const ScheduleSlotCard = ({ entry, index = 0 }: { entry: AiringEntry; index?: number }) => {
+const ScheduleSlotCard = ({
+  entry,
+  index = 0,
+}: {
+  entry: AiringEntry;
+  index?: number;
+}) => {
   const anime = entry.anime;
   const id = String(anime?.id ?? '');
   const title = anime?.title;
+  const tracks = useTrackCounts(id);
   const hoverStyle =
     anime?.color && anime.color !== '#999999'
       ? ({
@@ -602,7 +423,7 @@ const ScheduleSlotCard = ({ entry, index = 0 }: { entry: AiringEntry; index?: nu
     <SlotWrapper>
       <SlotInfoLink to={to}>
         <SlotCardContainer
-          className='animFadeIn'
+          className='animFadeIn scheduleSlotCard'
           style={
             {
               ...hoverStyle,
@@ -612,15 +433,27 @@ const ScheduleSlotCard = ({ entry, index = 0 }: { entry: AiringEntry; index?: nu
             } as CSSProperties
           }
         >
-          <SlotThumb>
+          <SlotThumb className='scheduleSlotThumb'>
             {anime?.image ? (
-              <SlotThumbImg src={anime.image} alt={resolveDisplayTitle(title)} />
+              <SlotThumbImg
+                src={anime.image}
+                alt={resolveDisplayTitle(title)}
+              />
             ) : null}
           </SlotThumb>
-          <SlotDetails>
-            <span className='scheduleEpisodeLabel'>Episode {entry.episode}</span>
-            <SlotTitle title={tooltip}>{displayTitle}</SlotTitle>
+          <SlotDetails className='slotSummary'>
+            <span className='scheduleEpisodeLabel'>
+              Episode {entry.episode}
+              {tracks && tracks.sub >= entry.episode && <small>Sub</small>}
+              {tracks && tracks.dub >= entry.episode && <small>Dub</small>}
+            </span>
+            <SlotTitle className='scheduleSlotTitle' title={tooltip}>
+              {displayTitle}
+            </SlotTitle>
           </SlotDetails>
+          <span className='slotState'>
+            {entry.airingAt * 1000 <= Date.now() ? 'Aired' : 'Upcoming'}
+          </span>
         </SlotCardContainer>
       </SlotInfoLink>
     </SlotWrapper>
@@ -665,7 +498,7 @@ const SkeletonCell = styled.div`
 
 const SkeletonCardFlex = styled.div`
   flex: 1;
-  min-width: 20rem;
+  min-width: min(20rem, 100%);
   max-width: 50%;
   /* Gated + transform-based: no layout animation, no phantom hover on touch. */
   @media (hover: hover) and (pointer: fine) {
@@ -686,8 +519,13 @@ const SkeletonCardFlex = styled.div`
 const SkeletonSurface = styled.div`
   position: relative;
   display: flex;
-  gap: 0.5rem;
-  min-height: 4.5rem;
+  gap: 14px;
+  padding: 10px;
+  align-items: center;
+  min-height: 102px;
+  @media (max-width: 799px) {
+    min-height: 81px;
+  }
   overflow: hidden;
   background-color: var(--global-div);
   border-radius: var(--radius-md);
@@ -860,15 +698,6 @@ const timeLabelToDate = (label: string, day: Date): Date => {
   return date;
 };
 
-// Schedule renders 5 fake time slots while loading.
-const generateFakeTimes = (count: number): string[] =>
-  Array.from({ length: count }, () => {
-    const hour = Math.floor(Math.random() * 12) + 1;
-    const minute = Math.floor(Math.random() * 60);
-    const meridiem = Math.random() < 0.5 ? 'AM' : 'PM';
-    return `${hour}:${String(minute).padStart(2, '0')} ${meridiem}`;
-  });
-
 // The `--schedule-airing-color` custom property is set per slot (inline).
 const airingColorVar = (value: string): CSSProperties =>
   ({ '--schedule-airing-color': value }) as CSSProperties;
@@ -933,18 +762,10 @@ const Schedule = () => {
   const [error, setError] = useState<string | null>(null);
   const [toastVisible, setToastVisible] = useState(false);
   const [now, setNow] = useState(() => new Date());
-  const [fakeTimes, setFakeTimes] = useState<string[]>([]);
 
   const fetchSeq = useRef(0);
-  const dayRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const touchActiveRef = useRef(false);
-  const dayStripRef = useRef<HTMLDivElement | null>(null);
-
-  // Edge-fade scroll affordance (useEdgeFade + edgeFadeCss) for the
-  // hidden-scrollbar day strip.
-  const dayStripFade = useEdgeFade(dayStripRef);
-
   // NSFW gate: Hentai-genre titles are dropped
   // from the visible schedule while NSFW is off; flips live with the setting.
   const { nsfwEnabled } = useNsfw();
@@ -1013,11 +834,14 @@ const Schedule = () => {
     todayMidnight.setHours(0, 0, 0, 0);
     const selectedMidnight = new Date(selectedDay);
     selectedMidnight.setHours(0, 0, 0, 0);
-    const timer = window.setTimeout(() => {
-      if (selectedMidnight.getTime() === todayMidnight.getTime()) {
-        setSelectedDay(new Date());
-      }
-    }, Math.max(0, msUntilMidnight + 50));
+    const timer = window.setTimeout(
+      () => {
+        if (selectedMidnight.getTime() === todayMidnight.getTime()) {
+          setSelectedDay(new Date());
+        }
+      },
+      Math.max(0, msUntilMidnight + 50),
+    );
     return () => window.clearTimeout(timer);
   }, [selectedDay]);
 
@@ -1084,7 +908,7 @@ const Schedule = () => {
   /* --- week fetch (list view — unchanged behavior) --- */
   const weekStartOf = (day: Date): Date => {
     const start = new Date(day);
-    start.setDate(start.getDate() - start.getDay());
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
     start.setHours(0, 0, 0, 0);
     return start;
   };
@@ -1096,7 +920,9 @@ const Schedule = () => {
     const seq = ++fetchSeq.current;
     const start = weekStartOf(selectedDay);
     const startSec = Math.floor(start.getTime() / 1000);
-    const endSec = startSec + 604800;
+    const end = new Date(start);
+    end.setDate(start.getDate() + 7);
+    const endSec = Math.floor(end.getTime() / 1000);
     setLoading(true);
     (async () => {
       try {
@@ -1143,12 +969,17 @@ const Schedule = () => {
   const allowedAnimeIds = useMemo(() => {
     const entries =
       view === 'calendar'
-        ? (monthData?.key === monthKey ? monthData.entries : [])
-        : (weekData?.key === weekKey ? weekData.entries : []);
+        ? monthData?.key === monthKey
+          ? monthData.entries
+          : []
+        : weekData?.key === weekKey
+          ? weekData.entries
+          : [];
     return new Set(
-      filterAdult(entries.map((entry) => entry.anime), nsfwEnabled).map(
-        (anime) => anime?.id,
-      ),
+      filterAdult(
+        entries.map((entry) => entry.anime),
+        nsfwEnabled,
+      ).map((anime) => anime?.id),
     );
   }, [view, monthData, monthKey, weekData, weekKey, nsfwEnabled]);
 
@@ -1185,25 +1016,46 @@ const Schedule = () => {
     [entriesByDay, selectedDay],
   );
 
-  // Loading/error only show the skeleton while the day has no entries.
-  const showSkeleton = error
-    ? dayEntries.length === 0
-    : (!weekReady || loading) && dayEntries.length === 0;
-
+  const [audioFilter, setAudioFilter] = useState<LatestFilter>('all');
+  const [checkedDay, setCheckedDay] = useState<AiringEntry[] | null>(null);
   useEffect(() => {
-    if (view === 'list' && showSkeleton && fakeTimes.length === 0) {
-      setFakeTimes(generateFakeTimes(5));
-    }
-  }, [view, showSkeleton, fakeTimes.length]);
+    if (view !== 'list' || !dayEntries.length) return;
+    let cancelled = false;
+    const aired = dayEntries.filter(
+      (entry) => entry.airingAt * 1000 <= Date.now(),
+    );
+    Promise.all(
+      aired.map((entry) => ensureTrackCounts(String(entry.anime.id))),
+    ).then(() => {
+      if (!cancelled) setCheckedDay(dayEntries);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [dayEntries, view]);
+  const checkingAudio =
+    audioFilter !== 'all' && dayEntries.length > 0 && checkedDay !== dayEntries;
+  const visibleEntries = useMemo(() => {
+    if (audioFilter === 'all') return dayEntries;
+    if (checkingAudio) return [];
+    return dayEntries.filter(
+      (entry) =>
+        (getTrackCounts(String(entry.anime.id))?.[audioFilter] ?? 0) >=
+        entry.episode,
+    );
+  }, [audioFilter, dayEntries, checkingAudio]);
 
-  // Group entries by floored hour, e.g. "07:00 PM".
+  // Loading/error only show the skeleton while the day has no entries.
+  const showSkeleton =
+    checkingAudio ||
+    (!error && (!weekReady || loading) && dayEntries.length === 0);
+
+  // Keep each broadcast at its actual local time.
   const grouped = useMemo(() => {
     const map: Record<string, AiringEntry[]> = {};
-    for (const entry of dayEntries) {
+    for (const entry of visibleEntries) {
       const date = new Date(entry.airingAt * 1000);
-      const floored = new Date(date);
-      floored.setMinutes(0, 0, 0);
-      const key = floored.toLocaleTimeString([], {
+      const key = date.toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
       });
@@ -1211,7 +1063,7 @@ const Schedule = () => {
       map[key].push(entry);
     }
     return map;
-  }, [dayEntries]);
+  }, [visibleEntries]);
 
   const sortedTimes = useMemo(
     () => sortTimeLabels(Object.keys(grouped)),
@@ -1227,52 +1079,6 @@ const Schedule = () => {
         : timeLabelToDate(label, selectedDay);
     return time <= now ? 'var(--primary-accent)' : 'var(--global-text-muted)';
   };
-
-  // Quick-nav targets are computed relative to *today*.
-  const nav = useMemo(() => {
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const dow = today.getDay();
-    const nextWeekend = new Date(today);
-    const toSaturday = (6 - dow + 7) % 7;
-    const isWeekend = dow === 6 || dow === 0;
-    nextWeekend.setDate(
-      nextWeekend.getDate() + toSaturday + (isWeekend ? 7 : 0),
-    );
-    const prevWeek = new Date(today);
-    const mondayIndex = (dow + 6) % 7;
-    prevWeek.setDate(prevWeek.getDate() - mondayIndex - 7);
-    const selectedStr = selectedDay.toDateString();
-    return {
-      nextWeekend,
-      isYesterday: selectedStr === yesterday.toDateString(),
-      isToday: selectedStr === today.toDateString(),
-      isTomorrow: selectedStr === tomorrow.toDateString(),
-      isNextWeekend: selectedStr === nextWeekend.toDateString(),
-      isPreviousWeek: selectedStr === prevWeek.toDateString(),
-    };
-  }, [selectedDay]);
-
-  const goYesterday = () => {
-    const day = new Date();
-    day.setDate(day.getDate() - 1);
-    selectDay(day);
-  };
-  const goTomorrow = () => {
-    const day = new Date();
-    day.setDate(day.getDate() + 1);
-    selectDay(day);
-  };
-  const goPreviousWeek = () => {
-    const day = new Date();
-    const mondayIndex = (day.getDay() + 6) % 7;
-    day.setDate(day.getDate() - mondayIndex - 7);
-    selectDay(day);
-  };
-  const goNextWeekend = () => selectDay(new Date(nav.nextWeekend));
 
   const changeDay = (delta: number) => {
     const day = new Date(selectedDay);
@@ -1320,31 +1126,15 @@ const Schedule = () => {
     }
   };
 
-  // Sunday-based week containing the selected day.
+  // Monday-based week containing the selected day.
   const weekDays = useMemo(() => {
-    const start = new Date(selectedDay);
-    start.setDate(start.getDate() - start.getDay());
-    start.setHours(0, 0, 0, 0);
+    const start = weekStartOf(selectedDay);
     return Array.from({ length: 7 }, (_, index) => {
       const day = new Date(start);
       day.setDate(day.getDate() + index);
       return day;
     });
   }, [selectedDay]);
-
-  // Keep the selected day visible in the strip (scroll into view, centered).
-  useEffect(() => {
-    if (view !== 'list') return;
-    const index = weekDays.findIndex(
-      (day) => day.toDateString() === selectedDay.toDateString(),
-    );
-    const element = dayRefs.current[index];
-    element?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'center',
-    });
-  }, [weekDays, selectedDay, view]);
 
   const todayString = new Date().toDateString();
   const selectedString = selectedDay.toDateString();
@@ -1353,16 +1143,13 @@ const Schedule = () => {
 
   // Detail panel below the grid shows the selected day's time-slot list —
   // same card language as the list view.
-  const detailEntries =
-    view === 'calendar' ? calendarDayEntries : dayEntries;
+  const detailEntries = view === 'calendar' ? calendarDayEntries : dayEntries;
   const detailGrouped = useMemo(() => {
     if (view !== 'calendar') return null; // list view has its own grouping
     const map: Record<string, AiringEntry[]> = {};
     for (const entry of detailEntries) {
       const date = new Date(entry.airingAt * 1000);
-      const floored = new Date(date);
-      floored.setMinutes(0, 0, 0);
-      const key = floored.toLocaleTimeString([], {
+      const key = date.toLocaleTimeString([], {
         hour: '2-digit',
         minute: '2-digit',
       });
@@ -1377,76 +1164,79 @@ const Schedule = () => {
   );
 
   return (
-    <PageWrapper className='animFadeIn'>
-      <VisuallyHiddenH1>Anime Airing Schedule</VisuallyHiddenH1>
-
-      <PageHero
-        title='Airing Schedule'
-        sub='This week’s episodes, sorted by the hour they land. Pick a day, then a time.'
-      />
-
-      <PageHeader style={{ display: 'none' }}>
-        <HeaderControls>
-          {view === 'calendar' && (
-            <MonthNav aria-label='Month navigation'>
-              <NavButton
-                onClick={() => changeMonth(-1)}
-                aria-label='Previous month'
-                title='Previous month'
-              >
-                ‹
-              </NavButton>
-              <MonthLabel aria-live='polite'>
-                {viewMonth.toLocaleDateString('en-US', {
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </MonthLabel>
-              <NavButton
-                onClick={() => changeMonth(1)}
-                aria-label='Next month'
-                title='Next month'
-              >
-                ›
-              </NavButton>
-              <NavButton
-                onClick={() => {
-                  setViewMonth(monthStartOf(new Date()));
-                  selectDay(new Date());
-                }}
-                aria-label='Jump to today'
-                title='Today'
-              >
-                Today
-              </NavButton>
-            </MonthNav>
-          )}
-          <ViewToggle role='group' aria-label='Schedule view'>
-            <ViewToggleButton
-              $active={view === 'calendar'}
-              onClick={() => switchView('calendar')}
-              aria-pressed={view === 'calendar'}
+    <PageWrapper className='animFadeIn schedulePage'>
+      <PageHeader className='scheduleHeader'>
+        <h1 className='pageHeroTitle'>Schedule</h1>
+        <button
+          type='button'
+          className='switchCalendar glass'
+          onClick={() => switchView(view === 'calendar' ? 'list' : 'calendar')}
+          aria-label={view === 'calendar' ? 'Show list' : 'Show calendar'}
+          title={view === 'calendar' ? 'Show list' : 'Show calendar'}
+        >
+          {view === 'calendar' ? <IoListOutline /> : <IoCalendarOutline />}
+        </button>
+        {view === 'list' && (
+          <div className='episodeControls'>
+            <AudioSwitch
+              activeTab={audioFilter}
+              onTabChange={setAudioFilter}
+              label='Schedule audio'
+            />
+          </div>
+        )}
+        {view === 'calendar' && (
+          <MonthNav className='scheduleMonthNav' aria-label='Month navigation'>
+            <NavButton
+              className='scheduleNavBtn'
+              onClick={() => changeMonth(-1)}
+              aria-label='Previous month'
+              title='Previous month'
             >
-              <IoCalendarOutline aria-hidden='true' />
-              <span>Calendar</span>
-            </ViewToggleButton>
-            <ViewToggleButton
-              $active={view === 'list'}
-              onClick={() => switchView('list')}
-              aria-pressed={view === 'list'}
+              ‹
+            </NavButton>
+            <MonthLabel className='scheduleMonthLabel' aria-live='polite'>
+              {viewMonth.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric',
+              })}
+            </MonthLabel>
+            <NavButton
+              className='scheduleNavBtn'
+              onClick={() => changeMonth(1)}
+              aria-label='Next month'
+              title='Next month'
             >
-              <IoListOutline aria-hidden='true' />
-              <span>List</span>
-            </ViewToggleButton>
-          </ViewToggle>
-        </HeaderControls>
+              ›
+            </NavButton>
+            <NavButton
+              className='scheduleNavBtn scheduleTodayBtn'
+              onClick={() => {
+                setViewMonth(monthStartOf(new Date()));
+                selectDay(new Date());
+              }}
+              aria-label='Jump to today'
+              title='Today'
+            >
+              Today
+            </NavButton>
+          </MonthNav>
+        )}
       </PageHeader>
 
       {view === 'calendar' ? (
         <>
-          <CalendarGrid role='grid' aria-label='Monthly airing calendar'>
+          <CalendarGrid
+            className='scheduleCalendar'
+            role='grid'
+            aria-label='Monthly airing calendar'
+          >
             {WEEKDAYS.map((weekday) => (
-              <WeekdayHeader key={weekday} role='columnheader'>
+              <WeekdayHeader
+                className='scheduleWeekday'
+                key={weekday}
+                role='columnheader'
+              >
                 {weekday}
               </WeekdayHeader>
             ))}
@@ -1470,6 +1260,7 @@ const Schedule = () => {
                   );
                   return (
                     <DayCell
+                      className='scheduleDay'
                       key={dayString}
                       role='gridcell'
                       $selected={selected}
@@ -1483,14 +1274,26 @@ const Schedule = () => {
                       })}${entries.length ? `, ${entries.length} episodes` : ''}${selected ? ', selected' : ''}`}
                       aria-pressed={selected}
                     >
-                      <DayNumber $isToday={isToday}>
+                      <DayNumber
+                        className='scheduleDayNum'
+                        data-today={isToday ? 'true' : undefined}
+                        $isToday={isToday}
+                      >
                         {day.getDate()}
                       </DayNumber>
-                      {overflow > 0 && <DayCount>+{overflow}</DayCount>}
+                      {overflow > 0 && (
+                        <DayCount className='scheduleDayCount'>
+                          +{overflow}
+                        </DayCount>
+                      )}
                       {thumbs.length > 0 && (
-                        <DayThumbs aria-hidden='true'>
+                        <DayThumbs
+                          className='scheduleDayThumbs'
+                          aria-hidden='true'
+                        >
                           {thumbs.map((src, thumbIndex) => (
                             <DayThumb
+                              className='scheduleDayThumb'
                               key={thumbIndex}
                               src={src}
                               alt=''
@@ -1506,7 +1309,10 @@ const Schedule = () => {
           </CalendarGrid>
 
           <section aria-label='Selected day airings'>
-            <SelectedDayHeading aria-live='polite'>
+            <SelectedDayHeading
+              className='scheduleSelectedHeading'
+              aria-live='polite'
+            >
               {selectedDay.toLocaleDateString('en-US', {
                 weekday: 'long',
                 month: 'long',
@@ -1524,7 +1330,7 @@ const Schedule = () => {
                 {detailTimes.map((label) => {
                   const color = slotColor(label);
                   return (
-                    <TimeSlot key={label}>
+                    <TimeSlot className='airingSlot' key={label}>
                       <AiringTime style={airingColorVar(color)}>
                         <FiChevronRight />
                         {label}
@@ -1546,151 +1352,153 @@ const Schedule = () => {
                 })}
               </AiringContainer>
             ) : (
-              <EmptyState>No anime airing on this day.</EmptyState>
+              <EmptyState>
+                {monthError
+                  ? 'Unable to load the calendar.'
+                  : 'No anime airing on this day.'}
+              </EmptyState>
             )}
           </section>
         </>
       ) : (
         <>
-          <QuickNav aria-label='Schedule navigation'>
-            <QuickNavGroup>
-              <QuickNavButton
-                onClick={goYesterday}
-                disabled={nav.isYesterday}
-                title='Yesterday'
-              >
-                Yesterday
-              </QuickNavButton>
-              <QuickNavButton
-                onClick={() => selectDay(new Date())}
-                disabled={nav.isToday}
-                title='Today'
-              >
-                Today
-              </QuickNavButton>
-              <QuickNavButton
-                onClick={goTomorrow}
-                disabled={nav.isTomorrow}
-                title='Tomorrow'
-              >
-                Tomorrow
-              </QuickNavButton>
-            </QuickNavGroup>
-            <QuickNavGroup>
-              <QuickNavButton
-                onClick={goPreviousWeek}
-                disabled={nav.isPreviousWeek}
-                title='Previous week (Monday)'
-              >
-                Previous week
-              </QuickNavButton>
-              <QuickNavButton
-                onClick={goNextWeekend}
-                disabled={nav.isNextWeekend}
-                title='Next weekend (Saturday)'
-              >
-                Next weekend
-              </QuickNavButton>
-            </QuickNavGroup>
-          </QuickNav>
-
-          <DayStripScroll ref={dayStripRef} data-fade={dayStripFade}>
-            <DayStripWrapper>
-              {weekDays.map((day, index) => {
-                const selected =
-                  day.toDateString() === selectedDay.toDateString();
-                return (
-                  <DayName
+          <div className='scheduleWeek'>
+            <div className='weekNav'>
+              <div className='weekRange'>
+                <button
+                  type='button'
+                  aria-label='Previous week'
+                  onClick={() => changeDay(-7)}
+                >
+                  <FiChevronRight style={{ transform: 'rotate(180deg)' }} />
+                </button>
+                <button
+                  type='button'
+                  title='Jump to today'
+                  onClick={() => selectDay(new Date())}
+                >
+                  {weekDays[0].toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}{' '}
+                  –{' '}
+                  {weekDays[6].toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </button>
+                <button
+                  type='button'
+                  aria-label='Next week'
+                  onClick={() => changeDay(7)}
+                >
+                  <FiChevronRight />
+                </button>
+              </div>
+              <div className='weekStrip' role='group' aria-label='Select a day'>
+                {weekDays.map((day) => (
+                  <button
                     key={day.toISOString()}
                     type='button'
-                    ref={(element) => {
-                      dayRefs.current[index] = element;
-                    }}
-                    $selected={selected}
                     onClick={() => selectDay(day)}
-                    aria-pressed={selected}
+                    aria-pressed={day.toDateString() === selectedString}
                     aria-label={day.toLocaleDateString('en-US', {
                       weekday: 'long',
                       month: 'long',
                       day: 'numeric',
                     })}
                   >
-                    <span>
+                    <span className='shortWeekday'>
                       {day.toLocaleDateString('en-US', { weekday: 'short' })}
                     </span>
+                    <span className='fullWeekday'>
+                      {day.toLocaleDateString('en-US', { weekday: 'long' })}
+                    </span>
                     <b>{day.getDate()}</b>
-                  </DayName>
-                );
-              })}
-            </DayStripWrapper>
-          </DayStripScroll>
-
-          <div className='railHeader' style={{ marginTop: '0.4rem' }}>
-            <SelectedDayHeading aria-live='polite'>
-              {selectedDay.toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </SelectedDayHeading>
-            <span className='scheduleCount'>
-              {Object.values(grouped).flat().length} episode
-              {Object.values(grouped).flat().length === 1 ? '' : 's'}
-            </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className='airingDay'>
+              <div className='scheduleDayBar'>
+                <SelectedDayHeading aria-live='polite'>
+                  {selectedString === todayString
+                    ? 'Today'
+                    : selectedDay.toLocaleDateString('en-US', {
+                        weekday: 'long',
+                      })}
+                </SelectedDayHeading>
+                <span>
+                  {selectedDay.toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                </span>
+                <span>Local time</span>
+              </div>
+              <AiringContainer
+                aria-busy={showSkeleton}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+              >
+                {showSkeleton ? (
+                  Array.from({ length: 5 }, (_, index) => (
+                    <TimeSlot
+                      className='airingSlot'
+                      key={index}
+                      aria-hidden='true'
+                    >
+                      <AiringTime>
+                        <span className='pendingTime' />
+                      </AiringTime>
+                      <EntriesContainer>
+                        <VerticalLine
+                          style={airingColorVar('var(--global-text-muted)')}
+                        />
+                        <CardsContainer>
+                          <ScheduleSkeletonCard />
+                        </CardsContainer>
+                      </EntriesContainer>
+                    </TimeSlot>
+                  ))
+                ) : sortedTimes.length > 0 ? (
+                  sortedTimes.map((label) => {
+                    const color = slotColor(label);
+                    return (
+                      <TimeSlot className='airingSlot' key={label}>
+                        <AiringTime style={airingColorVar(color)}>
+                          <FiChevronRight />
+                          {label}
+                        </AiringTime>
+                        <EntriesContainer>
+                          <VerticalLine style={airingColorVar(color)} />
+                          <CardsContainer>
+                            {grouped[label].map((entry, entryIndex) => (
+                              <ScheduleSlotCard
+                                key={`${entry.anime.id}-${entry.episode}-${entry.airingAt}`}
+                                entry={entry}
+                                index={entryIndex}
+                              />
+                            ))}
+                          </CardsContainer>
+                        </EntriesContainer>
+                      </TimeSlot>
+                    );
+                  })
+                ) : (
+                  <EmptyState>
+                    {error ||
+                      (dayEntries.length && audioFilter !== 'all'
+                        ? 'No confirmed ' +
+                          (audioFilter === 'dub' ? 'dubbed' : 'subtitled') +
+                          ' episodes for this day.'
+                        : 'No anime airing on this day.')}
+                  </EmptyState>
+                )}
+              </AiringContainer>
+            </div>
           </div>
-
-          <AiringContainer
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            {showSkeleton ? (
-              fakeTimes.map((label, index) => (
-                <TimeSlot key={`${label}-${index}`}>
-                  <AiringTime style={airingColorVar('var(--global-text-muted)')}>
-                    <FiChevronRight />
-                    {label}
-                  </AiringTime>
-                  <EntriesContainer>
-                    <VerticalLine
-                      style={airingColorVar('var(--global-text-muted)')}
-                    />
-                    <CardsContainer>
-                      {Array.from({ length: 3 }).map((_, cardIndex) => (
-                        <ScheduleSkeletonCard key={cardIndex} />
-                      ))}
-                    </CardsContainer>
-                  </EntriesContainer>
-                </TimeSlot>
-              ))
-            ) : sortedTimes.length > 0 ? (
-              sortedTimes.map((label) => {
-                const color = slotColor(label);
-                return (
-                  <TimeSlot key={label}>
-                    <AiringTime style={airingColorVar(color)}>
-                      <FiChevronRight />
-                      {label}
-                    </AiringTime>
-                    <EntriesContainer>
-                      <VerticalLine style={airingColorVar(color)} />
-                      <CardsContainer>
-                        {grouped[label].map((entry, entryIndex) => (
-                          <ScheduleSlotCard
-                            key={`${entry.anime.id}-${entry.episode}-${entry.airingAt}`}
-                            entry={entry}
-                            index={entryIndex}
-                          />
-                        ))}
-                      </CardsContainer>
-                    </EntriesContainer>
-                  </TimeSlot>
-                );
-              })
-            ) : (
-              <EmptyState>No anime airing on this day.</EmptyState>
-            )}
-          </AiringContainer>
         </>
       )}
 

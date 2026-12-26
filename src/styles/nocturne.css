@@ -436,18 +436,6 @@ body {
   font-size: 1.13rem;
 }
 
-.navNotifDot {
-  position: absolute;
-  top: 0.38rem;
-  right: 0.38rem;
-  width: 0.48rem;
-  height: 0.48rem;
-  pointer-events: none;
-  background: var(--primary-accent);
-  border: 1.5px solid #070908;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--primary-accent-dk-tr);
-}
 
 .notifBadge {
   position: absolute;
@@ -498,48 +486,6 @@ body {
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
-}
-
-.menuAccount {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.65rem 0.7rem 0.75rem;
-  margin-bottom: 0.35rem;
-  border-bottom: 1px solid var(--line-soft);
-}
-
-.menuAccount img,
-.menuAccount .menuAvatar {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--surface-3);
-  color: var(--global-text-muted);
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-}
-
-.menuAccountText {
-  min-width: 0;
-}
-
-.menuAccountText strong {
-  display: block;
-  overflow: hidden;
-  color: var(--global-text);
-  font-size: 0.88rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.menuAccountText span {
-  display: block;
-  margin-top: 0.08rem;
-  color: var(--global-text-muted);
-  font-size: 0.72rem;
 }
 
 .menuItem {
@@ -2919,151 +2865,6 @@ button {
   }
 }
 
-/* ----------------------------------------------------------
-   PROFILE — identity card + editable form
-   ---------------------------------------------------------- */
-.profileIdentity {
-  display: flex;
-  align-items: center;
-  gap: 1.1rem;
-  width: 100%;
-}
-
-.profileIdentityCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-  min-width: 0;
-}
-
-.profileFormHint {
-  margin: -0.4rem 0 1.15rem;
-  color: var(--global-text-muted);
-  font-size: 0.82rem;
-  line-height: 1.55;
-}
-
-.profileAvatarRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.8rem 0.95rem;
-  margin-bottom: 1.15rem;
-  background: var(--global-div-tr);
-  border: 1px solid var(--line-soft);
-  border-radius: 0.9rem;
-}
-
-.profileAvatarRow img {
-  width: 3rem;
-  height: 3rem;
-  margin: 0;
-  object-fit: cover;
-  background: var(--global-div);
-  border: 2px solid var(--primary-accent);
-  border-radius: 50%;
-}
-
-.profileAvatarCopy {
-  display: flex;
-  flex: 1 1 9rem;
-  flex-direction: column;
-  gap: 0.12rem;
-  min-width: 0;
-}
-
-.profileAvatarCopy strong {
-  color: var(--global-text);
-  font-size: 0.86rem;
-  font-weight: 650;
-}
-
-.profileAvatarCopy span {
-  color: var(--global-text-muted);
-  font-size: 0.74rem;
-}
-
-.profileFormGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem 1rem;
-}
-
-.profileField {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.profileField--wide {
-  grid-column: 1 / -1;
-}
-
-.profileField > span {
-  color: var(--global-text-muted-strong);
-  font-size: 0.68rem;
-  font-weight: 750;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.profileField input,
-.profileField textarea {
-  width: 100%;
-  padding: 0.7rem 0.9rem;
-  color: var(--global-text);
-  font-family: var(--app-font-family);
-  font-size: 0.88rem;
-  line-height: 1.45;
-  resize: vertical;
-  background: var(--global-div-tr);
-  border: 1px solid var(--line-soft);
-  border-radius: 0.7rem;
-  outline: none;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease;
-}
-
-.profileField input:focus,
-.profileField textarea:focus {
-  background: var(--global-div);
-  border-color: var(--primary-accent);
-}
-
-.profileFormActions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 1.15rem;
-}
-
-.profileActionPrimary {
-  min-height: 2.75rem;
-  padding: 0 1.2rem;
-  text-decoration: none;
-}
-
-@media (max-width: 640px) {
-  .profileFormGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .profileIdentity {
-    gap: 0.85rem;
-  }
-}
-
-.profileIdentity img {
-  flex: 0 0 auto;
-  width: 6rem;
-  height: 6rem;
-  object-fit: cover;
-  background: var(--global-div);
-  border: 2px solid var(--primary-accent);
-  border-radius: 50%;
-}
-
 /* ── Random Anime entry point (nav + mobile header) ───────────────────── */
 .navLink.navRandom {
   font-family: var(--app-font-family);
@@ -3629,30 +3430,6 @@ body {
   display: none;
 }
 
-.navProfileButton {
-  overflow: hidden;
-  text-decoration: none;
-}
-
-.navAvatar {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-.navNotifDot {
-  position: absolute;
-  top: 0.28rem;
-  right: 0.28rem;
-  width: 0.42rem;
-  height: 0.42rem;
-  background: #f5f5f5;
-  border: 1.5px solid #0d0d0d;
-  border-radius: 50%;
-  box-shadow: none;
-}
 
 .settingsWrap {
   position: relative;

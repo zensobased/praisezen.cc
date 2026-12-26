@@ -1,3 +1,5 @@
+import PlaybackTools from '../components/Watch/PlaybackTools';
+import {picks} from '../lib/spotlight';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { FaBell, FaRedo, FaSpinner, FaStar } from 'react-icons/fa';
@@ -33,7 +35,6 @@ import { Episode } from '../index';
 import { showToast } from '../components/Toaster';
 // Immediate history upload after the first-playback record: a thin wrapper
 // over the 10s flush engine (guests no-op, idempotent diff-upsert).
-import { publishHistoryNow } from '../lib/sync';
 // Unreleased-title/episode fallback copy.
 import {
   UNRELEASED_ANIME_MESSAGE,
@@ -374,40 +375,7 @@ const NowPlayingActions = styled.div`
   align-items: center;
 `;
 
-const NowPlayingButton = styled.button`
-  display: inline-flex;
-  gap: 0.45rem;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 1.1rem;
-  font-size: 0.82rem;
-  font-weight: 600;
-  font-family: var(--app-font-family);
-  color: var(--global-text);
-  cursor: pointer;
-  background: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-pill);
-  white-space: nowrap;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
 
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      color: var(--global-text);
-      background-color: var(--global-button-hover-bg);
-      border-color: var(--global-text-muted);
-    }
-  }
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-`;
 
 const VideoPlayerContainer = styled.div`
   position: relative;
@@ -862,9 +830,7 @@ const WatchInner: React.FC = () => {
   }>();
   const navigate = useNavigate();
   const { search: routeSearch } = useLocation();
-  // reactive NSFW preference (shared per-account
-  // state via useNsfw, default OFF). Flipping it anywhere re-renders this
-  // page, so the gate below lifts/drops live without a reload.
+  // React to this device's content preference without reloading the page.
   const { nsfwEnabled } = useNsfw();
   const [selectedBackgroundImage, setSelectedBackgroundImage] =
     useState<string>('');
@@ -962,9 +928,11 @@ const WatchInner: React.FC = () => {
   // Hold the skeleton through two delayed retries before the panel.
   const [emptyPoolsAttempt, setEmptyPoolsAttempt] = useState(0);
   const [emptyPoolsWaiting, setEmptyPoolsWaiting] = useState(false);
+  const audio = new URLSearchParams(window.location.search).get('audio');
+  const requestedAudio = audio === 'sub' || audio === 'dub' ? audio : null;
   const [language, setLanguage] = useState(
     () =>
-      readStoredPref(getLanguageKey(animeId), legacyLanguageKey(animeId)) ||
+      requestedAudio || readStoredPref(getLanguageKey(animeId), legacyLanguageKey(animeId)) ||
       'sub',
   );
   // Auto language fallback: when pools settle for an episode and the
@@ -1463,9 +1431,7 @@ const WatchInner: React.FC = () => {
   // trigger used for history, and never on mere page load, so pages you
   // never play are never marked watched. The embed path fires it from the
   // first postMessage progress (t>0). Routes through updateWatchedEpisodes
-  // (the EpisodeList-style dual-write, `isHistoryPaused` gated), so the
-  // flushHistorySync sees the anime; `publishHistoryNow` then pushes the row
-  // immediately for signed-in users (guests no-op).
+  // which respects the local history pause setting.
   const playbackRecordedKeyRef = useRef('');
   const handlePlaybackStarted = () => {
     if (!animeId || !currentEpisode.id) return;
@@ -1473,9 +1439,6 @@ const WatchInner: React.FC = () => {
     if (playbackRecordedKeyRef.current === key) return; // once per episode
     playbackRecordedKeyRef.current = key;
     updateWatchedEpisodes(currentEpisode);
-    if (!isHistoryPaused()) {
-      void publishHistoryNow().catch(() => {});
-    }
   };
 
   // TODO UPDATES CURRENT EPISODE INFORMATION, UPDATES WATCHED EPISODES AND NAVIGATES TO NEW URL
@@ -1630,12 +1593,12 @@ const WatchInner: React.FC = () => {
         : storedSource,
     );
     setLanguage(
-      readStoredPref(
+      requestedAudio || readStoredPref(
         getLanguageKey(animeId || ''),
         legacyLanguageKey(animeId || ''),
       ) || defaultLanguage,
     );
-  }, [animeId]);
+  }, [animeId, requestedAudio]);
 
   // Persist the language preference to localStorage (current + legacy
   // keys). Skipped once after an automatic fallback flip (see above) so a
@@ -1822,7 +1785,7 @@ const WatchInner: React.FC = () => {
     // Watching or revive timestamps.
     const updateLastVisited = () => {
       if (isHistoryPaused()) return;
-      if (!animeInfo || !animeId) return; // TODO Ensure both animeInfo and animeId are available
+      if (!animeInfo?.title || !animeId) return;
 
       const lastVisited = localStorage.getItem(
         LOCAL_STORAGE_KEYS.LAST_ANIME_VISITED,
@@ -1873,6 +1836,7 @@ const WatchInner: React.FC = () => {
       // old `artwork[3].img` ALWAYS threw a TypeError here and took the
       // whole page down — guard every link of the chain.
       const bannerImage =
+        picks.find(a=>a.id===String(animeInfo.id))?.cover ||
         animeInfo.cover ||
         animeInfo.bannerImage ||
         animeInfo.artwork?.[3]?.img ||
@@ -2328,6 +2292,7 @@ const WatchInner: React.FC = () => {
         <EpisodeList
           animeId={animeId}
           episodes={episodes}
+          fallbackImage={animeInfo?.cover||animeInfo?.image}
           selectedEpisodeId={currentEpisode.id}
           seriesTotalEpisodes={
             animeInfo && Number(animeInfo.totalEpisodes) > 0
@@ -2341,7 +2306,7 @@ const WatchInner: React.FC = () => {
               handleEpisodeSelect(episode);
             }
           }}
-          /* Left rail: fill the sidebar's remaining height and scroll. */
+          /* Fill the sidebar's remaining height and scroll. */
           maxListHeight='100%'
         />
       )}
@@ -2351,7 +2316,7 @@ const WatchInner: React.FC = () => {
   // Now-playing control bar — title + EP position + prev/next.
   const nowPlayingEl =
     !showNoEpisodesMessage && !loading && episodes.length > 0 ? (
-      <NowPlayingBar>
+      <NowPlayingBar className='watchNowPlaying'>
         <NowPlayingInfo>
           {watchLogo && !watchLogoFailed ? (
             <img
@@ -2376,22 +2341,6 @@ const WatchInner: React.FC = () => {
           >
             Details
           </Link>
-          <NowPlayingButton
-            type='button'
-            onClick={onPrevEpisode}
-            disabled={currentEpisodeIndex <= 0}
-            aria-label='Previous episode'
-          >
-            ‹ Previous
-          </NowPlayingButton>
-          <NowPlayingButton
-            type='button'
-            onClick={onNextEpisode}
-            disabled={currentEpisodeIndex >= episodes.length - 1}
-            aria-label='Next episode'
-          >
-            Next ›
-          </NowPlayingButton>
         </NowPlayingActions>
       </NowPlayingBar>
     ) : null;
@@ -2583,7 +2532,9 @@ const WatchInner: React.FC = () => {
   );
 
   return (
-    <WatchContainer className={lightsOn ? 'dimmed-background' : undefined}>
+    <WatchContainer
+      className={`watchContainer${lightsOn ? ' dimmed-background' : ''}`}
+    >
       <LightsGlobalStyle />
       {lightsOn && (
         <div
@@ -2697,8 +2648,6 @@ const WatchInner: React.FC = () => {
           <GoToHomePageButton />
         </NoEpsFoundDiv>
       ) : (
-        // Two-column watch shell: episode panel on the LEFT, player and
-        // title information on the RIGHT. Stacks on narrow screens.
         <div className='watchShell'>
           {!showNoEpisodesMessage && (
             <aside
@@ -2743,9 +2692,10 @@ const WatchInner: React.FC = () => {
               <WatchWrapper data-theater-mode={theaterMode ? 'true' : 'false'}>
                 {!showNoEpisodesMessage && playerEl}
               </WatchWrapper>
-              {!showNoEpisodesMessage && nowPlayingEl}
+              {!showNoEpisodesMessage&&<PlaybackTools prev={onPrevEpisode} next={onNextEpisode} toggleLights={toggleLights} lights={lightsOn} hasPrev={currentEpisodeIndex>0} hasNext={currentEpisodeIndex>=0&&currentEpisodeIndex<episodes.length-1}/>}
             </div>
             <div className='watchBelow'>
+            {nowPlayingEl}
             <DataWrapper>
               <SourceAndData $videoPlayerWidth={videoPlayerWidth}>
                 {mediaSourceEl}
@@ -2785,13 +2735,13 @@ const WatchInner: React.FC = () => {
                 </aside>
               )}
             </DataWrapper>
-            {animeInfo && (
-              <div className='watchRelated'>
-                <AnimeDataList animeData={animeInfo} />
-              </div>
-            )}
             </div>
           </div>
+          {animeInfo && (
+            <div className='watchRelated'>
+              <AnimeDataList animeData={animeInfo} />
+            </div>
+          )}
         </div>
       )}
     </WatchContainer>

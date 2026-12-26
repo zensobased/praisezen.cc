@@ -25,7 +25,6 @@ AniList, TMDB, any studio, or any streaming service.
 - Privacy: https://praisezen.cc/privacy
 - Cookies & browser storage: https://praisezen.cc/cookies
 - License (AGPL-3.0): https://praisezen.cc/license
-- Community guidelines: https://praisezen.cc/community-guidelines
 - Full machine-readable summary of every page: https://praisezen.cc/llms-full.txt
 
 ## Content facts

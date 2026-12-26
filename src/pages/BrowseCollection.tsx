@@ -255,7 +255,10 @@ const BrowseCollection = ({ mode }: BrowseCollectionProps) => {
 
       <main className='collectionGrid'>
         <div className='collectionBar'>
-          <h2>{sortMode === 'top' ? `Top rated ${pageTitle.toLowerCase()}` : `All ${pageTitle.toLowerCase()}`}</h2>
+          <div className='collectionBarTitle'>
+            <p className='zenKicker'>{isMovies ? 'Feature films' : 'Series collection'}</p>
+            <h2>{sortMode === 'top' ? `Top rated ${pageTitle.toLowerCase()}` : `All ${pageTitle.toLowerCase()}`}</h2>
+          </div>
           <div className='collectionFilters' role='group' aria-label='Sort results'>
             {(Object.keys(SORTS) as SortMode[]).map((key) => (
               <button

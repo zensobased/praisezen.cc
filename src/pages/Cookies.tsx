@@ -5,7 +5,7 @@ import LegalPage from '../components/LegalPage';
 
 const sections = [
   { id: 'summary', label: 'At a glance' },
-  { id: 'cookie', label: 'The cookie we set' },
+  { id: 'cookie', label: 'Cookies we set' },
   { id: 'storage', label: 'Browser storage' },
   { id: 'third-party', label: 'Third-party services' },
   { id: 'no-tracking', label: 'No ads, no tracking' },
@@ -27,15 +27,13 @@ const Cookies = () => {
       title='Cookie Policy'
       eyebrow='Cookies & browser storage'
       revision='December 13, 2026'
-      intro='This page lists what Zen itself stores in your browser, why it is there, and how long it stays. In short: Zen sets a single cookie, it only remembers your player settings, and nothing on the site advertises to you or follows you around the web.'
+      intro='This page lists what Zen itself stores in your browser, why it is there, and how long it stays.'
       sections={sections}
     >
       <h2 id='summary'>1. At a glance</h2>
       <ul>
         <li>
-          <strong>One cookie, and it is necessary.</strong> Zen’s own code
-          sets a single cookie. It remembers player settings such as volume and
-          playback speed.
+          <strong>One player cookie</strong> remembers playback preferences such as volume and speed.
         </li>
         <li>
           <strong>The rest is browser storage, not cookies.</strong> Watch
@@ -54,7 +52,7 @@ const Cookies = () => {
         </li>
       </ul>
 
-      <h2 id='cookie'>2. The cookie Zen sets</h2>
+      <h2 id='cookie'>2. Cookies Zen sets</h2>
       <ul>
         <li>
           <strong>Name:</strong> <code>aniraku-player-preferences-v1</code>
@@ -79,8 +77,7 @@ const Cookies = () => {
         </li>
       </ul>
       <p>
-        It is set only once you use the player. Browsing, searching and reading
-        about a title set no cookie at all.
+        The player sets this cookie when you use it.
       </p>
 
       <h2 id='storage'>3. Browser storage</h2>

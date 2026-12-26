@@ -4,7 +4,6 @@ import {
   Route,
   Navigate,
   useLocation,
-  useNavigate,
 } from 'react-router-dom';
 import { Suspense, useEffect } from 'react';
 import { lazyRetry as lazy } from './utils/lazyRetry';
@@ -21,11 +20,17 @@ import { initDevtoolsTaunt } from './lib/devtoolsTaunt';
 import { Toaster } from './components/Toaster';
 // Floating episode-download pills (progress + cancel, bottom-left).
 import DownloadStack from './components/DownloadStack';
-import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
-// Bottom navigation, mounted next to the Navbar in the router tree.
-// Route-based hide rules live inside the component.
-import BottomNav from './components/Navigation/BottomNav';
+import { SiteFooter } from './components/Navigation/Navbar';
 import './components/global-chrome.css';
+import './styles/zen.css';
+import './styles/miruro-glass.css';
+import './styles/miruro-mobile.css';
+import './styles/site.css';
+import './styles/navigation.css';
+import './styles/catalog.css';
+import './styles/pages.css';
+import './styles/explore.css';
+import './styles/playback.css';
 // Global crash boundary (wraps everything below the nav so a caught crash
 // still leaves the navbar alive for the resetKey route change), the AniList
 // outage banner, and the rich 404 used on the catch-all route.
@@ -33,15 +38,15 @@ import { AppErrorBoundary } from './components/ErrorBoundary';
 import { AniListStatusBanner } from './components/AniListStatusBanner';
 import NotFound from './pages/NotFound';
 
-// Heavy routes split out of the initial bundle: each page (and its
-// page-only dependency subtrees — Watch's player, Info's sections,
-// Profile's library) loads on first navigation instead of upfront.
+// Pages load on demand.
 // Direct page-module imports (NOT the index barrel) keep the barrel's
 // re-export graph from collapsing the splits back into one chunk.
 const Home = lazy(() => import('./pages/Home'));
 const Search = lazy(() => import('./pages/Search'));
+const Discover = lazy(() => import('./pages/Discover'));
 const Trending = lazy(() => import('./pages/Trending'));
 const Schedule = lazy(() => import('./pages/Schedule'));
+const Watchlist = lazy(() => import('./pages/Watchlist'));
 const History = lazy(() => import('./pages/History'));
 const Info = lazy(() => import('./pages/Info'));
 const Watch = lazy(() => import('./pages/Watch'));
@@ -55,7 +60,6 @@ const SettingsPage = lazy(() => import('./pages/Settings'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const License = lazy(() => import('./pages/License'));
-const CommunityGuidelines = lazy(() => import('./pages/CommunityGuidelines'));
 const Cookies = lazy(() => import('./pages/Cookies'));
 const Faq = lazy(() => import('./pages/Faq'));
 
@@ -121,13 +125,11 @@ function App() {
                   under the navbar (in flow, so the fixed header keeps
                   painting over it while scrolling). */}
               <AniListStatusBanner />
-              <BottomNav />
               {/* Global crash boundary (Aniraku App.jsx ErrorBoundary port):
                   wraps everything below the nav — Navbar/BottomNav stay
                   outside so navigation remains possible and the pathname
                   resetKey can clear a caught crash without a reload. */}
               <AppErrorBoundary>
-              <GlobalShortcutsBridge />
               <ShortcutsPopup />
               <ScrollToTop />
               <TrackPageViews />
@@ -137,7 +139,7 @@ function App() {
                   <Route path='/' element={<Home />} />
                   <Route path='/movies' element={<BrowseCollection mode='movies' />} />
                   <Route path='/series' element={<BrowseCollection mode='series' />} />
-                  <Route path='/lists' element={<Navigate to='/' replace />} />
+                  <Route path='/lists' element={<Watchlist />} />
                   <Route path='/shorts' element={<Navigate to='/' replace />} />
                   <Route path='/settings' element={<SettingsPage />} />
                   <Route path='/calendar' element={<Navigate to='/schedule' replace />} />
@@ -176,32 +178,13 @@ function App() {
                     path='/watch/:animeId/:animeTitle/:episodeNumber/*'
                     element={<Navigate to='..' replace />}
                   />
-                  {/* Accounts are removed. Old profile/auth links land on
-                      useful local pages instead of dead screens. */}
-                  <Route path='/profile' element={<Navigate to='/' replace />} />
-                  <Route
-                    path='/profile/settings'
-                    element={<Navigate to='/settings' replace />}
-                  />
-                  <Route path='/signup' element={<Navigate to='/' replace />} />
-                  <Route path='/sync/callback' element={<Navigate to='/' replace />} />
-                  <Route path='/login' element={<Navigate to='/' replace />} />
-                  <Route
-                    path='/auth/forgot-password'
-                    element={<Navigate to='/' replace />}
-                  />
-                  <Route path='/auth/new-password' element={<Navigate to='/' replace />} />
-                  <Route path='/auth/confirm' element={<Navigate to='/' replace />} />
-                  {/* Wave A legal routes */}
+                  <Route path='/discover' element={<Discover />} />
+                  {/* Legal pages */}
                   <Route path='/privacy' element={<Privacy />} />
                   <Route path='/terms' element={<Terms />} />
                   <Route path='/dmca' element={<Navigate to='/' replace />} />
                   <Route path='/license' element={<License />} />
                   <Route path='/cookies' element={<Cookies />} />
-                  <Route
-                    path='/community-guidelines'
-                    element={<CommunityGuidelines />}
-                  />
                   <Route path='/about' element={<Navigate to='/' replace />} />
                   <Route path='/faq' element={<Faq />} />
                   {/* Catch-all — the historically "frozen" single `*` route
@@ -213,6 +196,7 @@ function App() {
               </Suspense>
               </div>
               {/* sonner-compatible toast host (live `ty` config baked in) */}
+              <SiteFooter />
               <Toaster />
               {/* in-flight episode downloads: progress pills, bottom-left */}
               <DownloadStack />
@@ -222,27 +206,6 @@ function App() {
       </Router>
     </>
   );
-}
-
-// The global shortcut hook lives inside the navbar shell; here it needs
-// router access so ⌃/⌘/⇧+, can open the dedicated settings page.
-// Any other navigation leaves the page.
-function GlobalShortcutsBridge() {
-  useGlobalShortcuts();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    const toggleSettings = () => {
-      if (location.pathname === '/settings') navigate(-1);
-      else navigate('/settings');
-    };
-    window.addEventListener('global-shortcuts:toggle-settings', toggleSettings);
-    return () =>
-      window.removeEventListener('global-shortcuts:toggle-settings', toggleSettings);
-  }, [navigate, location.pathname]);
-
-  return null;
 }
 
 function TrackPageViews() {

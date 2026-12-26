@@ -31,8 +31,6 @@ const Os: Record<string, Matcher> = {
   settings: (e) => (e.metaKey || e.ctrlKey || e.shiftKey) && e.key === ',',
   search: (e) =>
     e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'),
-  notifications: (e) =>
-    e.shiftKey && e.key.toLowerCase() === 'm' && hasNoBlockingModifier(e),
   sidemenu: (e) =>
     e.shiftKey &&
     ['t', 'v'].includes(e.key.toLowerCase()) &&
@@ -74,19 +72,7 @@ const isTypingTarget = (e: KeyboardEvent): boolean => {
   }
 
   const role = t.getAttribute('role');
-  if (
-    (role && ['textbox', 'combobox', 'searchbox'].includes(role)) ||
-    t.closest(`#anime-community-comment-section`)
-  ) {
-    return true;
-  }
-
-  const active = document.activeElement;
-  return !!(
-    active &&
-    active.tagName?.toLowerCase() === `iframe` &&
-    active.closest(`#anime-community-comment-section`)
-  );
+  return !!role && ['textbox', 'combobox', 'searchbox'].includes(role);
 };
 
 const emitWindowEvent = (name: string): void => {
@@ -112,7 +98,7 @@ export function useGlobalShortcuts(): void {
       if (isTypingTarget(e)) return;
 
       // Dispatch order: theme → openShortcuts → settings → search →
-      // notifications → sidemenu → watchNext → watchPrev (+ contract theater)
+      // sidemenu → watchNext → watchPrev (+ contract theater)
       if (Os.theme(e)) {
         e.preventDefault();
         toggleTheme();
@@ -133,17 +119,9 @@ export function useGlobalShortcuts(): void {
         emitWindowEvent('global-shortcuts:focus-search');
         return;
       }
-      if (Os.notifications(e)) {
-        e.preventDefault();
-        // Opening notifications closes the side menu, and vice versa.
-        emitWindowEvent('global-shortcuts:open-notifications');
-        emitWindowEvent('global-shortcuts:close-sidemenu');
-        return;
-      }
       if (Os.sidemenu(e)) {
         e.preventDefault();
         emitWindowEvent('global-shortcuts:open-sidemenu');
-        emitWindowEvent('global-shortcuts:close-notifications');
         return;
       }
       if (Os.watchNext(e)) {

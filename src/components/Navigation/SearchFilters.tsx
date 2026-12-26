@@ -723,7 +723,7 @@ interface FilterFieldProps {
 }
 
 const QuickFilter: React.FC<FilterFieldProps> = ({ id, label, children }) => (
-  <FilterField>
+  <FilterField className='filterField'>
     <VisuallyHiddenLabel htmlFor={id}>{label}</VisuallyHiddenLabel>
     {children}
   </FilterField>
@@ -848,6 +848,12 @@ export const SearchFilters: React.FC<{
   );
   const moreButtonRef = useRef<HTMLButtonElement>(null);
 
+  // Keep the form in step when the URL filters change from outside the form
+  // (for example, a Trending genre link on the Search page).
+  useEffect(() => {
+    setFormState(valuesToForm(currentFilters));
+  }, [currentFilters]);
+
   // Behavior: resizing collapses the expanded section unless the user
   // just toggled it (protected while interacting).
   useEffect(() => {
@@ -910,8 +916,8 @@ export const SearchFilters: React.FC<{
   };
 
   return (
-    <FilterShell aria-label='Search filters'>
-      <FilterToolbar>
+    <FilterShell className='filterShell' aria-label='Search filters'>
+      <FilterToolbar className='filterToolbar'>
         {/* Basic group — order matches live: Genres, Tags, Year, Status,
             Format. Each trigger is a compact pill; selections apply on
             Apply, exactly as before. */}
@@ -922,7 +928,7 @@ export const SearchFilters: React.FC<{
             options={genreOptions}
             value={formState.selectedGenres}
             onChange={handleMulti('selectedGenres')}
-            placeholder='Genre'
+            placeholder='Genres'
             isClearable
             closeMenuOnSelect={false}
             styles={selectStyles}
@@ -935,7 +941,7 @@ export const SearchFilters: React.FC<{
             options={tagOptions}
             value={formState.selectedTags}
             onChange={handleMulti('selectedTags')}
-            placeholder='Tag'
+            placeholder='Tags'
             isClearable
             closeMenuOnSelect={false}
             styles={selectStyles}
@@ -973,7 +979,7 @@ export const SearchFilters: React.FC<{
         </QuickFilter>
 
         {/* Action cluster — Reset / disclosure / Apply. */}
-        <FilterActions>
+        <FilterActions className='filterActions'>
           <button
             type='button'
             className='ghostButton'
@@ -981,12 +987,13 @@ export const SearchFilters: React.FC<{
             aria-label='Reset filters'
           >
             <FaUndo size={14} aria-hidden='true' />
-            Reset
+            <span className="resetText">Reset</span>
           </button>
           <button
             ref={moreButtonRef}
             type='button'
             className='filterPill'
+            aria-label={showExtraFilters ? 'Fewer filters' : 'More filters'}
             aria-expanded={showExtraFilters}
             aria-controls='search-extra-filters'
             onClick={toggleExtraFilters}
@@ -1027,6 +1034,7 @@ export const SearchFilters: React.FC<{
           disclosure region with visible labels and a close affordance. */}
       {showExtraFilters && (
         <ExtraPanel
+          className='filterExtra'
           id='search-extra-filters'
           role='region'
           aria-labelledby='search-extra-filters-title'

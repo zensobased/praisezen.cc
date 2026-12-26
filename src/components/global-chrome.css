@@ -7,29 +7,17 @@
  * globals.css, so equal-specificity overrides win.
  * ========================================================================== */
 
-/* --- live `.app-icon` (style.css, declarations verbatim) ------------------
- * Masks the element with the logo asset and tints it with the theme text
- * color. The url() below is a RELATIVE bundled import of the Zen logo
- * (source of truth = src/assets/zen-logo.webp, also imported by BRAND_LOGO
- * in src/lib/brand.ts) so Vite rewrites it to the hashed asset URL at build
- * time — never hardcode a hashed /assets/*.png filename here (stale builds
- * 404). The portrait png carries true
- * alpha (rounded-square corners), so it masks cleanly and tints correctly. */
+/* Use the compact Zen mark as a monochrome mask in themed controls. */
 .app-icon {
   background-color: var(--global-text);
-  -webkit-mask-image: url('../assets/zen-logo.webp');
-  mask-image: url('../assets/zen-logo.webp');
+  -webkit-mask-image: url('../assets/zen-mark.svg');
+  mask-image: url('../assets/zen-mark.svg');
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
   -webkit-mask-size: contain;
   mask-size: contain;
 }
 
-/* --- user's custom logo = SQUARE portrait (legacy logos were wide padded
- *      glyphs). globals.css sizes .navLogo/.sideMenuLogo img at width:7rem
- *      with the old width=112 height=28 hint →112×28 object-fit:fill box
- *      squashed the portrait. Force square boxes here (this file loads after
- *      globals.css). ------------------------------------------------------------ */
 .navLogo img,
 .sideMenuLogo img {
   width: 32px;
@@ -128,9 +116,7 @@
   }
 }
 
-/* --- footer legal links (user mandate: Privacy/Terms/DMCA/AGPL/
- *      Community Guidelines sit in the GLOBAL footer, bottom of every
- *      page — styles mirror the retired AuthLegalFooter strip) --------- */
+/* Footer legal links */
 .footerLegalNav {
   display: flex;
   flex-wrap: wrap;

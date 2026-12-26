@@ -1195,18 +1195,11 @@
   white-space: nowrap;
 }
 .watch-brand-mark img {
-  width: 16px;
-  height: 16px;
+  width: 54px;
+  height: 18px;
   object-fit: contain;
   flex-shrink: 0;
   -webkit-user-drag: none;
-}
-.watch-brand-mark span {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 @media (max-width: 768px) {
   .watch-art-mount .art-video-player .art-layer-brand {
@@ -1219,11 +1212,8 @@
     border-radius: 999px;
   }
   .watch-brand-mark img {
-    width: 14px;
-    height: 14px;
-  }
-  .watch-brand-mark span {
-    font-size: 10px;
+    width: 45px;
+    height: 15px;
   }
 }
 

@@ -59,9 +59,9 @@ Summary: Privacy policy for Zen — what information the client may handle, why 
 ### Terms of Service
 URL: https://praisezen.cc/terms
 Title: Terms of Service | Zen
-Summary: Terms of service for Zen — how the open-source anime client, local data, community tools, and third-party metadata sources fit together.
+Summary: Terms of service for Zen — how the open-source anime client, local data, and third-party metadata sources fit together.
 - The hosted site and the source code
-- Local data and community features
+- Local data
 - Third-party data and playback
 - Changes
 
@@ -77,17 +77,14 @@ Summary: Zen is free software under the GNU AGPL-3.0 — what the license permit
 URL: https://praisezen.cc/cookies
 Title: Cookie Policy | Zen
 Summary: What Zen stores in your browser: one cookie for player preferences, local storage for your watch history and settings, no advertising or tracking cookies, and how to clear it.
-- The one cookie
+- Player preferences
 - Local storage
 - Clearing it
 
-### Community Guidelines
-URL: https://praisezen.cc/community-guidelines
-Title: Community Guidelines | Zen
-Summary: Community guidelines for Zen — how to take part in ratings, what is not allowed, and how reports work.
-- Be respectful
-- Keep it on topic and spoiler-safe
-- Reporting and enforcement
+### Discover
+URL: https://praisezen.cc/discover
+Title: Discover Anime | Zen
+Summary: Browse a selection of anime by genre or get picks from your watchlist.
 
 ## Frequently asked questions
 
@@ -98,7 +95,7 @@ Zen is a free, open-source anime streaming website where you can watch subtitled
 Yes. Zen is completely free — there is no subscription and no payment required to browse the catalog or watch episodes. There is no sign-in; watch history, ratings and preferences are saved on your device.
 
 ### Do I need to sign in to watch anime on Zen?
-No. Zen has no login or sign-up. Search the catalog, open any title and play episodes right away. Watch history, ratings and caption settings stay on this device.
+No. Zen works without an account. Search the catalog, open any title and play episodes right away. Watch history, ratings and caption settings stay on this device.
 
 ### Does Zen have English subtitles and English dubs?
 Yes. Zen lists both subtitled and English-dubbed versions whenever a source provides them, and Settings lets you choose your preferred title and character language. Availability still differs between titles and between episodes of the same title.

@@ -1,3 +1,4 @@
+import {FiArrowDown,FiArrowUp} from 'react-icons/fi';
 import React, {
   useState,
   useMemo,
@@ -69,6 +70,7 @@ function writeHideSpoilerPref(value: boolean): void {
 // paused, storage never does.
 
 interface Props {
+  fallbackImage?: string;
   animeId: string | undefined;
   episodes: Episode[];
   selectedEpisodeId: string;
@@ -439,6 +441,7 @@ export const EpisodeList: React.FC<Props> = ({
   selectedEpisodeId,
   onEpisodeSelect,
   maxListHeight,
+  fallbackImage,
   dubEpisodeCount = 0,
 }) => {
   // State for interval, layout, user layout preference, search term, and watched episodes
@@ -456,11 +459,11 @@ export const EpisodeList: React.FC<Props> = ({
     if (savedMode === null) return null;
     return savedMode !== 'grid';
   });
+  const [descending,setDescending]=useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [watchedEpisodes, setWatchedEpisodes] = useState<Episode[]>([]);
-  // Cards (imageList) lead when stills exist — the Cinejoy-style episode
-  // grid; list rows for titled-but-imageless lists; number tiles otherwise.
-  const defaultLayoutMode = episodes.some((episode) => episode.image)
+  // Use the title artwork for episodes without a still.
+  const defaultLayoutMode = fallbackImage||episodes.some((episode) => episode.image)
     ? 'imageList'
     : episodes.every((episode) => episode.title)
       ? 'list'
@@ -491,7 +494,6 @@ export const EpisodeList: React.FC<Props> = ({
   // playback without a click ever writing storage.
   useEffect(() => {
     if (!animeId) return;
-    localStorage.setItem(`listLayout-[${animeId}]`, displayMode);
     const readStored = () => {
       try {
         const watched = localStorage.getItem('watched-episodes');
@@ -583,14 +585,10 @@ export const EpisodeList: React.FC<Props> = ({
   }, [episodes, searchTerm]);
 
   // Apply the interval to the filtered episodes
-  const displayedEpisodes = useMemo(() => {
-    if (!searchTerm) {
-      // If there's no search term, apply interval to all episodes
-      return episodes.slice(interval[0], interval[1] + 1);
-    }
-    // If there is a search term, display filtered episodes without applying interval
-    return filteredEpisodes;
-  }, [episodes, filteredEpisodes, interval, searchTerm]);
+  const displayedEpisodes=useMemo(()=>{
+    const rows=searchTerm?filteredEpisodes:episodes.slice(interval[0],interval[1]+1);
+    return descending?[...rows].reverse():rows;
+  },[descending,episodes,filteredEpisodes,interval,searchTerm]);
 
   // Determine the interval containing the selected episode
   useEffect(() => {
@@ -653,8 +651,8 @@ export const EpisodeList: React.FC<Props> = ({
 
   // Render the EpisodeList component
   return (
-    <ListContainer $maxHeight={maxListHeight}>
-      <ControlsContainer>
+    <ListContainer className='epListRoot' $maxHeight={maxListHeight}>
+      <ControlsContainer className='epControls'>
         <ThemedSelect
           onChange={handleIntervalChange}
           value={`${interval[0]}-${interval[1]}`}
@@ -665,7 +663,7 @@ export const EpisodeList: React.FC<Props> = ({
           }))}
         />
 
-        <SearchContainer>
+        <SearchContainer className='epSearch'>
           <Icon>
             <FontAwesomeIcon icon={faSearch} />
           </Icon>
@@ -677,6 +675,11 @@ export const EpisodeList: React.FC<Props> = ({
           />
         </SearchContainer>
         <LayoutToggle
+          className='epLayoutToggle'
+          aria-label={descending?'Sort ascending':'Sort descending'} onClick={()=>setDescending(value=>!value)}>
+          {descending?<FiArrowUp/>:<FiArrowDown/>}
+        </LayoutToggle>
+        <LayoutToggle className="epLayoutToggle"
           onClick={toggleHideSpoiler}
           title='Toggle Spoilers'
           aria-label={hideSpoiler ? 'Show spoilers' : 'Hide spoilers'}
@@ -684,11 +687,12 @@ export const EpisodeList: React.FC<Props> = ({
           <FontAwesomeIcon icon={hideSpoiler ? faEyeSlash : faEye} />
         </LayoutToggle>
         <LayoutToggle
+          className='epLayoutToggle'
           onClick={toggleLayoutPreference}
           aria-label={
             displayMode === 'grid'
-              ? 'Switch to list view'
-              : 'Switch to grid view'
+              ? 'Switch to thumbnail view'
+              : displayMode === 'imageList'?'Switch to list view':'Switch to grid view'
           }
         >
           {displayMode === 'list' && <FontAwesomeIcon icon={faThList} />}
@@ -697,6 +701,8 @@ export const EpisodeList: React.FC<Props> = ({
         </LayoutToggle>
       </ControlsContainer>
       <EpisodeGrid
+        className='epGrid'
+        data-layout={displayMode}
         key={`episode-grid-${displayMode}`}
         $isRowLayout={isRowLayout}
         $isCards={displayMode === 'imageList'}
@@ -729,6 +735,7 @@ export const EpisodeList: React.FC<Props> = ({
 
           return (
             <ListItem
+              className='epItem'
               key={episode.id}
               data-variant={displayMode === 'imageList' ? 'card' : undefined}
               $isSelected={$isSelected}
@@ -736,8 +743,8 @@ export const EpisodeList: React.FC<Props> = ({
               $isWatched={$isWatched}
               onClick={() => handleEpisodeSelect(episode.id)}
               aria-selected={$isSelected}
-              aria-label={`EP ${episode.number}: ${episode.title}`}
-              title={`EP ${episode.number}: ${episode.title}`}
+              aria-label={hideSpoiler?'Episode '+episode.number:`EP ${episode.number}: ${episode.title}`}
+              title={hideSpoiler?'Episode '+episode.number:`EP ${episode.number}: ${episode.title}`}
               style={thumbBg}
               ref={(el) => {
                 // React 19 ref callbacks must not return a value.
@@ -749,7 +756,8 @@ export const EpisodeList: React.FC<Props> = ({
                   <Still>
                     <StillImg
                       className={hideSpoiler ? 'spoiler-hidden' : undefined}
-                      src={episode.image}
+                      src={episode.image||fallbackImage}
+                      onError={e=>{if(fallbackImage&&e.currentTarget.getAttribute('src')!==fallbackImage)e.currentTarget.src=fallbackImage}}
                       loading='lazy'
                       decoding='async'
                       // Gate: hidden alt drops the title entirely.
@@ -778,7 +786,7 @@ export const EpisodeList: React.FC<Props> = ({
                   </Still>
                   <CardMeta>
                     <CardTitle>
-                      {episode.title || `Episode ${episode.number}`}
+                      {hideSpoiler?'Episode '+episode.number:episode.title || `Episode ${episode.number}`}
                     </CardTitle>
                     <AudioBadges aria-hidden='true'>
                       <FaClosedCaptioning />
@@ -813,7 +821,7 @@ export const EpisodeList: React.FC<Props> = ({
                     {episode.number}.{' '}
                   </EpisodeNumber>
                   <EpisodeTitle style={onThumbStyle}>
-                    {episode.title}
+                    {hideSpoiler?'Episode '+episode.number:episode.title}
                   </EpisodeTitle>
                   {audioBadges}
                   {$isSelected && <FontAwesomeIcon icon={faPlay} />}

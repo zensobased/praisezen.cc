@@ -6,7 +6,7 @@ import {
   readLocalBookmarks,
   subscribeToBookmarks,
   writeLocalBookmarks,
-} from '../lib/sync';
+} from '../lib/bookmarks';
 import { statusForNewBookmark, type ListStatus } from '../lib/listStatus';
 
 // useBookmarks — local-only bookmark store.

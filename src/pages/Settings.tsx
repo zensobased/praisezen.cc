@@ -9,12 +9,15 @@ import {
   FiTrash2,
   FiType,
   FiCommand,
+  FiSearch,
+  FiX,
 } from 'react-icons/fi';
 import { FaMoon, FaCat, FaLeaf } from 'react-icons/fa6';
-import { useSettings } from '../components/Profile/SettingsProvider';
+import { useSettings } from '../providers/SettingsProvider';
 import { useTheme } from '../components/ThemeContext';
 import { useNsfw } from '../hooks/useNsfw';
 import { showToast } from '../components/Toaster';
+import { BRAND_LOGO } from '../lib/brand';
 import { useSeo } from '../utils/seo';
 import { clearWatchHistory } from '../lib/watchHistory';
 import {
@@ -37,7 +40,7 @@ type PaneId = 'appearance' | 'playback' | 'captions' | 'shortcuts' | 'data';
 type ThemeName = 'dark' | 'anilist' | 'catppuccin';
 
 const THEMES: { id: ThemeName; label: string; hint: string; icon: React.ReactNode; swatch: string }[] = [
-  { id: 'dark', label: 'Dark', hint: 'Warm charcoal and ember', icon: <FaMoon />, swatch: '#ff5c3d' },
+  { id: 'dark', label: 'Dark', hint: 'Charcoal glass and white', icon: <FaMoon />, swatch: '#eef2f8' },
   { id: 'anilist', label: 'AniList', hint: 'Deep navy and blue', icon: <FaLeaf />, swatch: '#3db4f2' },
   { id: 'catppuccin', label: 'Catppuccin', hint: 'Soft mocha pastels', icon: <FaCat />, swatch: '#cba6f7' },
 ];
@@ -62,6 +65,14 @@ const NAV_GROUPS: { label: string; items: { id: PaneId; label: string; icon: Rea
     items: [{ id: 'data', label: 'Storage', icon: <FiTrash2 /> }],
   },
 ];
+
+const PANE_META: Record<PaneId, { title: string; hint: string }> = {
+  appearance: { title: 'Appearance', hint: 'Choose how Zen looks, and what appears while you browse.' },
+  playback: { title: 'Playback', hint: 'Set autoplay, skipping, audio and title language defaults.' },
+  captions: { title: 'Captions', hint: 'Tune subtitle style, size and placement for the player.' },
+  shortcuts: { title: 'Shortcuts', hint: 'Keyboard controls available anywhere in Zen.' },
+  data: { title: 'Storage', hint: 'Manage watch history and local preferences on this device.' },
+};
 
 const Page = styled.main`
   width: min(100%, 74rem);
@@ -551,18 +562,7 @@ const SHORTCUTS: { label: string; keys: string[] }[] = [
   { label: 'Open settings', keys: ['Ctrl', ','] },
 ];
 
-const Settings = () => {
-  const navigate = useNavigate();
-  const { settings, setSettings } = useSettings();
-  const { theme, setTheme } = useTheme();
-  const { nsfwEnabled, updateNsfw } = useNsfw();
-  const [activePane, setActivePane] = useState<PaneId>('appearance');
-  const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() =>
-    readSubtitlePreferences(),
-  );
-  const [armedClear, setArmedClear] = useState<'' | 'history'>('');
-  const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+function SettingsMetadata() {
   useSeo({
     title: 'Settings — Zen',
     description:
@@ -570,6 +570,30 @@ const Settings = () => {
     canonicalPath: '/settings',
     noindex: true,
   });
+
+  return null;
+}
+
+const Settings = ({ onClose }: { onClose?: () => void }) => {
+  const navigate = useNavigate();
+  const { settings, setSettings } = useSettings();
+  const { theme, setTheme } = useTheme();
+  const { nsfwEnabled, updateNsfw } = useNsfw();
+  const [activePane, setActivePane] = useState<PaneId>('appearance');
+  const [paneQuery, setPaneQuery] = useState('');
+  const filteredNavGroups = useMemo(() => {
+    const needle = paneQuery.trim().toLowerCase();
+    if (!needle) return NAV_GROUPS;
+    return NAV_GROUPS.map((group) => ({
+      ...group,
+      items: group.items.filter((item) => item.label.toLowerCase().includes(needle)),
+    })).filter((group) => group.items.length > 0);
+  }, [paneQuery]);
+  const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() =>
+    readSubtitlePreferences(),
+  );
+  const [armedClear, setArmedClear] = useState<'' | 'history'>('');
+  const armTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
@@ -667,58 +691,93 @@ const Settings = () => {
   );
 
   return (
-    <Page>
-      <Header>
-        <BackButton type='button' onClick={() => navigate(-1)} aria-label='Go back'>
+    <Page className='settingsPage'>
+      {!onClose && <SettingsMetadata />}
+      <Header className='settingsHeader'>
+        <BackButton className='settingsBack' type='button' onClick={onClose ?? (() => navigate(-1))} aria-label='Go back'>
           <FiArrowLeft />
         </BackButton>
         <div>
-          <Kicker>Preferences</Kicker>
-          <Title>Settings</Title>
-          <Lede>
-            Tune the player, captions and look of Zen. Everything is saved on
-            this device, with no sign-in needed.
+          <Kicker className='settingsKicker'>Preferences</Kicker>
+          <Title className='settingsTitle'>Settings</Title>
+          <Lede className='settingsLede'>
+            Customize playback, captions and appearance. Zen saves your settings in this browser.
           </Lede>
         </div>
       </Header>
 
-      <Layout>
-        <NavRail aria-label='Settings sections'>
-          {NAV_GROUPS.map((group) => (
-            <NavGroup key={group.label}>
-              <NavGroupLabel>{group.label}</NavGroupLabel>
-              {group.items.map((item) => (
-                <NavItem
-                  key={item.id}
-                  type='button'
-                  $active={activePane === item.id}
-                  aria-current={activePane === item.id ? 'page' : undefined}
-                  onClick={() => setActivePane(item.id)}
-                >
-                  {item.icon}
-                  {item.label}
-                </NavItem>
-              ))}
-            </NavGroup>
-          ))}
+      <Layout className='settingsLayout'>
+        <button
+          className='settingsClose'
+          type='button'
+          onClick={onClose ?? (() => navigate(-1))}
+          aria-label='Close settings'
+        >
+          <FiX aria-hidden='true' />
+        </button>
+        <NavRail className='settingsRail' aria-label='Settings sections'>
+          {onClose && (
+            <div className='settingsIdentity'>
+              <img src={BRAND_LOGO} alt='' width='36' height='36' />
+              <strong>Settings</strong>
+            </div>
+          )}
+          <label className='settingsSearch'>
+            <FiSearch aria-hidden='true' />
+            <input
+              type='search'
+              value={paneQuery}
+              onChange={(event) => setPaneQuery(event.target.value)}
+              placeholder='Search settings'
+              aria-label='Search settings sections'
+            />
+          </label>
+          {filteredNavGroups.length === 0 ? (
+            <p className='settingsRailEmpty'>No matching sections.</p>
+          ) : (
+            filteredNavGroups.map((group) => (
+              <NavGroup key={group.label}>
+                <NavGroupLabel>{group.label}</NavGroupLabel>
+                {group.items.map((item) => (
+                  <NavItem
+                    className='settingsNavItem'
+                    key={item.id}
+                    type='button'
+                    $active={activePane === item.id}
+                    aria-current={activePane === item.id ? 'page' : undefined}
+                    onClick={() => setActivePane(item.id)}
+                  >
+                    {item.icon}
+                    {item.label}
+                  </NavItem>
+                ))}
+              </NavGroup>
+            ))
+          )}
+          <span className='settingsRailFoot'>Zen · Saved on this device</span>
         </NavRail>
 
-        <Content>
+        <Content key={activePane} className='settingsContent'>
+          <div className='settingsPaneHead'>
+            <h2>{PANE_META[activePane].title}</h2>
+            <p>{PANE_META[activePane].hint}</p>
+          </div>
           {activePane === 'appearance' && (
             <>
-              <Card>
+              <Card className='settingsCard'>
                 <CardTitle>Theme</CardTitle>
                 <CardHint>Pick the colour palette that feels best to you.</CardHint>
                 <ThemeGrid>
                   {THEMES.map((item) => (
                     <ThemeCard
+                      className='settingsThemeCard'
                       key={item.id}
                       type='button'
                       $active={theme === item.id}
                       aria-pressed={theme === item.id}
                       onClick={() => setTheme(item.id)}
                     >
-                      <ThemeIcon $color={item.swatch}>{item.icon}</ThemeIcon>
+                      <ThemeIcon className='settingsThemeIcon' $color={item.swatch}>{item.icon}</ThemeIcon>
                       <ThemeCopy>
                         <strong>{item.label}</strong>
                         <small>{item.hint}</small>
@@ -728,7 +787,7 @@ const Settings = () => {
                 </ThemeGrid>
               </Card>
 
-              <Card>
+              <Card className='settingsCard'>
                 <CardTitle>Content</CardTitle>
                 <CardHint>Control what appears while you browse.</CardHint>
                 {renderToggleRow(
@@ -749,7 +808,7 @@ const Settings = () => {
 
           {activePane === 'playback' && (
             <>
-              <Card>
+              <Card className='settingsCard'>
                 <CardTitle>Playback</CardTitle>
                 <CardHint>These choices apply to every episode you open.</CardHint>
                 {renderToggleRow(
@@ -772,7 +831,7 @@ const Settings = () => {
                 )}
               </Card>
 
-              <Card>
+              <Card className='settingsCard'>
                 <CardTitle>Language</CardTitle>
                 <CardHint>Choose the default audio and how titles are shown.</CardHint>
                 <Row>
@@ -832,13 +891,13 @@ const Settings = () => {
           )}
 
           {activePane === 'captions' && (
-            <Card>
+            <Card className='settingsCard'>
               <CardTitle>Captions</CardTitle>
               <CardHint>
                 Style subtitles for every episode. Changes apply the next time a
                 player opens, and you can also adjust them inside the player.
               </CardHint>
-              <PreviewStage aria-label='Caption preview'>
+              <PreviewStage className='settingsPreview' aria-label='Caption preview'>
                 <PreviewCaption style={previewStyle}>
                   This is how your captions will look.
                 </PreviewCaption>
@@ -979,16 +1038,16 @@ const Settings = () => {
           )}
 
           {activePane === 'shortcuts' && (
-            <Card>
+            <Card className='settingsCard'>
               <CardTitle>Keyboard shortcuts</CardTitle>
               <CardHint>Use these keys on any page or while watching.</CardHint>
               <ShortcutGrid>
                 {SHORTCUTS.map((item) => (
-                  <ShortcutRow key={item.label}>
+                  <ShortcutRow className='settingsShortcutRow' key={item.label}>
                     <span>{item.label}</span>
                     <span style={{ display: 'inline-flex', gap: '0.3rem' }}>
                       {item.keys.map((key) => (
-                        <Kbd key={key}>{key}</Kbd>
+                        <Kbd className='settingsKbd' key={key}>{key}</Kbd>
                       ))}
                     </span>
                   </ShortcutRow>
@@ -999,7 +1058,7 @@ const Settings = () => {
 
           {activePane === 'data' && (
             <>
-              <Card>
+              <Card className='settingsCard'>
                 <CardTitle>Local data</CardTitle>
                 <CardHint>
                   Watch history, ratings and preferences stay in this browser.
@@ -1023,7 +1082,7 @@ const Settings = () => {
                 </Row>
               </Card>
 
-              <Card>
+              <Card className='settingsCard'>
                 <CardTitle>Reset preferences</CardTitle>
                 <CardHint>
                   Restore the default theme, playback options and caption style.

@@ -30,12 +30,7 @@ import {
   attemptSkipSegment,
   shouldShowManualSkipOverlay,
 } from '../lib/skipOverlayPolicy';
-// Recovery-position data sources (READ-ONLY consumption of the history
-// layer): the sync engine owns the `watch_history` server reads, the
-// watchHistory lib owns the documented local stores.
-import {
-  publishHistoryNow,
-} from '../../../lib/sync';
+// Read playback progress from this browser.
 import {
   LOCAL_HISTORY_KEYS,
   readLocalHistoryRows,
@@ -48,7 +43,7 @@ import {
   proxiedMediaUrl,
 } from '../../../hooks/useApi';
 import { playbackUrl } from '../../../lib/apiBase';
-import zenLogo from '../../../assets/zen-logo.webp';
+import { BRAND_WORDMARK } from '../../../lib/brand';
 import { detectSubtitleType } from '../../../lib/subtitleType';
 import {
   type SubtitlePreferences,
@@ -66,7 +61,7 @@ import {
   writeSubtitleFit,
 } from '../../../lib/subtitlePreferences';
 import { detectDeviceClass, readDeviceSignals } from '../../../lib/deviceClass';
-import { useSettings } from '../../../components/Profile/SettingsProvider';
+import { useSettings } from '../../../providers/SettingsProvider';
 import {
   getArtplayerModule,
   getHlsModule,
@@ -1702,12 +1697,7 @@ export function Player({
   ]);
 
   // One lookup per episode load, keyed like Aniraku's [animeId, epNumber]:
-  // - signed-in → server-first: the `watch_history` reader
-  // (fetchServerHistoryRows), local fills gaps / leads — the merge
-  //    precedence is max(progress); the native store carries no timestamp,
-  // so Aniraku's newest-timestamp tiebreak can't be literally.
-  //  - guest → the documented local stores only (`all_episode_times` +
-  //    watchHistory's merged rows, which also fold `aniraku-watch-history`).
+  // Resume uses local episode times and watch history.
   // Discard rule: only Aniraku's RESUME_MIN_TIME (>30s) — stored=0 / short
   // positions never seek; the reference has NO near-end restart rule.
   // Apply paths (seed consumed once per episode load via resumeAppliedRef):
@@ -2424,8 +2414,7 @@ export function Player({
       // First genuine embed playback: postMessage progress only
       // arrives while the iframe is actually playing, so t>0 here is the
       // embed twin of the HLS first-timeupdate trigger. Watch runs its
-      // dual-write record once per episode; publishHistoryNow (inside
-      // Watch) uploads it immediately for signed-in users.
+      // local history update once per episode.
       if (time > 0 && !playbackStartRecordedRef.current) {
         playbackStartRecordedRef.current = true;
         onPlaybackStartRef.current?.();
@@ -2668,9 +2657,7 @@ export function Player({
   // against the 10s `video:timeupdate` saver; a double `ended` fire is a
   // no-op); a REWATCH re-qualifies once intermediate saves make the entry
   // incomplete again. Gated by the same history-paused pref Watch's
-  // dual-write honors (mirror at the top of this file), then published
-  // immediately via the `publishHistoryNow` (guests no-op) instead of
-  // waiting for the 10s engine tick.
+  // local writes honor.
   const saveEpisodeCompletion = (durationSeconds: number | undefined) => {
     const duration = Math.floor(Number(durationSeconds) || 0);
     if (!episodeKey || duration <= 0) return;
@@ -2694,7 +2681,6 @@ export function Player({
     } catch {
       // localStorage unavailable — nothing to record into.
     }
-    void publishHistoryNow().catch(() => {});
   };
 
   // Skip windows mirror whatever the provider/AniSkip merge produced — the
@@ -3178,7 +3164,7 @@ export function Player({
         layers: [
           {
             name: 'brand',
-            html: `<span class="watch-brand-mark"><img src="${zenLogo}" alt="" draggable="false" /><span>Zen</span></span>`,
+            html: `<span class="watch-brand-mark"><img src="${BRAND_WORDMARK}" alt="Zen" draggable="false" /></span>`,
           },
         ],
         settings: [
@@ -4427,9 +4413,6 @@ export function Player({
         // session had no history entry until a click/auto-next). The
         // history upsert fires on the FIRST `video:timeupdate`, never on
         // page load, so a page you never play is never marked watched.
-        // Runs before the 10s throttle; publishHistoryNow's first await
-        // yields past this handler, so the position write below lands
-        // before the flush reads it.
         if (position > 0 && !playbackStartRecordedRef.current) {
           playbackStartRecordedRef.current = true;
           onPlaybackStartRef.current?.();

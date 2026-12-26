@@ -1,6 +1,5 @@
 // Shared Escape-key overlay stack: Escape closes only the top-most
-// registered overlay (so a notifications drawer stacked over the shortcuts
-// popup closes the drawer first). Handlers register while their overlay is
+// registered overlay. Handlers register while their overlay is
 // open and unregister on close; the document listener exists only while the
 // stack is non-empty.
 

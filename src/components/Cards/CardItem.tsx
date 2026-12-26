@@ -1,11 +1,18 @@
 import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { FaStar, FaClosedCaptioning, FaPlay } from 'react-icons/fa';
+import {
+  FaStar,
+  FaClosedCaptioning,
+  FaMicrophone,
+  FaPlay,
+} from 'react-icons/fa';
 import { MdRecordVoiceOver } from 'react-icons/md';
 import type { Anime } from '../../hooks/animeInterface';
 import { SkeletonBox } from '../Skeletons/Skeletons';
 import PosterBadges from './PosterBadges';
-import { infoPathFor } from '../../utils/animePaths';
+import { ListButton } from './ListButton';
+import type { LatestFilter } from '../Home/HomeTabs';
+import { infoPathFor, watchPathFor } from '../../utils/animePaths';
 import { resolveDisplayTitle } from '../../lib/displayLanguage';
 // Whole-anime sub/dub counts: the backend's fast /track endpoint cached
 // locally (lib/audioTracks) — one cheap request per card, deduped, fired
@@ -20,23 +27,28 @@ interface CardItemProps {
   anime: Anime;
   /** Collection-grid presentation: clean poster plus title/meta under it. */
   posterOnly?: boolean;
-  /** Show a short synopsis under the title/meta (poster cards). */
+  episodeFilter?: LatestFilter;
+  rank?: number;
   showSummary?: boolean;
 }
 
-const stripSummary = (value: string): string =>
-  (value || '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+const timeAgo = (unix?: number): string => {
+  if (!unix) return '';
+  const diff = Math.max(0, Math.floor(Date.now() / 1000) - unix);
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  if (diff < 7 * 86400) return `${Math.floor(diff / 86400)}d ago`;
+  return `${Math.floor(diff / (7 * 86400))}w ago`;
+};
 
 const CardItem: React.FC<CardItemProps> = ({
   anime,
   posterOnly = false,
-  showSummary = false,
+  episodeFilter,
+  rank,
 }) => {
   const displayTitle = resolveDisplayTitle(anime.title);
-  const summary = showSummary ? stripSummary(anime.description) : '';
 
   const year = anime.releaseDate || '?';
   const format = anime.type || '?';
@@ -105,11 +117,93 @@ const CardItem: React.FC<CardItemProps> = ({
     ? ({ '--card-title-hover-color': anime.color } as React.CSSProperties)
     : undefined;
 
+  if (posterOnly) {
+    const upcoming =
+      anime.status === 'Not yet aired' || anime.status === 'NOT_YET_RELEASED';
+    const airing = /ongoing|releasing|airing/i.test(anime.status);
+    const sub =
+      episodeFilter === 'dub' || upcoming
+        ? 0
+        : episodeFilter
+          ? anime.latestEpisode || subCount
+          : subCount;
+    const dub = episodeFilter === 'sub' || upcoming ? 0 : dubCount;
+    const episode =
+      episodeFilter === 'dub' ? dub : sub || dub || anime.latestEpisode;
+    const audio =
+      episodeFilter && episodeFilter !== 'all' ? '&audio=' + episodeFilter : '';
+    const target = episodeFilter
+      ? watchPathFor(anime, episode) + (episode ? audio : '')
+      : infoPathFor(anime);
+    const same = sub === dub && sub > 0;
+    return (
+      <div className='posterTile' ref={rootRef}>
+        <Link to={target}>
+          <div className='posterArt'>
+            <img
+              src={anime.image || anime.thumbnail}
+              alt=''
+              loading='lazy'
+              decoding='async'
+              onError={(event) => {
+                event.currentTarget.style.visibility = 'hidden';
+              }}
+            />
+            {rank && (
+              <b className='tileRank' aria-label={'Rank ' + rank}>
+                {rank}
+              </b>
+            )}
+            <span className='tileHover'>
+              <FaPlay />
+            </span>
+          </div>
+          <div className='tileMeta'>
+            {!episodeFilter && anime.type && <span>{anime.type}</span>}
+            {!episodeFilter && !!anime.releaseDate && (
+              <span>{anime.releaseDate}</span>
+            )}
+            {upcoming && !!anime.totalEpisodes && (
+              <span>{anime.totalEpisodes} EP</span>
+            )}
+            {(sub || dub) > 0 && (
+              <span>
+                {sub > 0 && (
+                  <>
+                    <FaClosedCaptioning aria-label='Sub' />
+                    {!same && sub}
+                  </>
+                )}
+                {dub > 0 && (
+                  <>
+                    <FaMicrophone aria-label='Dub' />
+                    {dub}
+                  </>
+                )}
+              </span>
+            )}
+            {episodeFilter && anime.latestAiredAt && (
+              <span>{timeAgo(anime.latestAiredAt)}</span>
+            )}
+          </div>
+          <div className='tileTitle'>
+            <i
+              className={upcoming ? 'upcoming' : airing ? 'airing' : ''}
+              title={anime.status}
+            />
+            <p title={displayTitle}>{displayTitle}</p>
+          </div>
+        </Link>
+        <ListButton
+          entry={{ id: anime.id, title: displayTitle, image: anime.image }}
+          total={anime.totalEpisodes}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={`cardItem${posterOnly ? ' cardItem--poster' : ''}`}
-      ref={rootRef}
-    >
+    <div className='cardItem' ref={rootRef}>
       <Link
         to={infoPathFor(anime)}
         className='card'
@@ -135,33 +229,8 @@ const CardItem: React.FC<CardItemProps> = ({
           <div className='playIcon' aria-label='Play'>
             <FaPlay />
           </div>
-          {!posterOnly && (
-            <PosterBadges anime={anime} ep={airedCount || undefined} />
-          )}
+          <PosterBadges anime={anime} ep={airedCount || undefined} />
         </div>
-        {posterOnly && (
-          <div className='collectionCardMeta'>
-            <span className='collectionCardTitle'>{displayTitle}</span>
-            <span className='collectionCardSub'>
-              <span>
-                {format} · {year}
-              </span>
-              {!!anime.totalEpisodes && (
-                <span>{anime.totalEpisodes} eps</span>
-              )}
-              {score !== '?' && (
-                <span className='collectionCardScore'>
-                  <FaStar aria-hidden='true' />
-                  {score}
-                </span>
-              )}
-            </span>
-            {summary && (
-              <span className='collectionCardSummary'>{summary}</span>
-            )}
-          </div>
-        )}
-        {!posterOnly && (
         <div className='titleContainer'>
           <div className='titleWrapper'>
             <span className='title'>{displayTitle}</span>
@@ -192,7 +261,6 @@ const CardItem: React.FC<CardItemProps> = ({
             </span>
           </div>
         </div>
-        )}
       </Link>
     </div>
   );

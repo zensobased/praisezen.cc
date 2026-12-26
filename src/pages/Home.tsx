@@ -8,11 +8,12 @@ import {
   type Anime,
 } from '../index';
 import { HomeCarousel } from '../components/Home/HomeCarousel';
-import { SkeletonSlide, SkeletonCard } from '../components/Skeletons/Skeletons';
+import { Link } from 'react-router-dom';
 import { HomeTabs, type LatestFilter } from '../components/Home/HomeTabs';
 import { LatestEpisodesGrid } from '../components/Home/LatestEpisodesGrid';
 import { SidePanel } from '../components/Home/SidePanels';
-import { getUpcomingSeason } from '../lib/upcomingSeason';
+import { ContinueWatching } from '../components/Home/ContinueWatching';
+import { useWatchHistory } from '../hooks/useWatchHistory';
 import { useSeo } from '../utils/seo';
 import { filterAdult, useNsfw } from '../hooks/useNsfw';
 import {
@@ -21,88 +22,49 @@ import {
   subscribeToTrackCounts,
 } from '../lib/audioTracks';
 
-// Miruro-style home: full-bleed hero, Latest Episodes (All / Sub / Dub),
-// Top Airing and Upcoming rails.
-
-const SimpleLayout = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
-  width: 100%;
-  margin: 0 auto;
-
-  @media (max-width: 500px) {
-    gap: 2rem;
-  }
-`;
-
-const VisuallyHidden = styled.h1`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-`;
-
-const TabsRoot = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-`;
-
-const TabsHeader = styled.div`
+const HomeNotice = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
+  gap: 0.75rem 1rem;
   align-items: center;
   justify-content: space-between;
+  padding: 1rem 1.15rem;
+  background: var(--glass-bg, rgba(17, 22, 30, 0.62));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.11));
+  border-radius: 1rem;
 
-  @media (max-width: 720px) {
-    align-items: flex-start;
+  strong {
+    display: block;
+    font-size: 0.92rem;
   }
-`;
-
-const SectionHeading = styled.h2`
-  display: inline-flex;
-  gap: 0.35rem;
-  align-items: center;
-  margin: 0;
-  font-size: clamp(1.2rem, 1.8vw, 1.4rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--global-text);
-
-  svg {
-    margin-top: 0.12em;
-    font-size: 1.05rem;
+  span {
     color: var(--global-text-muted);
+    font-size: 0.82rem;
+  }
+  button {
+    padding: 0.55rem 1.05rem;
+    color: var(--primary-accent-contrast);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--primary-accent);
+    border: 0;
+    border-radius: 999px;
   }
 `;
 
-const GridSection = styled.section`
-  padding: 0;
-`;
-
-const LatestSkeletonGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 1.25rem 0.85rem;
-  width: 100%;
-
-  @media (max-width: 1400px) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-  @media (max-width: 1100px) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  @media (max-width: 760px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem 0.6rem;
-  }
+const RetryButton = styled.button`
+  margin-top: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  color: var(--primary-accent-contrast);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--primary-accent);
+  border: 0;
+  border-radius: 999px;
 `;
 
 const EmptyLatest = styled.div`
@@ -159,18 +121,30 @@ function deferNonCritical(work: () => void): () => void {
 }
 
 const Home = () => {
-  const perPage = window.innerWidth > 1200 ? 18 : 12;
-
-  const upcomingSeason = useMemo(() => {
-    const next = getUpcomingSeason();
-    return { season: next.season, year: String(next.year) };
+  // Match the grid breakpoints so full pages end on a complete row.
+  const pageSize = () => {
+    const w = window.innerWidth;
+    if (w >= 1810) return 14;
+    if (w >= 1510) return 12;
+    if (w >= 1140) return 10;
+    if (w > 800) return 8;
+    return w >= 757 ? 15 : 12;
+  };
+  const [perPage, setPerPage] = useState(pageSize);
+  const [totalPages, setTotalPages] = useState<number | null>(null);
+  useEffect(() => {
+    const resize = () => setPerPage(pageSize());
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
   }, []);
-  const upcomingPath =
-    `/search?season=${upcomingSeason.season}` +
-    `&startDate_like=${upcomingSeason.year}%25` +
-    `&status=NOT_YET_RELEASED&sort=START_DATE`;
+
+  const upcomingPath = '/search?status=NOT_YET_RELEASED&sort=POPULARITY_DESC';
 
   const { nsfwEnabled } = useNsfw();
+  const { entries: historyEntries, historyPaused } = useWatchHistory();
+  const [reloadHero, setReloadHero] = useState(0);
+  const [reloadUpcoming, setReloadUpcoming] = useState(0);
+  const [reloadLatest, setReloadLatest] = useState(0);
 
   const [latestFilter, setLatestFilter] = useState<LatestFilter>('all');
   const [page, setPage] = useState(1);
@@ -192,12 +166,17 @@ const Home = () => {
 
   useEffect(() => {
     let cancelled = false;
+    setTopAiringLoading(true);
+    setTopAiringError(false);
     (async () => {
       try {
-        const data = await fetchTopAiringAnime(1, 12);
+        const data = await fetchTopAiringAnime(1, 16);
         if (!cancelled) setTopAiring(data.results);
       } catch {
-        if (!cancelled) setTopAiringError(true);
+        if (!cancelled) {
+          setTopAiringError(true);
+          setTopAiring([]);
+        }
       } finally {
         if (!cancelled) setTopAiringLoading(false);
       }
@@ -205,17 +184,22 @@ const Home = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadHero]);
 
   useEffect(() => {
     let cancelled = false;
+    setUpcomingLoading(true);
+    setUpcomingError(false);
     const cancelDeferred = deferNonCritical(() => {
       (async () => {
         try {
           const data = await fetchUpcomingSeasons(1, 12);
           if (!cancelled) setUpcoming(data.results);
         } catch {
-          if (!cancelled) setUpcomingError(true);
+          if (!cancelled) {
+            setUpcomingError(true);
+            setUpcoming([]);
+          }
         } finally {
           if (!cancelled) setUpcomingLoading(false);
         }
@@ -225,7 +209,7 @@ const Home = () => {
       cancelled = true;
       cancelDeferred();
     };
-  }, []);
+  }, [reloadUpcoming]);
 
   useEffect(() => {
     let cancelled = false;
@@ -237,6 +221,8 @@ const Home = () => {
         if (cancelled) return;
         setTabAnime(data.results);
         setHasNextPage(data.hasNextPage);
+        setTotalPages(data.isTotalExact ? data.totalPages : null);
+        if (data.currentPage !== page) setPage(data.currentPage);
       } catch {
         if (!cancelled) {
           setTabAnime([]);
@@ -249,7 +235,7 @@ const Home = () => {
     return () => {
       cancelled = true;
     };
-  }, [page, perPage]);
+  }, [page, perPage, reloadLatest]);
 
   useEffect(() => {
     if (latestFilter === 'all' || tabAnime.length === 0) {
@@ -291,7 +277,10 @@ const Home = () => {
 
   useEffect(() => {
     if (topAiringError)
-      console.error('Failed to load top airing anime', 'Please try again later.');
+      console.error(
+        'Failed to load top airing anime',
+        'Please try again later.',
+      );
   }, [topAiringError]);
   useEffect(() => {
     if (upcomingError)
@@ -319,8 +308,7 @@ const Home = () => {
     const base = filterAdult(tabAnime, nsfwEnabled);
     if (latestFilter === 'all') return base;
     return base.filter(
-      (anime) =>
-        (getTrackCounts(String(anime.id))?.[latestFilter] ?? 0) > 0,
+      (anime) => (getTrackCounts(String(anime.id))?.[latestFilter] ?? 0) > 0,
     );
     // trackTick re-runs the filter as the cached track counts arrive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -332,55 +320,76 @@ const Home = () => {
 
   return (
     <>
-      <VisuallyHidden>Zen - Watch Anime Online Free</VisuallyHidden>
-      <SimpleLayout className='animFadeIn'>
-        {topAiringLoading ? (
-          <SkeletonSlide />
-        ) : (
-          <HomeCarousel data={heroList} loading={topAiringLoading} />
+      <main className='homeFeed'>
+        <HomeCarousel data={heroList} />
+        {topAiringError && !heroList.length && (
+          <HomeNotice role='alert'>
+            <div>
+              <strong>Top airing titles could not load.</strong>
+              <span>
+                The catalog source did not answer. Check your connection and try
+                again.
+              </span>
+            </div>
+            <button type='button' onClick={() => setReloadHero((n) => n + 1)}>
+              Try again
+            </button>
+          </HomeNotice>
+        )}
+        {!historyPaused && historyEntries.length > 0 && (
+          <ContinueWatching entries={historyEntries} />
         )}
 
-        <TabsRoot>
-          <TabsHeader>
-            <SectionHeading>
-              Latest Episodes
-              <IoChevronForward aria-hidden='true' />
-            </SectionHeading>
+        <section aria-label='Latest Episodes'>
+          <div className='sectionRow'>
+            <Link to='/schedule' className='sectionLink'>
+              <h2>Latest Episodes</h2>
+              <IoChevronForward />
+            </Link>
             <HomeTabs
               activeTab={latestFilter}
               onTabChange={handleTabChange}
               page={page}
               onPageChange={setPage}
               hasNextPage={hasNextPage}
+              totalPages={totalPages}
             />
-          </TabsHeader>
-          <GridSection>
-            {latestLoading ? (
-              <LatestSkeletonGrid>
-                {Array.from({ length: perPage }, (_, index) => (
-                  <SkeletonCard key={index} />
-                ))}
-              </LatestSkeletonGrid>
-            ) : tabList.length > 0 ? (
-              <LatestEpisodesGrid animeData={tabList} />
-            ) : (
-              <EmptyLatest>
-                <h3>
-                  {latestFilter === 'dub'
-                    ? 'No dubbed episodes on this page'
-                    : latestFilter === 'sub'
-                      ? 'No subtitled episodes on this page'
-                      : 'No episodes found'}
-                </h3>
-                <p>
-                  {latestFilter !== 'all'
-                    ? 'Try the All tab or move to another page.'
+          </div>
+          {latestLoading ? (
+            <div className='posterGrid' aria-label='Loading latest episodes'>
+              {Array.from({ length: perPage }, (_, index) => (
+                <div key={index} className='posterPlaceholder' />
+              ))}
+            </div>
+          ) : tabList.length > 0 ? (
+            <LatestEpisodesGrid animeData={tabList} filter={latestFilter} />
+          ) : (
+            <EmptyLatest>
+              <h3>
+                {latestFilter === 'dub'
+                  ? 'No dubbed episodes on this page'
+                  : latestFilter === 'sub'
+                    ? 'No subtitled episodes on this page'
+                    : 'No episodes found'}
+              </h3>
+              <p>
+                {latestFilter !== 'all'
+                  ? 'Try the All tab or move to another page.'
+                  : tabError
+                    ? 'The episode feed could not be reached right now.'
                     : 'Please try again in a moment.'}
-                </p>
-              </EmptyLatest>
-            )}
-          </GridSection>
-        </TabsRoot>
+              </p>
+              {tabError && (
+                <RetryButton
+                  type='button'
+                  onClick={() => setReloadLatest((n) => n + 1)}
+                >
+                  Try again
+                </RetryButton>
+              )}
+            </EmptyLatest>
+          )}
+        </section>
 
         <SidePanel
           title='Top Airing'
@@ -390,13 +399,28 @@ const Home = () => {
           listPath='/search?status=RELEASING&sort=POPULARITY_DESC'
         />
 
-        <SidePanel
-          title='Upcoming'
-          animeData={upcomingList}
-          loading={upcomingLoading}
-          listPath={upcomingPath}
-        />
-      </SimpleLayout>
+        {upcomingError && !upcomingLoading && upcomingList.length === 0 ? (
+          <HomeNotice role='alert'>
+            <div>
+              <strong>Upcoming titles could not load.</strong>
+              <span>The release feed is temporarily unavailable.</span>
+            </div>
+            <button
+              type='button'
+              onClick={() => setReloadUpcoming((n) => n + 1)}
+            >
+              Try again
+            </button>
+          </HomeNotice>
+        ) : (
+          <SidePanel
+            title='Upcoming'
+            animeData={upcomingList}
+            loading={upcomingLoading}
+            listPath={upcomingPath}
+          />
+        )}
+      </main>
     </>
   );
 };

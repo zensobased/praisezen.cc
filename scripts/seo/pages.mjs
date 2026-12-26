@@ -170,7 +170,7 @@ export const STATIC_PAGES = [
       },
       {
         h2: 'No sign-in',
-        html: '<p>Zen has no login, profile or cloud sync. Clearing site data or using the controls in Settings removes your local history and preferences.</p>',
+        html: '<p>Zen has no sign-in or cloud sync. Clearing site data or using the controls in Settings removes your local history and preferences.</p>',
       },
       {
         h2: 'Third-party requests',
@@ -187,10 +187,10 @@ export const STATIC_PAGES = [
     path: '/terms',
     title: 'Terms of Service | Zen',
     description:
-      'Terms of service for Zen — how the open-source anime client, local data, community tools, and third-party metadata sources fit together.',
+      'Terms of service for Zen — how the open-source anime client, local data, and third-party metadata sources fit together.',
     h1: 'Terms of Service',
     kicker: 'Using Zen',
-    lede: 'These terms explain how Zen’s hosted web experience, open-source client, local data, community tools, and third-party data sources fit together.',
+    lede: 'These terms explain how Zen’s hosted web experience, open-source client, local data, and third-party data sources fit together.',
     revision: 'December 18, 2026',
     schema: 'WebPage',
     ogType: 'website',
@@ -202,8 +202,8 @@ export const STATIC_PAGES = [
         html: '<p>The Zen client is free software under the GNU AGPL-3.0. These terms cover the hosted experience at praisezen.cc; the license governs the source code itself.</p>',
       },
       {
-        h2: 'Local data and community features',
-        html: '<p>Zen has no sign-in or login. Watch history and ratings stay in your browser on this device. You are responsible for content you post in ratings. Community contributions are subject to the <a href="/community-guidelines">community guidelines</a>.</p>',
+        h2: 'Local data',
+        html: '<p>Zen has no sign-in or login. Watch history and ratings stay in your browser on this device.</p>',
       },
       {
         h2: 'Third-party data and playback',
@@ -252,7 +252,7 @@ export const STATIC_PAGES = [
       'What Zen stores in your browser: one cookie for player preferences, local storage for your watch history and settings, no advertising or tracking cookies, and how to clear it.',
     h1: 'Cookie Policy',
     kicker: 'Cookies & browser storage',
-    lede: 'This page lists what Zen itself stores in your browser, why it is there, and how long it stays. In short: one cookie for player settings, and no advertising or tracking cookies.',
+    lede: 'This page lists what Zen itself stores in your browser, why it is there, and how long it stays. Zen uses a cookie for playback settings.',
     revision: 'December 13, 2026',
     schema: 'WebPage',
     ogType: 'website',
@@ -260,8 +260,8 @@ export const STATIC_PAGES = [
     priority: '0.3',
     sections: [
       {
-        h2: 'The one cookie',
-        html: '<p>Zen sets a single cookie that remembers your player settings. It is not used for advertising, profiling or cross-site tracking.</p>',
+        h2: 'Player preferences',
+        html: '<p>Zen remembers your player settings in one cookie.</p>',
       },
       {
         h2: 'Local storage',
@@ -274,35 +274,19 @@ export const STATIC_PAGES = [
     ],
   },
 
+
   {
-    path: '/community-guidelines',
-    title: 'Community Guidelines | Zen',
-    description:
-      'Community guidelines for Zen — how to take part in ratings, what is not allowed, and how reports work.',
-    h1: 'Community Guidelines',
-    kicker: 'Community & safety',
-    lede: 'Zen’s community should make it easier to talk about anime, not harder to feel safe. These guidelines apply to ratings and any other community contribution.',
-    revision: 'August 29, 2026',
+    path: '/discover',
+    title: 'Discover Anime | Zen',
+    description: 'Browse a selection of anime by genre or get picks from your watchlist.',
+    h1: 'Discover',
+    kicker: 'Explore anime',
+    lede: 'Choose a title to watch or find something different with Surprise me.',
     schema: 'WebPage',
     ogType: 'website',
-    changefreq: 'monthly',
-    priority: '0.3',
-    sections: [
-      {
-        h2: 'Be respectful',
-        html: '<p>Disagree with the take, not the person. Harassment, hate speech, threats, doxxing and targeted abuse are not allowed.</p>',
-      },
-      {
-        h2: 'Keep it on topic and spoiler-safe',
-        html: '<p>Use the spoiler controls for plot details. Spam, repetitive self-promotion and unrelated links will be removed.</p>',
-      },
-      {
-        h2: 'Reporting and enforcement',
-        html: '<p>Reports are reviewed against these guidelines; repeated violations can lead to community features being limited.</p>',
-      },
-    ],
+    changefreq: 'weekly',
+    priority: '0.6',
   },
-
   {
     path: '/search',
     title: 'Search Anime — Browse the Catalog | Zen',
@@ -328,6 +312,13 @@ export const STATIC_PAGES = [
  * of the homepage.
  */
 export const NOINDEX_PAGES = [
+  {
+    path: '/lists',
+    title: 'My List | Zen',
+    description: 'Anime saved on this device.',
+    h1: 'My List',
+    body: '<p>Your list is saved in this browser.</p>',
+  },
   {
     path: '/history',
     title: 'Watch history | Zen',

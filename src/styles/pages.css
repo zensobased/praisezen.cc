@@ -1,0 +1,773 @@
+/* Shared headings and empty states */
+body .appMain :is(.pageHeroBand, .pageHeroInner, .pageIntro, .collectionBar) {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+body .appMain :is(.pageHeroInner, .pageHeroBand, .pageIntro)::before,
+body .appMain :is(.pageHeroBand, .pageIntro)::after,
+body
+  .appMain
+  :is(.pageKicker, .pageHeroSub, .pageLede, .settingsKicker, .zenKicker) {
+  display: none !important;
+}
+body .appMain :is(.pageHeroTitle, .pageTitle, .settingsTitle, .watchlist h1) {
+  margin: 0 !important;
+  line-height: 1.15 !important;
+  color: var(--global-text);
+  letter-spacing: -0.05em !important;
+  font-size: clamp(28px, 3vw, 36px) !important;
+  font-weight: 700 !important;
+}
+body .appMain :is(.pageTitle, .pageHeroTitle)::before {
+  content: none !important;
+}
+body .appMain .collectionBar h2 {
+  font-size: 20px !important;
+}
+body .appMain .pageHeroBand {
+  margin-bottom: 20px !important;
+}
+.catalogEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 224px;
+  width: 100%;
+  font-size: 13.6px;
+  color: var(--global-text-muted);
+  background: rgb(255 255 255 / 4%);
+  border-radius: 24px;
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+.catalogEmpty svg {
+  font-size: 27px;
+  opacity: 0.55;
+}
+.catalogEmpty a {
+  color: white;
+}
+.watchlist .sectionRow {
+  margin-bottom: 28px;
+}
+.watchlist select {
+  height: 44px;
+  padding: 0 14px;
+}
+.watchlist select option {
+  background: #141414;
+}
+
+/* History */
+body .appMain .historyLayout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 280px !important;
+  gap: 32px !important;
+  align-items: start;
+  width: 100%;
+}
+body .appMain .historyToolbar {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 8px !important;
+  width: 100%;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.historyResults {
+  grid-column: 1;
+  grid-row: 1;
+}
+body .historyPage .pageHeroBand {
+  margin-bottom: 29px !important;
+}
+body .historyToolbar > * {
+  flex: none !important;
+}
+body
+  .historyPage
+  .historyToolbar
+  :is(
+    .historySearch,
+    .historyPauseRow,
+    .historyDirBtn,
+    button[aria-label='Sort']
+  ) {
+  height: 48px !important;
+  min-height: 48px;
+  box-sizing: border-box;
+  font: 550 13.6px var(--font-body);
+  border: var(--panel-border) !important;
+  background: rgb(255 255 255 / 2%) !important;
+  border-radius: 999px !important;
+}
+.historyToolbar .historyDirBtn {
+  width: 48px;
+  justify-content: center;
+}
+body .historyPage .historySearch {
+  order: -1;
+  width: 100%;
+  padding: 0 16px;
+}
+body .historyPage .historyPauseRow {
+  gap: 12px;
+  justify-content: center;
+}
+@media (max-width: 799px) {
+  body .appMain .historyLayout {
+    display: flex !important;
+    flex-direction: column;
+    gap: 16px !important;
+  }
+  .historyResults {
+    width: 100%;
+  }
+}
+
+/* Search */
+body:has(.searchPage) {
+  background-image: radial-gradient(
+    ellipse 95vw 85vh at 70% 0,
+    #4325114f,
+    transparent
+  ) !important;
+}
+body .appMain .searchPage {
+  gap: 17px;
+}
+body .appMain .searchPage .pageIntro {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+body .appMain .searchPage .searchField {
+  margin: 0 !important;
+  width: 300px !important;
+  max-width: 100%;
+  height: 48px !important;
+  box-shadow: none !important;
+  box-sizing: border-box;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+}
+body .appMain .searchPage .searchField input {
+  box-sizing: border-box;
+  height: 48px !important;
+  font-size: 14px;
+}
+body .appMain .searchPage .filterShell {
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 100%;
+  backdrop-filter: none !important;
+}
+body .appMain .filterToolbar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  gap: 6px;
+  align-items: start;
+}
+body .appMain .filterToolbar .filterField {
+  min-width: 0;
+  width: 100%;
+}
+body .appMain .filterToolbar .filterActions {
+  width: auto;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin: 0;
+}
+body .appMain .searchPage .filterActions button {
+  font-size: 13px;
+  font-weight: 600;
+  height: 46px;
+  padding: 0 16px;
+  box-shadow: none !important;
+}
+body .appMain .searchPage .filterActions .ghostButton {
+  width: 46px;
+  padding: 0;
+}
+.resetText {
+  display: none;
+}
+body .appMain .searchPage .searchResultsBar {
+  min-height: 40px;
+  font-size: 13.6px;
+  color: var(--global-text-muted);
+}
+body .appMain .searchPage .cinemaGrid {
+  gap: 26px 20px !important;
+}
+@media (max-width: 1200px) {
+  body .appMain .filterActions .filterMoreLong {
+    display: none;
+  }
+  body .appMain .filterActions .filterMoreShort {
+    display: inline;
+  }
+}
+@media (max-width: 1050px) {
+  body .appMain .filterToolbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body .appMain .filterToolbar .filterActions {
+    grid-column: 1/-1;
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 640px) {
+  body .appMain .searchPage .pageIntro {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  body .appMain .searchPage .searchField {
+    width: 100% !important;
+  }
+  body .appMain .filterToolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body .appMain .filterField:nth-child(5) {
+    grid-column: 1/-1;
+  }
+  body .appMain .searchPage .cinemaGrid {
+    gap: 18px 10px !important;
+  }
+}
+
+/* Schedule */
+.pendingTime {
+  display: block;
+  width: 54px;
+  height: 12px;
+  border-radius: 8px;
+  background: #ffffff18;
+}
+body:has(.schedulePage) {
+  background-image:
+    radial-gradient(ellipse 55vw 110vh at 90% 32%, #a098916b, transparent 72%),
+    radial-gradient(ellipse 76vw 75vh at 54% 51%, #512a1099, transparent 96%) !important;
+  background-attachment: fixed;
+}
+body .appMain .schedulePage {
+  gap: 0 !important;
+}
+body .appMain .schedulePage .scheduleHeader {
+  justify-content: flex-start;
+  margin: 0 0 22px;
+  gap: 12px;
+  min-height: 42px;
+}
+.scheduleHeader .episodeControls,
+.scheduleHeader .scheduleMonthNav {
+  margin-left: auto;
+}
+.scheduleHeader button {
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+.scheduleHeader .episodeControls .audioSwitch {
+  box-sizing: border-box;
+}
+.scheduleHeader .episodeControls .audioSwitch button {
+  width: 45px;
+}
+.scheduleHeader .episodeControls .audioSwitch button:first-child {
+  width: 39px;
+}
+.scheduleHeader .switchCalendar {
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+.scheduleWeek {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+  gap: 38px;
+}
+.weekNav {
+  box-sizing: border-box;
+  padding: 6px;
+  border: var(--panel-border);
+  border-radius: 24px;
+  background: #0a0a0a45;
+  box-shadow: var(--panel-shadow);
+}
+.weekRange {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.weekNav button {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  font: 550 13.6px var(--font-body);
+  color: #e8e8e8bf;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-width: 0;
+}
+.weekRange button {
+  color: #eee;
+  min-width: 32px;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.weekStrip {
+  display: grid;
+  gap: 1px;
+  margin-top: 4px;
+}
+.weekStrip button {
+  position: relative;
+  height: 36px;
+  flex-direction: row-reverse;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 0 12px;
+}
+.weekStrip button::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.65;
+  border-radius: 50%;
+}
+.weekStrip b {
+  width: 20px;
+  font-weight: 650;
+}
+.weekNav button:hover {
+  background: #ffffff16;
+}
+.weekNav button[aria-pressed='true'] {
+  background: #f6f6f6;
+  color: #090909;
+}
+.shortWeekday {
+  display: none;
+}
+.scheduleDayBar {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 12px;
+  color: #ffffffbf;
+  padding: 0 0 10px;
+  border-bottom: var(--panel-border);
+  margin-bottom: 11px;
+}
+.scheduleDayBar h3 {
+  font-weight: 680;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.04em;
+}
+.scheduleDayBar span:last-child {
+  margin-left: auto;
+}
+.slotState {
+  font-size: 12px;
+  color: #ccc;
+  align-self: center;
+}
+.airingDay .airingSlot {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+}
+.airingSlot > div:first-child {
+  font: 550 13px var(--font-body);
+  letter-spacing: normal;
+  justify-content: center;
+  color: #fffc;
+}
+.airingSlot > div:first-child svg,
+.airingSlot > div:nth-child(2) > div:first-child {
+  display: none;
+}
+.airingSlot > div:nth-child(2) > div:last-child {
+  flex-direction: column;
+  gap: 10px;
+}
+.airingSlot > div:nth-child(2) > div:last-child > * {
+  flex: none !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+body .appMain .scheduleSlotCard {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px !important;
+  border-radius: 18px !important;
+  background: #0a0a0aaa !important;
+  box-shadow: none !important;
+  border: var(--panel-border);
+}
+.scheduleSlotCard .slotSummary {
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+.scheduleSlotCard .scheduleSlotThumb {
+  width: 68px;
+  min-width: 0;
+  height: 102px;
+  border-radius: 6px !important;
+}
+body .appMain .scheduleSlotCard .scheduleSlotTitle {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+body .appMain .scheduleSlotCard .scheduleEpisodeLabel {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 13px;
+  font-weight: 450;
+  color: #ffffffbf;
+}
+.scheduleEpisodeLabel small {
+  background: #ffffff1c;
+  border-radius: 999px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+@media (max-width: 799px) {
+  body:has(.schedulePage) {
+    background-image: radial-gradient(
+      ellipse 86vw 56vh at 52% 55%,
+      #4b280db3,
+      transparent
+    ) !important;
+  }
+  body .appMain .schedulePage .scheduleHeader {
+    margin: 12px 0 14px;
+    gap: 8px;
+  }
+  .scheduleHeader .episodeControls {
+    width: auto;
+  }
+  .scheduleHeader .scheduleMonthNav {
+    margin: auto;
+    max-width: 100%;
+  }
+  .scheduleWeek {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+  .weekNav {
+    padding: 11px 7px 8px;
+    border-radius: 22px;
+  }
+  .weekRange {
+    padding: 0 8px;
+  }
+  .weekStrip {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    margin-top: 8px;
+  }
+  .weekStrip .fullWeekday {
+    display: none;
+  }
+  .shortWeekday {
+    display: block;
+    font-size: 11px;
+  }
+  .weekStrip button {
+    height: 52px;
+    border-radius: 10px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 0 0 7px;
+  }
+  .weekStrip button::after {
+    right: auto;
+    bottom: 6px;
+  }
+  .scheduleDayBar {
+    margin-bottom: 12px;
+  }
+  .airingDay .airingSlot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .airingSlot > div:first-child {
+    justify-content: start;
+  }
+  .airingSlot + .airingSlot {
+    border-top: var(--panel-border);
+    padding-top: 10px;
+  }
+  .airingDay > div:has(> .airingSlot) {
+    gap: 10px;
+  }
+  body .appMain .scheduleSlotCard {
+    gap: 10px;
+    border-radius: 16px !important;
+  }
+  .scheduleSlotCard .scheduleSlotThumb {
+    width: 54px;
+    height: 81px;
+  }
+  body .appMain .scheduleSlotCard .scheduleSlotTitle {
+    font-size: 15px;
+  }
+  body .appMain .scheduleSlotCard .scheduleEpisodeLabel {
+    font-size: 12px;
+  }
+}
+@media (max-width: 365px) {
+  .scheduleHeader .episodeControls .audioSwitch button {
+    width: 36px !important;
+  }
+  .scheduleHeader .pageHeroTitle {
+    font-size: 24px !important;
+  }
+  .slotState {
+    display: none;
+  }
+  body .appMain .scheduleSlotCard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+/* Title details */
+body .appMain .infoHeroStage {
+  min-height: 0;
+}
+body .appMain .infoHeroScrim {
+  background:
+    linear-gradient(0deg, var(--global-primary-bg), transparent 88%),
+    linear-gradient(90deg, #080808bf, transparent);
+}
+body .appMain .infoActions button.saveTitle {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  flex: none;
+  font: 600 13.6px var(--font-body);
+  text-transform: none;
+}
+body .appMain .infoActions > a:first-child {
+  font-size: 13.6px;
+  height: 44px;
+  font-weight: 600;
+  min-width: 112px;
+  box-shadow: none !important;
+  text-transform: none;
+  background: white !important;
+}
+body .appMain .titlePanels {
+  grid-template-columns: minmax(0, 1fr);
+}
+body .appMain .infoTabBar {
+  padding: 4px;
+  background: #1118;
+  box-shadow: var(--panel-shadow);
+}
+body .appMain .infoTabBar button {
+  height: 40px;
+  font: 600 13.6px var(--font-body);
+  border-radius: 999px;
+}
+body .appMain .infoTabBar button[aria-selected='true'] {
+  background: white !important;
+  color: black !important;
+  box-shadow: none;
+}
+@media (min-width: 951px) {
+  .appMain .infoHeroStage {
+    margin-top: calc(-1 * var(--top-space) - 18px);
+  }
+  body .appMain .infoHeroInner {
+    padding: calc(var(--top-space) + 48px) var(--page-gutter) 0;
+  }
+  .appMain .infoHeroRow {
+    align-items: center;
+    gap: 38px;
+  }
+  .appMain .infoPosterCol {
+    width: clamp(206px,17.5vw,280px);
+    position: relative;
+  }
+  .appMain .infoHeroInfo {
+    gap: 14px;
+    flex: 1;
+  }
+  .appMain .detailHeading {
+    font-size: clamp(32px,3.2vw,52px);
+    letter-spacing: -1.8px;
+    line-height: 1.1;
+  }
+  .appMain .infoStatsRow {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .infoPosterCol:hover .infoStatsRow,
+  .infoPosterCol:focus-within .infoStatsRow {
+    opacity: 1;
+  }
+  .infoHeroInfo .detailMetadata {
+    display: flex;
+    gap: 12px;
+    margin: 0;
+  }
+  .infoHeroInfo .detailMetadata a {
+    display: flex;
+    align-items: center;
+    min-height: 0;
+    height: auto;
+    padding: 0;
+    color: #eee;
+    font-size: 13.6px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .infoHeroInfo .detailMetadata a[aria-label] {
+    display: none;
+  }
+  .infoHeroInfo
+    .detailMetadata
+    a:not(:first-child):not([aria-label] + a)::before {
+    content: '';
+    margin-right: 10px;
+    height: 12px;
+    width: 1px;
+    background: #fff5;
+  }
+  body .appMain .infoGenreLine {
+    display: none;
+  }
+  .appMain .detailPlot .detailDescription {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    max-height: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: #eee;
+    font: 400 16px/1.6 var(--font-body);
+  }
+  .appMain .detailPlot .detailDescription[aria-expanded='true'] {
+    display: block;
+  }
+  .detailPlot button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0 0;
+    border: 0;
+    font: 500 13px var(--font-body);
+    cursor: pointer;
+    background: transparent;
+    color: #bbb;
+  }
+  .detailPlot button svg {
+    font-size: 10px;
+  }
+  .detailPlot button[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+  body .appMain .infoTabBar button {
+    min-width: 134px;
+  }
+  body .appMain .overviewFacts {
+    order: -1!important;
+  }
+  .overviewFacts h2 {
+    font-size: 20px;
+    margin: 0;
+  }
+  body .appMain .overviewFacts .infoFactPanel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 30px;
+    padding: 0;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  body .overviewFacts .infoFactRow {
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    padding: 8px 0;
+    color: var(--global-text-muted);
+    font-weight: 400;
+    border: none;
+  }
+  .overviewFacts .infoFactRow span {
+    text-align: left;
+    color: var(--global-text);
+  }
+}
+@media (max-width: 950px) {
+  .detailPlot {
+    display: none;
+  }
+  body .appMain .infoActions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  body .appMain .infoActions button.saveTitle {
+    min-width: 0;
+    width: auto;
+  }
+  body .appMain .infoHeroInner {
+    padding-top: 65px;
+  }
+  body .appMain .infoHeroStage {
+    margin-top: -12px;
+  }
+}

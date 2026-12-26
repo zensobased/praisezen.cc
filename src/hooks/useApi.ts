@@ -2,7 +2,12 @@ import axios from 'axios';
 import type { Anime } from './animeInterface';
 import {
   playbackUrl, API_BASE, backendGetUrl, canUseBackendDirect } from '../lib/apiBase';
-import { getUpcomingSeason } from '../lib/upcomingSeason';
+import {
+  rankTrending,
+  recentEpisodePage,
+  RECENT_WINDOW_SECONDS,
+  SCHEDULE_BATCH_SIZE,
+} from '../lib/discoveryRanking';
 
 // Aniraku data layer — post-Consumet wiring
 // - Metadata (search, lists, anime info): AniList GraphQL DIRECT to the
@@ -544,6 +549,7 @@ interface FetchOptions {
   tags?: string[];
   id?: string;
   year?: string;
+  yearEnd?: string;
   status?: string;
   source?: string;
   countryOfOrigin?: string;
@@ -553,6 +559,11 @@ interface FetchOptions {
 }
 
 const advancedSearchCache = createCache('Advanced Search v8');
+const trendingCache = createOptimizedSessionStorageCache(
+  8,
+  10 * 60_000,
+  'Trending v5',
+);
 const animeDataCache = createCache('Data v2');
 const animeInfoCache = createCache('Info v2');
 const animeEpisodesCache = createCache('Episodes v3');
@@ -569,7 +580,7 @@ const zenStreamCache = createOptimizedSessionStorageCache(
 
 // AniList GraphQL documents
 
-const MEDIA_LIST_FIELDS = `
+export const MEDIA_LIST_FIELDS = `
   id idMal
   title { romaji english native userPreferred }
   coverImage { extraLarge large medium color }
@@ -632,6 +643,12 @@ query ($page: Int, $perPage: Int, $search: String, $genre_in: [String], $tag_in:
     }
   }
 }`;
+
+// Only discovery charts need the live activity counter.
+const TRENDING_QUERY = MEDIA_PAGE_QUERY.replace(
+  MEDIA_LIST_FIELDS,
+  MEDIA_LIST_FIELDS + ' trending',
+);
 
 // Slimmer page query for the hero / Top Airing panel. MEDIA_LIST_FIELDS
 // already includes `description`, so it must not be requested a second time
@@ -711,20 +728,44 @@ export async function fetchAdvancedSearch(
   options: FetchOptions = {},
   priority: AnilistPriority = 'high',
 ) {
+  const sort = toAnilistSort(options.sort);
+  const trending = sort[0] === 'TRENDING_DESC';
+  // Rank a full group of pages in one request, keeping the same candidates
+  // when a visitor advances to the next page. AniList allows 50 per query.
+  const groupSize = trending ? Math.max(1, Math.floor(50 / perPage)) : 1;
+  const sourcePage = Math.floor((page - 1) / groupSize) + 1;
+  const cache = trending ? trendingCache : advancedSearchCache;
   const cacheKey = generateCacheKey(
     'advancedSearch',
     searchQuery,
-    String(page),
+    String(sourcePage),
     String(perPage),
     JSON.stringify(options),
   );
-  const cached = advancedSearchCache.get(cacheKey);
-  if (cached) return cached;
+  const cached = cache.get(cacheKey);
+  const offset = ((page - 1) % groupSize) * perPage;
+  const selectPage = (group: {
+    results: ReturnType<typeof mapAnilistMediaToAnime>[];
+    currentPage: number;
+    totalPages: number;
+    totalResults: number;
+    hasNextPage: boolean;
+  }) => {
+    if (!trending) return group;
+    return {
+      ...group,
+      results: group.results.slice(offset, offset + perPage),
+      currentPage: page,
+      totalPages: Math.max(1, Math.ceil(group.totalResults / perPage)),
+      hasNextPage: offset + perPage < group.results.length || group.hasNextPage,
+    };
+  };
+  if (cached) return selectPage(cached);
 
   const variables: Record<string, any> = {
-    page,
-    perPage,
-    sort: toAnilistSort(options.sort),
+    page: sourcePage,
+    perPage: perPage * groupSize,
+    sort,
   };
   if (searchQuery) variables.search = searchQuery;
   if (options.genres && options.genres.length > 0)
@@ -737,9 +778,10 @@ export async function fetchAdvancedSearch(
     if (Number.isFinite(y)) {
       // Year = start-date year, not AniList's season tag (which only covers
       // shows whose *premiere season* was that year).
-      variables.startDate_greater = y * 10000 + 101;
-      variables.startDate_lesser = y * 10000 + 1231;
-      variables.seasonYear = y;
+      const end = Math.max(y,parseInt(options.yearEnd || '',10)||y);
+      variables.startDate_greater = y * 10000 + 100;
+      variables.startDate_lesser = end * 10000 + 1232;
+      if (end===y) variables.seasonYear = y;
     }
   }
   if (options.source) variables.source = options.source.toUpperCase();
@@ -763,22 +805,23 @@ export async function fetchAdvancedSearch(
   // The mirror now honors search + filters + sort. Keep official as a
   // safety net only when a text search comes back empty (a mirror regression
   // should not leave the search page blank).
-  let data = await anilistQuery(MEDIA_PAGE_QUERY, variables, priority);
+  const query = trending ? TRENDING_QUERY : MEDIA_PAGE_QUERY;
+  let data = await anilistQuery(query, variables, priority);
   if (searchQuery && (data?.Page?.media?.length ?? 0) === 0) {
-    data = await anilistQuery(MEDIA_PAGE_QUERY, variables, priority, true);
+    data = await anilistQuery(query, variables, priority, true);
   }
 
   const media = data?.Page?.media ?? [];
   const pageInfo = data?.Page?.pageInfo ?? {};
   const result = {
-    results: media.map(mapAnilistMediaToAnime),
+    results: (trending ? rankTrending(media) : media).map(mapAnilistMediaToAnime),
     hasNextPage: !!pageInfo.hasNextPage,
     currentPage: pageInfo.currentPage ?? page,
     totalPages: pageInfo.lastPage ?? 1,
     totalResults: pageInfo.total ?? media.length,
   };
-  advancedSearchCache.set(cacheKey, result);
-  return result;
+  cache.set(cacheKey, result);
+  return selectPage(result);
 }
 
 async function fetchListViaAnilist(
@@ -810,11 +853,15 @@ export const fetchTopAnime = (page: number, perPage: number) =>
     perPage,
     sort: ['SCORE_DESC'],
   });
-export const fetchTrendingAnime = (page: number, perPage: number) =>
-  fetchListViaAnilist('Trending v4', {
-    page,
-    perPage,
-    sort: ['TRENDING_DESC'],
+export const fetchTrendingAnime = (
+  page: number,
+  perPage: number,
+  filters: Pick<FetchOptions, 'season' | 'year'> = {},
+) =>
+  fetchAdvancedSearch('', page, perPage, {
+    ...filters,
+    isAdult: false,
+    sort: ['TRENDING_DESC', 'POPULARITY_DESC'],
   });
 export const fetchPopularAnime = (page: number, perPage: number) =>
   fetchListViaAnilist('Popular v4', {
@@ -836,22 +883,13 @@ export const fetchTopAiringAnime = (page: number, perPage: number) =>
     },
     MEDIA_PAGE_QUERY_WITH_DESCRIPTION,
   );
-export const fetchUpcomingSeasons = (page: number, perPage: number) => {
-  // Nearest upcoming: soonest start date first (popularity tiebreak) so the
-  // panel leads with titles airing within days, not next-season blockbusters
-  // that may be a year out. The season is looked up on AniList's calendar,
-  // since asking for one that has already run (a December query for the
-  // spring that passed) comes back with nothing.
-  const { season, year: seasonYear } = getUpcomingSeason();
-  return fetchListViaAnilist('Upcoming v3', {
-    page,
-    perPage,
-    season,
-    seasonYear,
+// Show the most anticipated titles, including releases without a season yet.
+export const fetchUpcomingSeasons = (page: number, perPage: number) =>
+  fetchAdvancedSearch('', page, perPage, {
     status: 'NOT_YET_RELEASED',
-    sort: ['START_DATE', 'POPULARITY_DESC'],
+    sort: ['POPULARITY_DESC'],
+    isAdult: false,
   });
-};
 
 // Fetch Anime DATA / INFO via AniList detail query (provider arg kept for compat)
 export async function fetchAnimeData(animeId: string) {
@@ -1368,79 +1406,57 @@ query ($p: Int, $perPage: Int, $a: Int, $b: Int, $c: Int, $d: Int, $e: Int, $f: 
   return entries;
 }
 
-// Recent / airing schedule via AniList (direct)
-export async function fetchRecentEpisodes(
-  page: number = 1,
-  perPage: number = 18,
-) {
-  const cache = createCache('RecentEpisodes v3');
-  const cacheKey = generateCacheKey(
-    'recentEpisodes',
-    String(page),
-    String(perPage),
-  );
-  const cached = cache.get(cacheKey);
-  if (cached) return cached;
-  // "NEWEST" = shows with the freshest episodes. Keep one fixed recent
-  // window and paginate the schedules themselves; time-window paging kept
-  // returning the same weekly shows because each window ended on the same
-  // broadcast day. A 30-day window gives ~167 pages of room.
-  const WINDOW = 30 * 24 * 60 * 60;
-  const now = Math.floor(Date.now() / 1000);
-  const seen = new Set<string>();
-  const results: any[] = [];
-  // The Newest rail only needs card identity, not descriptions/trailers.
-  // 30 schedules dedupe to enough unique shows for a 12-card page.
-  const BATCH = 30;
-  const RECENT_MEDIA_FIELDS = `
-    id idMal
-    title { romaji english native userPreferred }
-    coverImage { extraLarge large medium color }
-    bannerImage format status episodes averageScore genres
-    season seasonYear isAdult
-  `;
-  const query = `
+// Each five-minute snapshot shares its cutoff and source batches across
+// desktop/mobile page sizes. The main metadata cache lasts a full day.
+const recentEpisodesCache = createOptimizedSessionStorageCache(
+  12,
+  5 * 60_000,
+  'RecentEpisodes v5',
+);
+const RECENT_EPISODES_QUERY = `
 query ($page: Int, $perPage: Int, $greater: Int, $lesser: Int) {
   Page(page: $page, perPage: $perPage) {
-    pageInfo { total currentPage lastPage hasNextPage }
+    pageInfo { total hasNextPage }
     airingSchedules(airingAt_greater: $greater, airingAt_lesser: $lesser, sort: TIME_DESC) {
       airingAt episode
       media {
-        ${RECENT_MEDIA_FIELDS}
+        id idMal
+        title { romaji english native userPreferred }
+        coverImage { extraLarge large medium color }
+        bannerImage format status episodes averageScore genres
+        season seasonYear isAdult popularity trending
       }
     }
   }
 }`;
-  const data = await anilistQuery(query, {
-    page,
-    perPage: BATCH,
-    greater: now - WINDOW,
-    lesser: now,
+
+export async function fetchRecentEpisodes(
+  page: number = 1,
+  perPage: number = 18,
+) {
+  const asOf = Math.floor(Date.now() / 300_000) * 300;
+  const ranked = await recentEpisodePage(page, perPage, asOf, async (batch) => {
+    const key = generateCacheKey(String(asOf), String(batch));
+    const cached = recentEpisodesCache.get(key);
+    if (cached) return cached;
+    const data = await anilistQuery(RECENT_EPISODES_QUERY, {
+      page: batch,
+      perPage: SCHEDULE_BATCH_SIZE,
+      greater: asOf - RECENT_WINDOW_SECONDS,
+      lesser: asOf + 1,
+    });
+    if (!Array.isArray(data?.Page?.airingSchedules)) {
+      throw new Error('Invalid recent episode response');
+    }
+    recentEpisodesCache.set(key, data.Page);
+    return data.Page;
   });
-  const schedules = data?.Page?.airingSchedules ?? [];
-  for (const s of schedules) {
-    const media = s?.media;
-    const id = String(media?.id ?? '');
-    if (!id || seen.has(id)) continue;
-    if (media?.isAdult) continue;
-    if (!media?.title?.english && !media?.title?.romaji) continue;
-    seen.add(id);
-    const mapped = mapAnilistMediaToAnime(media) as ReturnType<
-      typeof mapAnilistMediaToAnime
-    > & { latestEpisode?: number; latestAiredAt?: number };
-    mapped.latestEpisode = Number(s?.episode) || undefined;
-    mapped.latestAiredAt = Number(s?.airingAt) || undefined;
-    results.push(mapped);
-    if (results.length >= perPage) break;
-  }
-  const pageInfo = data?.Page?.pageInfo ?? {};
-  const result = {
-    results,
-    hasNextPage: results.length >= perPage && !!pageInfo.hasNextPage,
-    currentPage: pageInfo.currentPage ?? page,
-    totalPages: pageInfo.lastPage ?? 1,
-    totalResults: pageInfo.total ?? schedules.length,
+  return {
+    ...ranked,
+    results: ranked.results.map(({ media, episode, airingAt }) => ({
+      ...mapAnilistMediaToAnime(media),
+      latestEpisode: episode,
+      latestAiredAt: airingAt,
+    })),
   };
-  cache.set(cacheKey, result);
-  return result;
 }

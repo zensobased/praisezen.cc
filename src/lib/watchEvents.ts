@@ -18,7 +18,7 @@ import {
   deriveStatusAfterWatch,
   type ListStatus,
 } from './listStatus';
-import { readLocalBookmarks, writeLocalBookmarks } from './sync';
+import { readLocalBookmarks, writeLocalBookmarks } from './bookmarks';
 
 export interface WatchEpisodeLike {
   id?: unknown;

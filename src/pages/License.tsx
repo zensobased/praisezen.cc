@@ -45,7 +45,7 @@ const License = () => {
       <p>This hosted Zen deployment and any separate backend service may have different repositories, configuration, and provider integrations. Review the source and license notices for the exact component you modify; do not assume that changing a frontend file alone settles every licensing obligation.</p>
 
       <h2 id='third-party'>4. Third-party notices</h2>
-      <p>AniList, Supabase, Vercel, React, styled-components, player libraries, GIF providers, stream providers, artwork, titles, and trademarks belong to their respective owners. Zen is not affiliated with or endorsed by AniList, any anime studio, or any third-party stream host unless explicitly stated. Check the repository’s dependency and asset notices before redistributing a build.</p>
+      <p>AniList, Vercel, React, styled-components, player libraries, GIF providers, stream providers, artwork, titles, and trademarks belong to their respective owners. Zen is not affiliated with or endorsed by AniList, any anime studio, or any third-party stream host unless explicitly stated. Check the repository’s dependency and asset notices before redistributing a build.</p>
 
       <h2 id='source'>5. Complete text, source, and warranty</h2>
       <p>The complete AGPL text is in the repository’s <code>LICENSE</code> file and on the <a href='https://www.gnu.org/licenses/agpl-3.0.html' target='_blank' rel='noreferrer'>GNU website</a>. The source repository is available at <a href='https://github.com/zensobased/praisezen.cc' target='_blank' rel='noreferrer'>the project repository</a>. For a license question that affects a distribution, commercial use, or legal notice, have qualified counsel review the exact code and facts.</p>

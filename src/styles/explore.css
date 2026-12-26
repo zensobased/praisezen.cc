@@ -1,0 +1,615 @@
+body
+  #root
+  > .appMain:has(main.exploreUI, .historyPage, .schedulePage, .infoHero) {
+  padding-top: calc(var(--top-space) + 22px) !important;
+}
+body
+  .appMain
+  :is(.exploreUI h1, .historyPage .pageHeroTitle, .schedulePage .pageTitle) {
+  margin: 0 !important;
+  font: 680 clamp(28px, 3vw, 48px)/1 var(--font-body) !important;
+  letter-spacing: -0.07em !important;
+}
+.exploreUI,
+.exploreUI *,
+.pageArt,
+.zenOverlay {
+  box-sizing: border-box;
+}
+.exploreUI {
+  color: var(--global-text);
+  font: 400 14px/1.5 var(--font-body);
+  min-width: 0;
+}
+.exploreUI :is(button, a, input, select, textarea) {
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+}
+.exploreUI :is(h2, h3, p) {
+  margin: 0;
+}
+.exploreUI :is(button, select) {
+  cursor: pointer;
+}
+.exploreUI button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.exploreUI :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.exploreUI :is(.softBtn, .roundBtn),
+.infoControl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding-inline: 15px;
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  border-radius: 999px;
+  background: var(--panel-fill);
+  backdrop-filter: blur(8px);
+  font-size: 13.6px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+  color: var(--global-text);
+  cursor: pointer;
+}
+.exploreUI :is(.softBtn, .roundBtn) svg {
+  flex: none;
+  font-size: 16px;
+}
+.exploreUI .roundBtn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex: none;
+}
+.exploreUI :is(.softBtn, .roundBtn):not(:disabled):hover,
+.infoControl:hover {
+  background: #ffffff20;
+}
+.exploreUI .softBtn.bright,
+.exploreUI .softBtn.bright:hover {
+  background: white;
+  color: #080808;
+}
+.exploreUI .softBtn.bright:hover {
+  filter: brightness(0.92);
+}
+.exploreUI .segments {
+  display: flex;
+  align-items: stretch;
+  height: 50px;
+  gap: 4px;
+  padding: 4px;
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  border-radius: 999px;
+  background: var(--panel-fill);
+  backdrop-filter: blur(6px);
+}
+.exploreUI .segments :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #aaa;
+  font-size: 13.6px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.exploreUI .segments :is(button, a):hover {
+  background: #fff1;
+  color: white;
+}
+.exploreUI
+  .segments
+  :is([aria-selected='true'], [aria-pressed='true'], .selected) {
+  background: white !important;
+  color: black !important;
+}
+.pageArt {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #0c0c10;
+}
+.pageArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: blur(72px);
+  transform: scale(1.25);
+}
+.pageArt:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, #080808ed, #0808089e 55%, #080808d0);
+}
+.catalogPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-weight: 600;
+  margin-top: 28px;
+}
+.catalogPages.compactPages {
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 20px 0 18px;
+  color: #bbb;
+  font-weight: 400;
+  font-size: 13.6px;
+}
+.catalogPages.compactPages span {
+  margin-right: auto;
+}
+.catalogPages.compactPages .softBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  padding: 0;
+  color: white;
+}
+body:has(.zenOverlay[open]) {
+  overflow: hidden;
+}
+.zenOverlay {
+  margin: auto;
+  padding: 0;
+  max-height: min(86dvh, 820px);
+  width: min(540px, calc(100vw - 26px));
+  max-width: none;
+  border-radius: 28px;
+  background: #161618ed;
+  backdrop-filter: blur(32px);
+  border: var(--panel-border);
+  box-shadow: 0 20px 70px #0006;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.zenOverlay::backdrop {
+  background: #0007;
+  backdrop-filter: blur(9px);
+}
+.dialogInterior {
+  padding: 24px;
+}
+.dialogInterior > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.dialogInterior > header h2 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.zenOverlay form,
+.stackForm {
+  display: grid;
+  gap: 16px;
+}
+.zenOverlay :is(input, textarea, select),
+.stackForm input {
+  display: block;
+  width: 100%;
+  background: #08080988;
+  border-radius: 12px;
+  border: var(--panel-border);
+  padding: 12px 14px;
+  resize: vertical;
+}
+.exploreUI option {
+  background: #171717;
+  color: white;
+}
+.loadingTile {
+  background: linear-gradient(100deg, #ffffff06, #ffffff15, #ffffff06);
+  background-size: 200% 100%;
+  animation: shineZen 1.4s infinite linear;
+}
+@keyframes shineZen {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.trendView {
+  margin-inline: calc(max(12px, 2vw) - var(--page-gutter));
+}
+.trendHeader {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(390px, 34vw) 1fr;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.trendHeader .segments button {
+  flex: 1;
+}
+.yearPicker {
+  justify-self: end;
+  position: relative;
+  width: 104px;
+  height: 44px !important;
+  gap: 14px !important;
+}
+.yearPicker select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
+.yearPicker:focus-within {
+  outline: 2px solid white;
+}
+.chartList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.chartRow {
+  --poster: clamp(112px, 11.56vw, 176px);
+  position: relative;
+  padding: 12px;
+  border: var(--panel-border);
+  border-radius: 24px;
+  background-color: var(--panel-fill);
+  box-shadow: var(--panel-shadow);
+  min-width: 0;
+  transition: background 0.2s;
+}
+.chartRow:hover {
+  background-color: #252525b0;
+}
+.chartRow > a {
+  display: flex;
+  gap: clamp(12px, 1.4vw, 22px);
+  height: calc(1.5 * var(--poster));
+  overflow: hidden;
+}
+.chartRow > a > img {
+  width: var(--poster);
+  flex: none;
+  height: 100%;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.chartRow > a > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.chartRow h2,
+.chartRow p,
+.discoveryInfo p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+}
+.chartRow h2 {
+  font-size: clamp(16px, 1.45vw, 22px);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1.375;
+  flex: none;
+}
+.chartRow p {
+  font-size: 13px;
+  line-height: 21px;
+  color: #b5b5b5;
+  -webkit-line-clamp: 7;
+}
+.chartRow .tileMeta {
+  margin: 0;
+  flex: none;
+}
+.chartRow .tileMeta span {
+  background: #08080866;
+}
+.chartRow .tileMeta svg {
+  width: 10px;
+}
+.statusPoint {
+  width: 8px;
+  height: 8px;
+  background: #00aaff;
+  border-radius: 50%;
+  flex: none;
+}
+.statusPoint.airing {
+  background: #adff00;
+}
+.chartRow .saveTitle {
+  position: absolute;
+  top: 20px;
+  left: calc(var(--poster) - 32px);
+  height: 36px;
+  min-width: 36px;
+  opacity: 0;
+}
+.chartRow:is(:hover, :focus-within) .saveTitle,
+.chartRow .saveTitle[aria-expanded='true'] {
+  opacity: 1;
+}
+
+.discoverHeader,
+.discoverChoices,
+.discoveryActions {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.discoverHeader {
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 36px;
+}
+.discoverHeader p {
+  color: #bcbcbc;
+  margin-top: 9px;
+  font-size: 13.6px;
+}
+.discoverSpot,
+.discoveryLoading {
+  --inset: 4.5vw;
+  --wide: min(57.82vw, 92.5svh, 940px);
+  --high: calc(var(--wide) * 0.5625);
+  position: relative;
+}
+.discoveryLoading {
+  height: var(--high);
+  border-radius: 20px;
+}
+.discoverStage {
+  position: relative;
+  margin-inline: calc(0px - var(--page-gutter));
+}
+.discoverRail {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  height: var(--high);
+  padding-inline: calc(var(--inset) + var(--page-gutter)) 50vw;
+  scrollbar-width: none;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+}
+.discoverRail button,
+.discoverThumbs button {
+  flex: none;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 18px;
+  width: calc(var(--high) * 0.6667);
+  background: #111;
+}
+.discoverRail button[aria-pressed='true'] {
+  position: relative;
+  width: var(--wide);
+  border-color: white;
+}
+.discoverRail img,
+.discoverThumbs img {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  opacity: 0.78;
+}
+.discoverRail button:is([aria-pressed='true'], :hover) img {
+  opacity: 1;
+}
+.previewPlay {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: grid;
+  place-items: center;
+  background: #0007;
+  border-radius: 50%;
+  height: 58px;
+  width: 58px;
+  font-size: 20px;
+}
+.discoverStage > .roundBtn {
+  position: absolute;
+  top: calc(50% - 20px);
+  left: 18px;
+}
+.discoverStage > .roundBtn.discoveryNext {
+  left: auto;
+  right: 18px;
+}
+.discoverTrailer {
+  position: absolute;
+  left: calc(var(--inset) + var(--page-gutter));
+  top: 0;
+  width: var(--wide);
+  height: var(--high);
+  border-radius: 18px;
+  border: none;
+  background: black;
+}
+.discoveryInfo {
+  width: var(--wide);
+  margin: 20px 0 0 var(--inset);
+}
+.discoveryInfo h2 {
+  font-size: clamp(23.2px, 2.3vw, 36px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.discoveryInfo > div:first-of-type {
+  color: #bbb;
+  margin-block: 7px;
+  font-weight: 550;
+}
+.discoveryInfo p {
+  -webkit-line-clamp: 3;
+}
+.discoveryActions {
+  margin-top: 17px;
+}
+.discoveryActions .bright {
+  min-width: 108px;
+}
+.discoveryActions button.saveTitle {
+  padding: 0 14px;
+}
+.discoverThumbs {
+  display: none;
+}
+@media (hover: none) {
+  .chartRow .saveTitle {
+    opacity: 1;
+  }
+}
+@media (max-width: 1000px) {
+  .chartList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chartRow {
+    --poster: clamp(112px, 19vw, 148px);
+  }
+  .trendHeader {
+    grid-template-columns: 1fr auto;
+  }
+  .trendHeader .segments {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 899px) {
+  body
+    #root:has(.announcements)
+    > .appMain:has(main.exploreUI, .historyPage, .schedulePage) {
+    padding-top: 26px !important;
+  }
+  .trendHeader {
+    margin-bottom: 20px;
+  }
+  .chartList {
+    gap: 12px;
+  }
+  .chartRow {
+    border-radius: 18px;
+  }
+  .chartRow > a {
+    gap: 12px;
+  }
+  .chartRow h2 {
+    line-height: 1.3;
+  }
+  .chartRow p {
+    -webkit-line-clamp: 5;
+    font-size: 12.8px;
+    line-height: 19.5px;
+  }
+  .chartRow:has(h2) .tileMeta span[title] {
+    display: none;
+  }
+  .chartRow:has(h2) .tileMeta {
+    gap: 6px;
+  }
+  .chartRow .tileMeta span {
+    min-width: max-content;
+  }
+  .chartRow .tileMeta {
+    overflow-y: hidden;
+  }
+  .discoverHeader {
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .discoverSpot {
+    --inset: 0px;
+    --wide: calc(100vw - var(--page-gutter) * 2);
+    --high: min(40svh, calc(var(--wide) * 0.89));
+  }
+  .discoverRail {
+    gap: 8px;
+    padding-right: var(--page-gutter);
+  }
+  .discoverStage > .roundBtn {
+    left: calc(var(--page-gutter) + 8px);
+  }
+  .discoverStage > .roundBtn.discoveryNext {
+    right: calc(var(--page-gutter) + 8px);
+  }
+  .discoveryInfo {
+    margin-top: 14px;
+  }
+  .discoverThumbs {
+    display: flex;
+    gap: 8px;
+    overflow: auto;
+    scrollbar-width: none;
+    margin-top: 16px;
+  }
+  .discoverThumbs button {
+    width: 56px;
+    height: 75px;
+    border-radius: 12px;
+  }
+  .discoverThumbs button[aria-pressed='true'] {
+    width: 120px;
+    border-color: white;
+  }
+  .discoveryActions .saveTitle {
+    font-size: 0;
+    gap: 0;
+    padding: 0 !important;
+  }
+  .discoveryActions .bright {
+    min-width: 84px;
+  }
+  .discoveryActions .previewToggle {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadingTile {
+    animation: none;
+  }
+}
+
+.siteFooter .newsTrigger {
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.exploreUI .catalogEmpty {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 64px 12px;
+  color: #ccc;
+  text-align: center;
+}

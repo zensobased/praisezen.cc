@@ -1,3 +1,8 @@
+import {picks} from '../lib/spotlight';
+import {Overlay} from '../components/ExploreShared';
+import RateTitle from '../components/RateTitle';
+import {FiFilm} from 'react-icons/fi';
+import { ListButton } from '../components/Cards/ListButton';
 import React, {
   useEffect,
   useRef,
@@ -19,7 +24,6 @@ import {
   FaEyeSlash,
   FaMicrophone,
   FaStar,
-  FaInfoCircle,
   FaUndo,
 } from 'react-icons/fa';
 import { SiAnilist, SiMyanimelist } from 'react-icons/si';
@@ -209,10 +213,10 @@ const trailerSearchUrl = (anime: Anime): string | null => {
 // meta tag now.)
 // Tab set + per-media persistence
 
-type InfoTab = 'Overview' | 'Characters' | 'Artwork' | 'Episodes';
+type InfoTab = 'Recommended' | 'Overview' | 'Characters' | 'Artwork' | 'Episodes';
 
-// Four hydrated tabs, gated by accessMode (default `watch`), in display order.
-const INFO_TABS: InfoTab[] = ['Overview', 'Characters', 'Artwork', 'Episodes'];
+// Keep the stored Characters key compatible with older visits.
+const INFO_TABS: InfoTab[] = ['Overview', 'Episodes', 'Characters', 'Artwork', 'Recommended'];
 
 // Info-section key, stored in the navigation record map under
 // `localStorage['aniraku:navigation'].infoSection[mediaId]`.
@@ -3076,6 +3080,7 @@ const Info: React.FC = () => {
 
   // Tab state — effective localStorage record `aniraku:navigation`
   // No query-param read: the stored section (or Overview) is the entry tab.
+  const [trailerOpen,setTrailerOpen]=useState(false);
   const [activeSection, setActiveSection] = useState<InfoTab>('Overview');
   // Stored `listLayout-[{animeId}]`; null → EpisodeList's default heuristic,
   // resolved in the render body once `episodes` has loaded.
@@ -3486,6 +3491,7 @@ const Info: React.FC = () => {
   // Banner: raw bannerImage when supplementary loaded; else detect from
   // cover (bannerImage||poster) differing from the poster (image).
   const bannerImage =
+    picks.find(item=>item.id===String(animeInfo.id))?.cover ??
     animeInfo.bannerImage ??
     (animeInfo.cover && animeInfo.cover !== animeInfo.image
       ? animeInfo.cover
@@ -3546,7 +3552,7 @@ const Info: React.FC = () => {
   // beside the poster (no season chip) and the desktop one includes the
   // season, each gated by its wrapper's display rule.
   const chipList = (showSeason: boolean) => (
-    <ChipList>
+    <ChipList className="detailMetadata">
       {!!score && (
         <StatChip
           $score
@@ -3577,7 +3583,7 @@ const Info: React.FC = () => {
           )}&sort=POPULARITY_DESC&type=ANIME`}
           style={genreTagVars(accentColor)}
         >
-          {animeInfo.type}
+          {animeInfo.type === "TV" ? "TV Series" : animeInfo.type}
         </StatChip>
       )}
       {statusParam && (
@@ -3587,7 +3593,7 @@ const Info: React.FC = () => {
           )}&sort=POPULARITY_DESC&type=ANIME`}
           style={genreTagVars(accentColor)}
         >
-          {displayStatus(animeInfo.status)}
+          {animeInfo.totalEpisodes ? animeInfo.totalEpisodes + (animeInfo.totalEpisodes===1?' episode':' episodes') : displayStatus(animeInfo.status)}
         </StatChip>
       )}
       {showSeason && !!animeInfo.season && (
@@ -3669,19 +3675,13 @@ const Info: React.FC = () => {
   const dubCount: number | null =
     trackCounts && !trackCounts.missing ? trackCounts.dub : null;
 
-  // Compact-details middle rows (Duration → End Date): rendered inline when
+  // Compact-details middle rows (Season → End Date): rendered inline when
   // the anime has prequel/sequel (cut at End Date), otherwise parked inside
   // DetailsExtra behind the Show-more toggle (cut at Episodes). Single
   // definition — only one branch ever mounts. All desktop-only rows
   // ($hideOnMobile); mobile keeps its full hero-card copy.
   const midRows = (
     <>
-      <div className='infoFactRow' key='duration'>
-        Duration
-        <span>
-          {animeInfo.duration ? `${animeInfo.duration} min` : 'Unknown'}
-        </span>
-      </div>
       <div className='infoFactRow' key='season'>
         Season
         <span>
@@ -3759,8 +3759,35 @@ const Info: React.FC = () => {
     <InfoContainer>
       {/* Cinematic stage: backdrop runs under the nav; poster/title/actions
           sit on the scrim's lower half. */}
-      <HeroStage>
+                {trailerOpen && <Overlay title='Trailer' variant='trailerWindow' close={()=>setTrailerOpen(false)}>
+                  <OverviewSection>
+
+                    <TrailerBox ref={trailerBoxRef}>
+                      {trailerId ? (
+                        <TrailerFrame
+                          ref={trailerFrameRef}
+                          src={`https://www.youtube-nocookie.com/embed/${trailerId}`}
+                          title={`${title} trailer`}
+                          referrerPolicy='strict-origin-when-cross-origin'
+                          allowFullScreen
+                        />
+                      ) : searchTrailerUrl ? (
+                        <SearchTrailerBtn
+                          href={searchTrailerUrl}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                        >
+                          Search Trailer
+                        </SearchTrailerBtn>
+                      ) : null}
+                      {/* live has NO description show-more here — `yt` expands
+                          by click; the only show-more is the facts rail `$e` */}
+                    </TrailerBox>
+                  </OverviewSection>
+                </Overlay>}
+      <HeroStage className='infoHeroStage'>
         <BannerImg
+          className='infoBannerImg'
           src={hasBanner ? bannerImage : BANNER_PLACEHOLDER}
           alt={`${title} banner`}
           style={{
@@ -3768,7 +3795,7 @@ const Info: React.FC = () => {
             opacity: hasBanner ? 1 : 0.2,
           }}
         />
-        <HeroScrim aria-hidden='true' />
+        <HeroScrim className='infoHeroScrim' aria-hidden='true' />
         <HeroInner ref={heroPanelRef} className='infoHeroInner'>
           <HeroRow className='infoHeroRow'>
             <PosterCol className='infoPosterCol'>
@@ -3811,21 +3838,8 @@ const Info: React.FC = () => {
               {/* Desktop: the title + chips sit right of the poster, ON the
                   scrim (≥951). ≤950 the mobile title shows instead. */}
               <TitleBlock>
-                {titleLogo && !titleLogoFailed ? (
-                  <div className='infoTitleLogo'>
-                    <img
-                      src={titleLogo}
-                      alt={title}
-                      loading='eager'
-                      fetchPriority='high'
-                      decoding='async'
-                      onError={() => setTitleLogoFailed(true)}
-                    />
-                  </div>
-                ) : (
-                  <Title as='div'>{title}</Title>
-                )}
-                {chipList(true)}
+                <Title as="div" className="detailHeading">{title}</Title>
+                {chipList(false)}
               </TitleBlock>
               {/* live `Ze` (infoMobileTitle): h1 + chips follow the poster;
                   the synopsis lives full-width below this row
@@ -3843,11 +3857,11 @@ const Info: React.FC = () => {
                     />
                   </div>
                 ) : (
-                  <Title $mobile as='div'>
+                  <Title $mobile as='div' className='infoTitleText'>
                     {title}
                   </Title>
                 )}
-                {chipList(false)}
+                {chipList(true)}
               </TitleBlock>
               {genres.length > 0 && (
                 <GenreLine className='infoGenreLine' aria-label='Genres'>
@@ -3898,17 +3912,49 @@ const Info: React.FC = () => {
                   ) : (
                     <WatchNow to={watchPath} title={`Watch ${title} Now`}>
                       <FaPlay />
-                      <WatchLabelWide>WATCH NOW</WatchLabelWide>
-                      <WatchLabelNarrow>WATCH</WatchLabelNarrow>
+                      <WatchLabelWide>Play</WatchLabelWide>
+                      <WatchLabelNarrow>Play</WatchLabelNarrow>
                     </WatchNow>
                   )}
+                  <ListButton labelled entry={{id: animeInfo.id, title, image: animeInfo.image}} total={animeInfo.totalEpisodes} />
+                  <RateTitle key={animeInfo.id} id={animeInfo.id} />
+                  {(trailerId || searchTrailerUrl) && <button className="infoControl" aria-label="Trailer" onClick={()=>setTrailerOpen(true)}><FiFilm/><span>Trailer</span></button>}
                 </PosterActions>
+                {fullDesc && <div className="detailPlot">
+                    <DescriptionText className="detailDescription"
+                      $expanded={descExpanded}
+                      $desktopOnly
+                      role='button'
+                      tabIndex={0}
+                      aria-expanded={descExpanded}
+                      aria-label={
+                        descExpanded
+                          ? 'Collapse overview'
+                          : 'Expand overview'
+                      }
+                      style={
+                        descExpanded ? { maxHeight: 'none' } : undefined
+                      }
+                      onClick={() => setDescExpanded((v) => !v)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          setDescExpanded((v) => !v);
+                        }
+                      }}
+                    >
+                      {fullDesc}
+                    </DescriptionText>
+                  {fullDesc.length > 200 && <button onClick={() => setDescExpanded(v => !v)} aria-expanded={descExpanded}>
+                    {descExpanded ? 'Show less' : 'Read more'} <FaChevronDown />
+                  </button>}
+                </div>}
             </HeroInfo>
           </HeroRow>
             {/* Mobile synopsis — full-width, 4-line clamp collapsed, tap to
                 expand to full text */}
             {fullDesc && (
-              <MobileSynopsis>
+              <MobileSynopsis className='infoMobileSynopsis'>
                 <MobileSynopsisText
                   $expanded={descExpanded}
                   role='button'
@@ -3934,7 +3980,7 @@ const Info: React.FC = () => {
                 2nd-column card. Collapsed by default, natural height when
                 open (page scrolls). Hidden ≥951 by its own styles;
                 desktop keeps its details rows in the sidebar panel. */}
-            <HeroDetailsCard>
+            <HeroDetailsCard className='infoDetailsCard'>
                   <HeroDetailsToggle
                     className='infoHeroDetailsToggle'
                     type='button'
@@ -3955,7 +4001,7 @@ const Info: React.FC = () => {
                               animeInfo.type,
                             )}&type=ANIME`}
                           >
-                            {capitalize(animeInfo.type)}
+                            {animeInfo.type === "TV" ? "TV" : capitalize(animeInfo.type)}
                           </Link>
                         ) : (
                           'Unknown'
@@ -4097,13 +4143,110 @@ const Info: React.FC = () => {
         </HeroInner>
       </HeroStage>
 
-      <DataWrapper ref={dataWrapperRef}>
-        {/* facts rail — secondary details, desktop only (phones keep the
-            compact hero details accordion). */}
-        <SideColumn>
+      <DataWrapper ref={dataWrapperRef} className="titlePanels">
+
+
+        {/* main column — tab bar + active panel */}
+        <MainColumn ref={mainColRef} className='infoMainColumn'>
+          <TabBar className='infoTabBar' role='tablist' aria-label='Anime info sections'>
+            {INFO_TABS.map((tab) => (
+              <Tab
+                key={tab}
+                id={`info-tab-${tab}`}
+                type='button'
+                role='tab'
+                $active={activeSection === tab}
+                aria-selected={activeSection === tab}
+                aria-controls={`info-panel-${tab}`}
+                onClick={() => {
+                  setActiveSection(tab);
+                  if (animeId) writeInfoSection(animeId, tab);
+                }}
+              >
+                {tab==='Characters'?'Cast':tab}
+              </Tab>
+            ))}
+          </TabBar>
+
+          <TabPanel
+            key={activeSection}
+            id={`info-panel-${activeSection}`}
+            role='tabpanel'
+            aria-labelledby={`info-tab-${activeSection}`}
+          >
+            {activeSection==='Recommended' && <>
+              {!recsList.length && <EmptyState><p>No recommendations available yet.</p></EmptyState>}
+          {recsList.length > 0 && (
+            <DragListBox>
+              <DragListTitle>Recommendations</DragListTitle>
+              <DragListRelative>
+                <DragListWrapper
+                  ref={recsScrollRef}
+                  onScroll={(event) => {
+                    const el = event.currentTarget;
+                    setRecsVis([
+                      el.scrollLeft > 0,
+                      el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+                    ]);
+                  }}
+                >
+                  {recsList.map((rec) => (
+                    <DragListItem key={rec.id}>
+                      <CardItem anime={toCardAnime(rec)} posterOnly showSummary />
+                    </DragListItem>
+                  ))}
+                </DragListWrapper>
+                <DragListFade $side='left' $visible={recsVis[0]} />
+                <DragListFade $side='right' $visible={recsVis[1]} />
+                <DragListScrollBtn
+                  $side='left'
+                  type='button'
+                  aria-label='Scroll recommendations backwards'
+                  data-visible={recsVis[0] ? 'true' : 'false'}
+                  onClick={() =>
+                    recsScrollRef.current?.scrollBy({
+                      left: window.innerWidth < 600 ? -350 : -800,
+                      behavior: 'smooth',
+                    })
+                  }
+                >
+                  <DragNudge $left>
+                    <FaChevronLeft />
+                  </DragNudge>
+                </DragListScrollBtn>
+                <DragListScrollBtn
+                  $side='right'
+                  type='button'
+                  aria-label='Scroll recommendations forwards'
+                  data-visible={recsVis[1] ? 'true' : 'false'}
+                  onClick={() =>
+                    recsScrollRef.current?.scrollBy({
+                      left: window.innerWidth < 600 ? 350 : 800,
+                      behavior: 'smooth',
+                    })
+                  }
+                >
+                  <DragNudge>
+                    <FaChevronRight />
+                  </DragNudge>
+                </DragListScrollBtn>
+              </DragListRelative>
+            </DragListBox>
+          )}
+            </>}
+            {activeSection === 'Overview' && (
+              <OverviewBox>
+        <SideColumn className="overviewFacts">
+          <h2>About this anime</h2>
           <FactRail className='infoFactRail'>
           <div className='infoFactStrip'>
             <div className='infoFactPanel'>
+              {genres.length > 0 && <div className="infoFactRow">Genres
+                <span>{genres.map((genre, index) => <React.Fragment key={genre}>
+                  {index > 0 && ', '}<Link to={'/search?genres=' + plusEncode(genre)}>{genre}</Link>
+                </React.Fragment>)}</span>
+              </div>}
+              {!!animeInfo.duration && <div className="infoFactRow">Runtime<span>{animeInfo.duration} min</span></div>}
               {!!officialSite && (
                 <div className='infoFactRow' key='official-site'>
                   Official Site
@@ -4215,102 +4358,6 @@ const Info: React.FC = () => {
           </div>
           </FactRail>
         </SideColumn>
-
-        {/* main column — tab bar + active panel */}
-        <MainColumn ref={mainColRef} className='infoMainColumn'>
-          <TabBar className='infoTabBar' role='tablist' aria-label='Anime info sections'>
-            {INFO_TABS.map((tab) => (
-              <Tab
-                key={tab}
-                id={`info-tab-${tab}`}
-                type='button'
-                role='tab'
-                $active={activeSection === tab}
-                aria-selected={activeSection === tab}
-                aria-controls={`info-panel-${tab}`}
-                onClick={() => {
-                  setActiveSection(tab);
-                  if (animeId) writeInfoSection(animeId, tab);
-                }}
-              >
-                {tab}
-              </Tab>
-            ))}
-          </TabBar>
-
-          <TabPanel
-            key={activeSection}
-            id={`info-panel-${activeSection}`}
-            role='tabpanel'
-            aria-labelledby={`info-tab-${activeSection}`}
-          >
-            {activeSection === 'Overview' && (
-              <OverviewBox>
-                {fullDesc && (
-                  <OverviewSection>
-                    <SectionBar>
-                      <SectionBarLabel>
-                        <FaInfoCircle />
-                        Overview
-                      </SectionBarLabel>
-                    </SectionBar>
-                    <DescriptionText
-                      $expanded={descExpanded}
-                      $desktopOnly
-                      role='button'
-                      tabIndex={0}
-                      aria-expanded={descExpanded}
-                      aria-label={
-                        descExpanded
-                          ? 'Collapse overview'
-                          : 'Expand overview'
-                      }
-                      style={
-                        descExpanded ? { maxHeight: 'none' } : undefined
-                      }
-                      onClick={() => setDescExpanded((v) => !v)}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          event.preventDefault();
-                          setDescExpanded((v) => !v);
-                        }
-                      }}
-                    >
-                      {fullDesc}
-                    </DescriptionText>
-                  </OverviewSection>
-                )}
-                {(trailerId || searchTrailerUrl) && (
-                  <OverviewSection>
-                    <SectionBar>
-                      <SectionBarLabel>
-                        <FaPlay />
-                        Trailer
-                      </SectionBarLabel>
-                    </SectionBar>
-                    <TrailerBox ref={trailerBoxRef}>
-                      {trailerId ? (
-                        <TrailerFrame
-                          ref={trailerFrameRef}
-                          src={`https://www.youtube-nocookie.com/embed/${trailerId}`}
-                          title={`${title} trailer`}
-                          referrerPolicy='strict-origin-when-cross-origin'
-                          allowFullScreen
-                        />
-                      ) : searchTrailerUrl ? (
-                        <SearchTrailerBtn
-                          href={searchTrailerUrl}
-                          target='_blank'
-                          rel='noopener noreferrer'
-                        >
-                          Search Trailer
-                        </SearchTrailerBtn>
-                      ) : null}
-                      {/* live has NO description show-more here — `yt` expands
-                          by click; the only show-more is the facts rail `$e` */}
-                    </TrailerBox>
-                  </OverviewSection>
-                )}
                 {/* SEASONS strip (user spec): prequel/sequel cards with
                     PREQUEL/SEQUEL badges under the trailer, filling the
                     main-column space freed by the compacted details */}
@@ -4402,9 +4449,9 @@ const Info: React.FC = () => {
                               : characterLanguages[0]),
                         );
                         const characterName = resolveCharacterName(character.name);
-                        const characterUrl = `https://anilist.co/character/${character.id}`;
+                        const characterUrl = `/search?mode=anime&characters=${character.id}`;
                         const staffUrl = actor
-                          ? `https://anilist.co/staff/${actor.id}`
+                          ? `/search?mode=anime&staff=${actor.id}`
                           : '';
                         return (
                           <CharCardWrap key={character.id}>
@@ -4415,13 +4462,9 @@ const Info: React.FC = () => {
                               />
                               <CharDetails>
                                 <b>
-                                  <a
-                                    href={characterUrl}
-                                    target='_blank'
-                                    rel='noopener noreferrer'
-                                  >
+                                  <Link to={characterUrl}>
                                     {characterName}
-                                  </a>
+                                  </Link>
                                 </b>
                                 {character.role && (
                                   <CharMuted>{character.role}</CharMuted>
@@ -4430,20 +4473,14 @@ const Info: React.FC = () => {
                               {actor && (
                                 <>
                                   <CharDetails $right>
-                                    <a
-                                      href={staffUrl}
-                                      target='_blank'
-                                      rel='noopener noreferrer'
-                                    >
+                                    <Link to={staffUrl}>
                                       {resolveCharacterName(actor.name) ||
                                         'Unknown Voice Actor'}
-                                    </a>
+                                    </Link>
                                     <CharMuted>{actor.language}</CharMuted>
                                   </CharDetails>
                                   <CharActorLink
                                     href={staffUrl}
-                                    target='_blank'
-                                    rel='noopener noreferrer'
                                     aria-label={resolveCharacterName(actor.name)}
                                   >
                                     <CharImage
@@ -4802,7 +4839,7 @@ const Info: React.FC = () => {
         </MainColumn>
       </DataWrapper>
 
-      {tags.length > 0 && (
+      {activeSection==='Overview' && tags.length > 0 && (
         <TagSection aria-labelledby='info-tags-heading'>
           <SectionBar>
             <SectionBarLabel id='info-tags-heading'>
@@ -4835,7 +4872,7 @@ const Info: React.FC = () => {
 
       {/* live `Et` + `Tt` — RELATED / RECOMMENDATIONS drag lists
           (`_infoRelatedContentContainer`, margin-left 2rem ≥951) */}
-      {(relatedList.length > 0 || recsList.length > 0) && (
+      {activeSection==='Overview' && relatedList.length > 0 && (
         <RelatedContent>
           {relatedList.length > 0 && (
             <DragListBox>
@@ -4895,63 +4932,6 @@ const Info: React.FC = () => {
             </DragListBox>
           )}
 
-          {recsList.length > 0 && (
-            <DragListBox>
-              <DragListTitle>Recommendations</DragListTitle>
-              <DragListRelative>
-                <DragListWrapper
-                  ref={recsScrollRef}
-                  onScroll={(event) => {
-                    const el = event.currentTarget;
-                    setRecsVis([
-                      el.scrollLeft > 0,
-                      el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-                    ]);
-                  }}
-                >
-                  {recsList.map((rec) => (
-                    <DragListItem key={rec.id}>
-                      <CardItem anime={toCardAnime(rec)} posterOnly showSummary />
-                    </DragListItem>
-                  ))}
-                </DragListWrapper>
-                <DragListFade $side='left' $visible={recsVis[0]} />
-                <DragListFade $side='right' $visible={recsVis[1]} />
-                <DragListScrollBtn
-                  $side='left'
-                  type='button'
-                  aria-label='Scroll recommendations backwards'
-                  data-visible={recsVis[0] ? 'true' : 'false'}
-                  onClick={() =>
-                    recsScrollRef.current?.scrollBy({
-                      left: window.innerWidth < 600 ? -350 : -800,
-                      behavior: 'smooth',
-                    })
-                  }
-                >
-                  <DragNudge $left>
-                    <FaChevronLeft />
-                  </DragNudge>
-                </DragListScrollBtn>
-                <DragListScrollBtn
-                  $side='right'
-                  type='button'
-                  aria-label='Scroll recommendations forwards'
-                  data-visible={recsVis[1] ? 'true' : 'false'}
-                  onClick={() =>
-                    recsScrollRef.current?.scrollBy({
-                      left: window.innerWidth < 600 ? 350 : 800,
-                      behavior: 'smooth',
-                    })
-                  }
-                >
-                  <DragNudge>
-                    <FaChevronRight />
-                  </DragNudge>
-                </DragListScrollBtn>
-              </DragListRelative>
-            </DragListBox>
-          )}
         </RelatedContent>
       )}
 

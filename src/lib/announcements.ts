@@ -2,7 +2,7 @@
 //
 // To publish: append an entry to `src/data/announcements.json` and deploy:
 //   { "id": "migrate-cloudflare-1", "title": "...", "message": "...",
-//     "link": "/profile", "linkLabel": "Open profile",
+//     "link": "/lists", "linkLabel": "My List",
 //     "start": "2026-10-20T00:00:00Z", "end": "2026-10-27T00:00:00Z" }
 // `link`/`linkLabel`/`start`/`end` are optional; no `end` = runs forever.
 // Dismissal is session-scoped: closing hides it until the next visit, when

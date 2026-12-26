@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, MouseEvent } from 'react';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
-import { FaPlay } from 'react-icons/fa';
+import { FaHistory, FaPlay } from 'react-icons/fa';
 import { IoArrowDown, IoArrowUp, IoClose } from 'react-icons/io5';
 import useWatchHistory, {
   LOCAL_STORAGE_KEYS,
@@ -177,22 +177,6 @@ const PageContainer = styled.div`
   width: 100%;
 `;
 
-/* Visually hidden utility. */
-const VisuallyHiddenHeading = styled.h1`
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-`;
-
-/* Single-column control strip: the old sticky side rail is gone — the
-   sort/pause/search controls sit in one toolbar row above the cards. */
 const TwoColumnLayout = styled.div`
   display: flex;
   flex-direction: column;
@@ -819,7 +803,7 @@ const HistoryCard = ({
   );
 
   return (
-    <VerticalCardShell $selected={selected}>
+    <VerticalCardShell className='historyCard' $selected={selected}>
       <WrapperWithHover to={entry.watchPath} title={entry.displayTitle}>
         <CardImage src={entry.poster} alt={`Cover for ${entry.displayTitle}`} />
         <PlayButton aria-label='Play Episode'>
@@ -831,6 +815,7 @@ const HistoryCard = ({
         </CardProgressBar>
         <CardInfoTop>
           <CardRemoveButton
+            className='historyRemoveBtn'
             type='button'
             onClick={handleRemove}
             title='Remove anime from history'
@@ -840,8 +825,8 @@ const HistoryCard = ({
           </CardRemoveButton>
         </CardInfoTop>
         <CardInfoBottom>
-          <CardLabel>EP {episodeNumber}</CardLabel>
-          {lastWatchedLabel ? <CardLabel>{lastWatchedLabel}</CardLabel> : null}
+          <CardLabel className='historyCardLabel'>EP {episodeNumber}</CardLabel>
+          {lastWatchedLabel ? <CardLabel className='historyCardLabel'>{lastWatchedLabel}</CardLabel> : null}
         </CardInfoBottom>
       </WrapperWithHover>
       <CardSelectBox
@@ -850,7 +835,7 @@ const HistoryCard = ({
         onChange={() => onToggleSelect(entry.animeId)}
         aria-label={`Select ${entry.displayTitle}`}
       />
-      <CardTitleBelow>
+      <CardTitleBelow className='historyCardTitle'>
         <CardTitleText>{entry.displayTitle}</CardTitleText>
         {sortedEpisodes.length > 1 && (
           <button
@@ -1330,13 +1315,9 @@ const History = () => {
   }, [undo, refresh, scheduleServerRepush]);
 
   return (
-    <PageContainer>
-      <VisuallyHiddenHeading>Watch History</VisuallyHiddenHeading>
-      <PageHero
-        title='Watch History'
-        sub='Pick up where you left off — progress is saved on this device the moment an episode plays.'
-      />
-      <TwoColumnLayout>
+    <PageContainer className='historyPage'>
+      <PageHero title="Watch history" />
+      <TwoColumnLayout className='historyLayout'>
         <div className='historyToolbar'>
           <SortRow>
                 <ThemedSelect
@@ -1347,6 +1328,7 @@ const History = () => {
                   options={SORT_OPTIONS}
                 />
                 <DirectionButton
+                  className='historyDirBtn'
                   type='button'
                   onClick={handleDirectionToggle}
                   title={direction === 'asc' ? 'Ascending' : 'Descending'}
@@ -1355,7 +1337,7 @@ const History = () => {
                   {direction === 'asc' ? <IoArrowUp /> : <IoArrowDown />}
                 </DirectionButton>
               </SortRow>
-              <PauseRow>
+              <PauseRow className='historyPauseRow'>
                 <PauseLabel>Pause history</PauseLabel>
                 <SwitchButton
                   type='button'
@@ -1370,20 +1352,19 @@ const History = () => {
                 </SwitchButton>
           </PauseRow>
           <SearchInput
+            className='historySearch'
             type='text'
             placeholder='Search history'
             value={filter}
             onChange={handleFilterChange}
           />
         </div>
-        <p className='historyHint'>
-          Watch history is saved on this device as episodes play.
-        </p>
 
-        <MainColumn>
+
+        <MainColumn className="historyResults">
           <ContentContainer>
             {undo ? (
-              <UndoBar role='status' aria-live='polite'>
+              <UndoBar className='historyUndo' role='status' aria-live='polite'>
                 <UndoText>Removed {undo.count} items —</UndoText>
                 <UndoButton
                   type='button'
@@ -1395,7 +1376,7 @@ const History = () => {
               </UndoBar>
             ) : null}
             {allItems.length > 0 ? (
-              <BulkToolbar>
+              <BulkToolbar className='historyBulk'>
                 <BulkSelectLabel>
                   <BulkCheckbox
                     ref={selectAllRef}
@@ -1437,24 +1418,19 @@ const History = () => {
               </BulkToolbar>
             ) : null}
             {allItems.length === 0 ? (
-              <div className='emptyState'>
-                <h2>No watch history yet</h2>
-                <p>
-                  Start an episode and it will appear here with your progress.
-                </p>
-                <Link to='/' className='primaryButton'>
-                  Browse anime
-                </Link>
+              <div className="catalogEmpty">
+                <FaHistory />
+                {filter ? 'No titles match your search.' : 'Your watch history will appear here.'}
               </div>
             ) : groupedItems ? (
               <ListContainer>
                 {Array.from(groupedItems.entries()).map(([label, group]) => (
                   <DateGroupSection key={label}>
-                    <DateGroupHeader>
+                    <DateGroupHeader className='historyDateHeader'>
                       <DateGroupTitle>{label}</DateGroupTitle>
-                      <DateGroupSubtitle>{group.length}</DateGroupSubtitle>
+                      <DateGroupSubtitle className='historyDateSubtitle'>{group.length}</DateGroupSubtitle>
                     </DateGroupHeader>
-                    <CardGrid>
+                    <CardGrid className='historyGrid'>
                       {group.map((entry) => (
                         <HistoryCard
                           key={entry.id}
@@ -1471,7 +1447,7 @@ const History = () => {
                 ))}
               </ListContainer>
             ) : (
-              <CardGrid>
+              <CardGrid className='historyGrid'>
                 {visibleItems.map((entry) => (
                   <HistoryCard
                     key={entry.id}
@@ -1488,7 +1464,7 @@ const History = () => {
           </ContentContainer>
           {hasMore ? <Sentinel ref={sentinelRef} /> : null}
           {allItems.length > 0 ? (
-            <ItemCount>
+            <ItemCount className='historyCount'>
               Showing {Math.min(visibleCount, allItems.length)} of{' '}
               {allItems.length}
             </ItemCount>
@@ -1497,7 +1473,7 @@ const History = () => {
 
       </TwoColumnLayout>
       {toast ? (
-        <Toast key={toast.id} role='status'>
+        <Toast className='historyToast' key={toast.id} role='status'>
           {toast.message}
         </Toast>
       ) : null}

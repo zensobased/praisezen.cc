@@ -211,7 +211,6 @@ export const SITE_LINKS = [
   { label: 'Terms', path: '/terms' },
   { label: 'License', path: '/license' },
   { label: 'Cookies', path: '/cookies' },
-  { label: 'Community', path: '/community-guidelines' },
 ];
 
 export function siteFooter() {

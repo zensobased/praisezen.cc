@@ -1,79 +1,60 @@
-import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { FiClock, FiCompass, FiFilm, FiHome, FiTv } from 'react-icons/fi';
-import type { IconType } from 'react-icons';
-import './BottomNav.css';
+import { type ReactNode, useEffect, useState, useRef } from 'react';
+import { FiMoreHorizontal } from 'react-icons/fi';
+import { useLocation } from 'react-router-dom';
 
-// Mobile primary navigation. The floating dock mirrors the public nav
-// architecture on phones while the top bar keeps search, random and settings
-// one tap away.
+const hiddenPages = ['/privacy', '/terms', '/license', '/cookies'];
 
-const FOCUSED_ROUTES = new Set([
-  '/privacy',
-  '/terms',
-  '/license',
-  '/cookies',
-  '/community-guidelines',
-]);
-
-const isHiddenRoute = (path: string): boolean =>
-  path === '/watch' || path.startsWith('/watch/') || FOCUSED_ROUTES.has(path);
-
-interface BottomTab {
-  key: string;
-  label: string;
-  icon: IconType;
-  to: string;
-}
-
-const BottomNav = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const path = location.pathname;
-  const hidden = isHiddenRoute(path);
-
+export default function BottomNav({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  const hidden =
+    pathname.startsWith('/watch/') || hiddenPages.includes(pathname);
   useEffect(() => {
     document.body.classList.toggle('has-bottom-nav', !hidden);
-    return () => {
-      document.body.classList.remove('has-bottom-nav');
-    };
+    return () => document.body.classList.remove('has-bottom-nav');
   }, [hidden]);
 
+  const [folded, setFolded] = useState(false);
+  const dock = useRef<HTMLElement>(null);
+  useEffect(() => {
+    setFolded(false);
+    if (hidden) return;
+    const mobile = window.matchMedia('(max-width: 899px)');
+    let last = window.scrollY;
+    const scroll = () => {
+      const y = Math.max(0, window.scrollY);
+      if (y < 50 || !mobile.matches) setFolded(false);
+      else if (Math.abs(y - last) < 10) return;
+      else if (!dock.current?.contains(document.activeElement))
+        setFolded(y > last);
+      last = y;
+    };
+    window.addEventListener('scroll', scroll, { passive: true });
+    mobile.addEventListener('change', scroll);
+    return () => {
+      window.removeEventListener('scroll', scroll);
+      mobile.removeEventListener('change', scroll);
+    };
+  }, [hidden, pathname]);
   if (hidden) return null;
-
-  const items: BottomTab[] = [
-    { key: 'home', label: 'Home', icon: FiHome, to: '/' },
-    { key: 'browse', label: 'Browse', icon: FiCompass, to: '/search' },
-    { key: 'movies', label: 'Movies', icon: FiFilm, to: '/movies' },
-    { key: 'shows', label: 'Shows', icon: FiTv, to: '/series' },
-    { key: 'history', label: 'History', icon: FiClock, to: '/history' },
-  ];
-
   return (
-    <nav className='bottomNav' aria-label='Mobile navigation'>
-      {items.map(({ key, label, icon: Icon, to }) => {
-        const active = Boolean(
-          to === '/'
-            ? path === '/'
-            : path === to || path.startsWith(`${to}/`),
-        );
-        return (
-          <button
-            key={key}
-            type='button'
-            className='bottomNavTab'
-            data-active={active}
-            onClick={() => navigate(to)}
-            aria-label={label}
-            aria-current={active ? 'page' : undefined}
-          >
-            <Icon size={16} aria-hidden='true' />
-            <span>{label}</span>
-          </button>
-        );
-      })}
+    <nav
+      ref={dock}
+      className={'mobileDock glass' + (folded ? ' folded' : '')}
+      aria-label='Mobile navigation'
+    >
+      {folded ? (
+        <button
+          className='expandDock'
+          type='button'
+          aria-label='More navigation'
+          aria-expanded={false}
+          onClick={() => setFolded(false)}
+        >
+          <FiMoreHorizontal />
+        </button>
+      ) : (
+        children
+      )}
     </nav>
   );
-};
-
-export default BottomNav;
+}

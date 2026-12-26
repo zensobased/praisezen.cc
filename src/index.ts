@@ -22,7 +22,7 @@ export { ThemeProvider, useTheme } from './components/ThemeContext';
 export {
   SettingsProvider,
   useSettings,
-} from './components/Profile/SettingsProvider';
+} from './providers/SettingsProvider';
 // * ==== Hooks ====
 // API and other functionality
 export * from './hooks/useApi';
@@ -38,4 +38,3 @@ export * from './hooks/useCountdown';
 // through this barrel collapses all route splits back into the main chunk
 // (the barrel is in the eager graph via shared components, so a page
 // re-export statically links it). Import pages directly by path.
-// (Settings page lives at ./pages/Settings — Profile imports it directly.)

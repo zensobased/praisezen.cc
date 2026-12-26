@@ -31,9 +31,7 @@ scheduleHistoryHeal();
 
 // Deploy-version cache rollover. The build ID changes on every production
 // build; when a new build boots, drop only ephemeral state (session caches
-// and CacheStorage). Auth cookies, bookmarks, history, and settings live in
-// localStorage/Supabase and are intentionally untouched, so users never need
-// Application → Clear storage after a deploy.
+// and CacheStorage). Bookmarks, history and settings stay in local storage.
 const BUILD_ID_KEY = 'aniraku:build-id';
 function refreshEphemeralStateForBuild() {
   try {

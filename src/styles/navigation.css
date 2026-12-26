@@ -1,0 +1,825 @@
+.siteBar,
+.announcements,
+.mobileDock {
+  position: fixed;
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+  z-index: 1100;
+  pointer-events: none;
+}
+.siteBar {
+  display: flex;
+  top: 14px;
+  gap: 10.4px;
+  align-items: center;
+  justify-content: space-between;
+  transition: top 0.2s ease;
+}
+.siteBar > *,
+.announcements > * {
+  pointer-events: auto;
+}
+.siteBar.compact {
+  top: 9px;
+}
+.desktopDock,
+.desktopDock nav,
+.headerSearch,
+.phoneTools,
+.siteMenu :is(a, button),
+.announcement,
+.announcement :is(a, button),
+.siteFooter,
+.siteFooter nav {
+  display: flex;
+  align-items: center;
+}
+.desktopDock,
+.headerSearch {
+  height: 52px;
+  padding: 6px;
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  box-shadow:
+    inset 0 1px #e8e8e814,
+    0 12px 40px #0003;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition:
+    height 0.2s ease,
+    padding 0.2s ease,
+    background 0.2s;
+}
+/* Blur the dock independently so menus can sample the entire scene. */
+.desktopDock::before,
+.headerSearch::before,
+.mobileDock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--panel-fill);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+.desktopDock {
+  gap: 4px;
+  flex: none;
+}
+.compact :is(.desktopDock, .headerSearch) {
+  height: 46px;
+  padding-block: 3px;
+}
+.desktopDock nav {
+  gap: 4px;
+  padding-left: 4px;
+  border-left: var(--panel-border);
+  color: #dedede;
+}
+.siteBar .wordmark {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 38px;
+}
+.wordmark img {
+  width: 84px;
+  height: 28px;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 24%));
+}
+.wordmark .compactMark {
+  display: none;
+}
+.phoneTools img {
+  width: 28px;
+  height: 28px;
+}
+.wordmark img,
+.phoneTools img,
+.siteFooter img,
+.settingsIdentity img {
+  object-fit: contain;
+}
+.desktopDock nav > :is(a, button),
+.menuAnchor > button,
+.headerSearch button,
+.mobileDock > a,
+.phoneTools .openSearch {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 5.6px;
+  min-width: 38px;
+  height: 38px;
+  font-size: 12.8px;
+  font-weight: 600;
+  border-radius: 999px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.desktopDock nav > a,
+.desktopDock .menuAnchor > button {
+  padding: 0 8px;
+}
+.desktopDock nav > :is(a, button):nth-last-child(-n + 2) span {
+  display: none;
+}
+.desktopDock nav > :is(a, button) svg,
+.desktopDock .menuAnchor > button svg {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+}
+.desktopDock nav > :is(a, button):nth-last-child(-n + 3) svg {
+  padding: 1px;
+}
+.navRule {
+  width: 1px;
+  height: 18px;
+  background: rgb(255 255 255 / 12%);
+  margin-inline: 2px;
+}
+.navRule:last-of-type {
+  height: 100%;
+  min-height: 36px;
+  margin: 0;
+}
+.unread {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  background: #b4ff28;
+  border-radius: 50%;
+}
+:is(.desktopDock nav, .mobileDock, .headerSearch) :is(a, button):hover,
+.siteMenu :is(a, button):hover {
+  background: rgb(255 255 255 / 9%);
+}
+:is(.desktopDock nav, .mobileDock, .siteMenu) :is(a, button).active,
+:is(.desktopDock nav, .mobileDock, .siteMenu) :is(a, button).active:hover {
+  background: white;
+  color: black;
+}
+.headerSearch {
+  width: min(19vw, 360px);
+  min-width: 0;
+}
+.headerSearch:focus-within {
+  border-color: rgb(255 255 255 / 34%);
+  background: rgb(15 15 15 / 80%);
+}
+.headerSearch input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 4px 0 12px;
+  font-size: 14px;
+  font-weight: 400;
+  border: 0;
+  outline: none;
+  background: none;
+}
+.headerSearch input::-webkit-search-cancel-button {
+  display: none;
+}
+.headerSearch > button {
+  font-size: 18px;
+}
+.headerSearch .clearSearch {
+  min-width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+.headerSearch input::placeholder {
+  color: #a8a8a8;
+}
+.menuAnchor {
+  position: relative;
+  display: flex;
+}
+.siteMenu,
+.headerSuggestions {
+  position: absolute;
+  z-index: 2;
+  padding: 6px;
+  border: var(--panel-border);
+  border-radius: 26px;
+  box-shadow:
+    inset 0 1px #e8e8e814,
+    0 16px 48px #0004;
+  color: #e8e8e8;
+  background: var(--panel-fill);
+  -webkit-backdrop-filter: blur(30px) saturate(1.2);
+  backdrop-filter: blur(30px) saturate(1.2);
+}
+.siteMenu {
+  left: 50%;
+  top: calc(100% + 10px);
+  width: 181px;
+  translate: -50% 0;
+}
+.siteMenu :is(a, button) {
+  width: 100%;
+  min-height: 41.6px;
+  gap: 10px;
+  padding: 0 10px;
+  font-size: 13.6px;
+  font-weight: 550;
+  border-radius: 999px;
+}
+.siteMenu svg {
+  font-size: 17px;
+}
+.headerSuggestions {
+  top: calc(100% + 7px);
+  right: -1px;
+  width: 352px;
+  max-height: calc(100dvh - 100px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 19.5px;
+}
+.headerSuggestions a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  font-size: 14px;
+}
+.headerSuggestions a:hover,
+.headerSuggestions a:focus-visible {
+  background: #ffffff16;
+}
+.headerSuggestions img {
+  width: 40px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.headerSuggestions a > span {
+  min-width: 0;
+}
+.headerSuggestions strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.headerSuggestions small,
+.headerSuggestions small span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.headerSuggestions small {
+  margin-top: 3px;
+  gap: 8px;
+  color: #cacaca;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.headerSuggestions .allResults,
+.headerSuggestions p {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  line-height: 21px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.siteMenu.listChoices,
+.side .siteMenu,
+.phoneTools .siteMenu,
+.mobileDock .siteMenu {
+  translate: none;
+}
+.siteMenu.listChoices {
+  position: fixed;
+  z-index: 1400;
+  width: 200px;
+  max-height: calc(100svh - 16px);
+  overflow: auto;
+}
+.listChoices button[aria-pressed='true'] {
+  background: #fff2;
+}
+.mobileDock,
+.phoneTools,
+.headerSearch .closeSearch {
+  display: none;
+}
+
+.announcements {
+  display: grid;
+  gap: 6px;
+  top: 74px;
+  z-index: 1000;
+}
+.announcement {
+  padding: 6px 8px;
+  gap: 10px;
+  border-radius: 999px;
+  border: 1px solid oklab(0.755987 -0.142843 0.09123 / 0.516);
+  box-shadow: var(--panel-shadow);
+  -webkit-backdrop-filter: blur(30px) saturate(1.2);
+  backdrop-filter: blur(30px) saturate(1.2);
+  background: oklab(0.265738 -0.0294777 0.0188321 / 0.78);
+  font-size: 14px;
+  font-weight: 550;
+  color: #e8e8e8;
+  line-height: 1.45;
+}
+.announcement.amber {
+  background: oklab(0.282028 0.00427283 0.0261199 / 0.78);
+  border-color: oklab(0.834911 0.0206774 0.126539 / 0.516);
+}
+.announcementIcon,
+.announcement button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  justify-content: center;
+}
+.announcementIcon {
+  color: #c6edcf;
+  padding: 8px;
+  background: #68d68419;
+}
+.amber .announcementIcon {
+  color: #f5dfbd;
+  background: #ffbc581e;
+}
+.announcement :is(a, button) {
+  background: var(--panel-fill);
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+.announcement a {
+  flex: none;
+  margin-left: auto;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;
+}
+.announcement:not(.amber) a {
+  min-width: 128px;
+  justify-content: center;
+}
+.announcement button {
+  font-size: 16px;
+  color: #ffffffa6;
+}
+.announcement :is(a, button):hover {
+  color: #fff;
+  background: #fff1;
+}
+body footer.siteFooter {
+  justify-content: space-between;
+  margin: 56px 0 0;
+  padding: 18px 0 24px;
+  width: 100%;
+  font-size: 13px;
+  border-top: var(--panel-border);
+  background: none;
+  color: #aaa;
+}
+.siteFooter a {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+}
+.siteFooter a:hover {
+  color: white;
+}
+.siteFooter nav {
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 900px) {
+  body:has(.siteBar.side) {
+    padding-left: calc(var(--page-gutter) + 68px) !important;
+  }
+  .siteBar.side {
+    justify-content: flex-end;
+  }
+  .side .desktopDock {
+    position: fixed;
+    left: var(--page-gutter);
+    height: auto;
+    top: 14px;
+    flex-direction: column;
+    padding: 6px;
+  }
+  .side .desktopDock nav {
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+  }
+  .side .desktopDock nav > :is(a, button) span,
+  .side .menuAnchor > button span {
+    display: none;
+  }
+  .side .wordmark img {
+    display: none;
+  }
+  .side .wordmark .compactMark {
+    display: block;
+    width: 28px;
+    height: 28px;
+  }
+  .side .wordmark {
+    width: 38px;
+    height: 42px;
+    font-size: 0;
+    gap: 0;
+  }
+  .side .navRule {
+    width: 22px;
+    height: 1px;
+    min-height: 0;
+  }
+  .side .siteMenu {
+    top: 0;
+    left: calc(100% + 15px);
+  }
+  .siteBar.side + .announcements {
+    left: calc(var(--page-gutter) + 68px);
+  }
+}
+@media (max-width: 899px) {
+  .desktopDock::before {
+    display: none;
+  }
+  .desktopDock {
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .siteBar .wordmark {
+    width: auto;
+    margin-left: 7px;
+    font-size: 26px;
+    text-shadow: 0 1px 8px black;
+  }
+  .wordmark img {
+    width: 102px;
+    height: 34px;
+  }
+  .desktopDock nav,
+  .headerSearch {
+    display: none;
+  }
+  .phoneTools {
+    display: flex;
+    gap: 6px;
+  }
+  .phoneTools :is(.openSearch, .menuAnchor > button) {
+    width: 44px;
+    height: 44px;
+    font-size: 18px;
+  }
+  .phoneTools .siteMenu {
+    left: auto;
+    right: 0;
+    width: 216px;
+    top: calc(100% + 6px);
+  }
+  .headerSearch.expanded,
+  .headerSearch .closeSearch {
+    display: flex;
+  }
+  .headerSearch.expanded {
+    position: absolute;
+    width: 100%;
+    z-index: 1;
+    background: #111e;
+  }
+  .headerSuggestions {
+    width: 100%;
+  }
+  .headerSearch input {
+    font-size: 16px;
+  }
+  .mobileDock {
+    pointer-events: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 352px;
+    gap: 2px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: 58px;
+    padding: 4px;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .mobileDock {
+    transition:
+      width 240ms ease,
+      left 240ms ease;
+  }
+  .mobileDock.folded {
+    width: 58px;
+    left: calc(100% - var(--page-gutter) - 29px);
+    grid-template-columns: 1fr;
+  }
+  .mobileDock .expandDock {
+    display: grid;
+    place-items: center;
+    color: #a8a8a8;
+    font-size: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+  }
+  .mobileDock > a,
+  .mobileDock .menuAnchor > button {
+    width: 100%;
+    height: 48px;
+    font-size: 21px;
+    color: #a8a8a8;
+  }
+  .mobileDock > a svg,
+  .mobileDock .menuAnchor > button svg {
+    width: 22px;
+    height: 22px;
+  }
+  .mobileDock [aria-label='Browse'] svg,
+  .mobileDock [aria-label='My List'] svg {
+    width: 19px;
+    height: 19px;
+  }
+  .mobileDock > a span,
+  .mobileDock .menuAnchor > button span,
+  .mobileDock .navRule {
+    display: none;
+  }
+  .mobileDock .siteMenu {
+    left: 50%;
+    translate: -50% 0;
+    top: auto;
+    bottom: calc(100% + 14px);
+  }
+  .siteBar.compact {
+    top: 14px;
+  }
+  #root:not(:has(.homeFeed)) .siteBar.compact::before {
+    content: '';
+    position: absolute;
+    inset: -14px calc(-1 * var(--page-gutter)) -12px;
+    background: linear-gradient(#080808e6 60%, transparent);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .compact :is(.desktopDock, .headerSearch) {
+    height: 52px;
+    padding-block: 6px;
+  }
+  body #root:has(.announcements) > .appMain:not(:has(.homeFeed)) {
+    padding-top: 12px !important;
+  }
+  #root:not(:has(.homeFeed)) .announcements {
+    position: relative;
+    inset: auto;
+    margin-top: 74px;
+  }
+}
+@media (max-width: 485px) {
+  .mobileDock {
+    width: calc(100% - 24px);
+  }
+}
+@media (max-width: 640px) {
+  .announcement {
+    display: grid;
+    grid-template-columns: 32px 1fr 32px;
+    border-radius: 22px;
+    align-items: start;
+    gap: 6px 10px;
+  }
+  .announcement span {
+    font-size: 13.2px;
+    line-height: 19px;
+  }
+  .announcementIcon,
+  .announcement button {
+    grid-row: 1 / span 2;
+  }
+  .announcement a {
+    grid-column: 2;
+    width: fit-content;
+    margin: 0;
+  }
+  .announcement button {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+  body footer.siteFooter {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .siteFooter nav {
+    justify-content: center;
+    gap: 0;
+  }
+}
+body:has(.settingsDialog[open]) {
+  overflow: hidden;
+}
+.settingsDialog {
+  color: var(--global-text);
+  box-sizing: border-box;
+  width: min(1120px, calc(100% - 40px));
+  height: min(720px, calc(100dvh - 48px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: var(--panel-border);
+  border-radius: 32px;
+  background: rgb(20 20 20 / 62%);
+  box-shadow: 0 30px 100px #0007;
+  backdrop-filter: blur(30px) saturate(1.2);
+  overflow: hidden;
+}
+.settingsDialog::backdrop {
+  background: #0006;
+  backdrop-filter: blur(8px);
+}
+.settingsDialog .settingsHeader {
+  display: none;
+}
+.settingsDialog .settingsPage,
+.settingsDialog .settingsLayout,
+.settingsDialog .settingsContent,
+.settingsDialog .settingsRail {
+  box-sizing: border-box;
+}
+.settingsDialog .settingsPage,
+.settingsDialog .settingsLayout {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 !important;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.settingsDialog .settingsLayout {
+  display: grid;
+  align-items: stretch;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  grid-template-columns: 238px minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+.settingsDialog .settingsClose {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  top: 12px;
+  right: 12px;
+}
+.settingsDialog .settingsRail {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: 18px 14px !important;
+  background: rgb(20 20 20 / 28%) !important;
+}
+.settingsDialog .settingsIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 8px 6px;
+}
+.settingsIdentity strong {
+  font-size: 17px;
+}
+.settingsDialog .settingsContent {
+  max-height: none;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 48px max(32px, calc(50% - 336px));
+}
+.settingsDialog .settingsContent > * {
+  flex: none;
+}
+.settingsDialog .settingsPaneHead h2 {
+  font-size: 38px;
+  letter-spacing: -1.2px;
+}
+.settingsDialog .settingsCard {
+  background: var(--panel-fill) !important;
+  border-radius: 22px !important;
+}
+@media (max-width: 800px) {
+  .settingsDialog {
+    width: calc(100% - 20px);
+    height: calc(100dvh - 20px);
+    border-radius: 24px;
+  }
+  .settingsDialog .settingsLayout {
+    grid-template-columns: 100% !important;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .settingsDialog .settingsRail {
+    position: static;
+    display: flex;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 4px !important;
+    padding: 10px !important;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none;
+    border-radius: 0;
+    border: 0 !important;
+    border-bottom: var(--panel-border) !important;
+    overflow-x: auto;
+    margin-right: 52px;
+  }
+  .settingsDialog .settingsNavItem {
+    width: auto;
+    flex: none;
+    white-space: nowrap;
+  }
+  .settingsDialog .settingsRail > div:not(.settingsIdentity) {
+    display: contents;
+  }
+  .settingsDialog .settingsRail > div > span,
+  .settingsDialog :is(.settingsSearch, .settingsRailFoot, .settingsIdentity) {
+    display: none;
+  }
+  .settingsDialog .settingsContent {
+    padding: 24px 16px;
+  }
+  .settingsDialog .settingsPaneHead h2 {
+    font-size: 28px;
+  }
+}
+.pageScroll {
+  position: fixed;
+  z-index: 1200;
+  right: 2px;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  appearance: none;
+  width: 6px;
+  height: 100dvh;
+  writing-mode: vertical-lr;
+  direction: ltr;
+  opacity: 0.14;
+  transition: opacity 0.16s;
+  cursor: pointer;
+}
+.pageScroll:is(:hover, :focus-visible, :active) {
+  opacity: 0.54;
+}
+.pageScroll::-webkit-slider-thumb {
+  appearance: none;
+  background: #fff;
+  width: 6px;
+  height: var(--thumb-height);
+  border-radius: 8px;
+}
+.pageScroll::-moz-range-thumb {
+  border: 0;
+  background: #fff;
+  width: 6px;
+  height: var(--thumb-height);
+  border-radius: 8px;
+}
+body:has(dialog[open]) .pageScroll {
+  display: none;
+}
+
+.desktopDock nav > button[aria-label='Random anime'] span {
+  display: none;
+}

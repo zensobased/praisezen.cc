@@ -190,7 +190,7 @@ const LegalPage = ({ title, eyebrow = 'Trust & transparency', revision = 'August
             {sections.map((section) => <a key={section.id} href={`#${section.id}`}>{section.label}</a>)}
           </Contents>
           <Article>
-            <Callout><FaShieldAlt size={14} /> <span>Zen is an open-source client and community service. We aim to describe what the product actually does, what third parties control, and how users can ask for help or removal.</span></Callout>
+            <Callout><FaShieldAlt size={14} /> <span>Zen is an open-source anime client. We aim to describe what the product actually does, what third parties control, and how users can ask for help or removal.</span></Callout>
             {children}
             <Support>
               <Link to='/privacy'>Privacy</Link>
