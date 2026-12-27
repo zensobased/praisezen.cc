@@ -66,9 +66,10 @@ function firstNonEmpty(values: Array<string | null | undefined>): string {
  */
 export function resolveDisplayTitle(
   title: TitleLike | null | undefined,
+  language: string = getTitleLanguage(),
 ): string {
   if (!title) return '';
-  switch (getTitleLanguage()) {
+  switch (language.toLowerCase()) {
     case 'native':
       return firstNonEmpty([title.native, title.english, title.romaji, title.userPreferred]);
     case 'romaji':
@@ -92,10 +93,11 @@ export interface CharacterNameLike {
  */
 export function resolveCharacterName(
   name: CharacterNameLike | null | undefined,
+  language: string = getCharacterNameLanguage(),
 ): string {
   if (!name) return '';
   const romaji = name.romaji ?? name.full ?? name.userPreferred;
-  if (getCharacterNameLanguage() === 'native') {
+  if (language.toLowerCase() === 'native') {
     return firstNonEmpty([name.native, romaji]);
   }
   return firstNonEmpty([romaji, name.native]);

@@ -1,3 +1,5 @@
+import { useSettings } from '../../providers/SettingsProvider';
+import { useCardPath } from '../../hooks/useCardPath';
 import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -12,7 +14,7 @@ import { SkeletonBox } from '../Skeletons/Skeletons';
 import PosterBadges from './PosterBadges';
 import { ListButton } from './ListButton';
 import type { LatestFilter } from '../Home/HomeTabs';
-import { infoPathFor, watchPathFor } from '../../utils/animePaths';
+import { watchPathFor } from '../../utils/animePaths';
 import { resolveDisplayTitle } from '../../lib/displayLanguage';
 // Whole-anime sub/dub counts: the backend's fast /track endpoint cached
 // locally (lib/audioTracks) — one cheap request per card, deduped, fired
@@ -48,7 +50,10 @@ const CardItem: React.FC<CardItemProps> = ({
   episodeFilter,
   rank,
 }) => {
-  const displayTitle = resolveDisplayTitle(anime.title);
+  const { settings } = useSettings();
+  const cardPath = useCardPath();
+  const destination = cardPath(anime);
+  const displayTitle = resolveDisplayTitle(anime.title, settings.titleLanguage);
 
   const year = anime.releaseDate || '?';
   const format = anime.type || '?';
@@ -134,7 +139,7 @@ const CardItem: React.FC<CardItemProps> = ({
       episodeFilter && episodeFilter !== 'all' ? '&audio=' + episodeFilter : '';
     const target = episodeFilter
       ? watchPathFor(anime, episode) + (episode ? audio : '')
-      : infoPathFor(anime);
+      : destination;
     const same = sub === dub && sub > 0;
     return (
       <div className='posterTile' ref={rootRef}>
@@ -205,7 +210,7 @@ const CardItem: React.FC<CardItemProps> = ({
   return (
     <div className='cardItem' ref={rootRef}>
       <Link
-        to={infoPathFor(anime)}
+        to={destination}
         className='card'
         aria-label={`Play ${displayTitle}`}
         style={hoverColor}

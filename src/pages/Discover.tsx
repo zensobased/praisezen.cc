@@ -1,3 +1,4 @@
+import { useSettings } from '../providers/SettingsProvider';
 import { stripHtml } from '../lib/stripHtml';
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
@@ -42,11 +43,12 @@ export default function Discover() {
       'Explore anime by theme or get recommendations from your list.',
     canonicalPath: '/discover',
   });
+  const { settings } = useSettings();
   const { bookmarks } = useBookmarks();
   const { entries } = useWatchHistory();
   const seed = bookmarks.at(-1)?.id || entries[0]?.animeId;
   const [theme, setTheme] = useState(
-    () => themes[Math.floor(Math.random() * themes.length)],
+    () => settings.personalized && seed ? 'For You' : themes[Math.floor(Math.random() * themes.length)],
   );
   const basis = theme === 'For You' ? seed : null;
   const [items, setItems] = useState<Anime[]>([]);
@@ -94,7 +96,7 @@ export default function Discover() {
     };
   }, [theme, basis, retry]);
   const anime = items[index];
-  const title = anime ? resolveDisplayTitle(anime.title) : '';
+  const title = anime ? resolveDisplayTitle(anime.title, settings.titleLanguage) : '';
   const trailer =
     anime?.trailer?.site?.toLowerCase() === 'youtube' &&
     /^[\w-]{11}$/.test(anime.trailer.id)

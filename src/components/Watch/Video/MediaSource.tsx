@@ -1,3 +1,4 @@
+import { useSettings } from '../../../providers/SettingsProvider';
 import React, { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import {
@@ -885,25 +886,7 @@ export const MediaSource: React.FC<MediaSourceProps> = ({
   };
 
   // Spoiler guard: the episode-list toggle also hides the episode text here.
-  const [hideSpoiler, setHideSpoiler] = useState<boolean>(() => {
-    try {
-      const raw = localStorage.getItem('aniraku:settings');
-      return Boolean(
-        raw && JSON.parse(raw)?.settings?.hideSpoiler,
-      );
-    } catch {
-      return false;
-    }
-  });
-  useEffect(() => {
-    const onSpoiler = (event: Event) => {
-      const detail = (event as CustomEvent<{ value?: boolean }>).detail;
-      setHideSpoiler(Boolean(detail?.value));
-    };
-    window.addEventListener('aniraku:hide-spoiler', onSpoiler);
-    return () => window.removeEventListener('aniraku:hide-spoiler', onSpoiler);
-  }, []);
-
+  const { settings: { hideSpoiler } } = useSettings();
   const cleanDescription =
     !hideSpoiler && episodeDescription
       ? episodeDescription.replace(/<[^>]+>/g, '')

@@ -6,7 +6,7 @@ import { fetchAdvancedSearch } from '../../hooks/useApi';
 import { isNsfw } from '../../hooks/useNsfw';
 import { useTrackCounts } from '../../lib/audioTracks';
 import { resolveDisplayTitle } from '../../lib/displayLanguage';
-import { infoPathFor } from '../../utils/animePaths';
+import { useCardPath } from '../../hooks/useCardPath';
 
 type Match = Awaited<ReturnType<typeof fetchAdvancedSearch>>['results'][number];
 
@@ -52,6 +52,7 @@ export default function HeaderSearch({
   setOpen: (value: boolean) => void;
 }) {
   const navigate = useNavigate();
+  const cardPath = useCardPath();
   const { pathname, search } = useLocation();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Match[] | null>(null);
@@ -178,7 +179,7 @@ export default function HeaderSearch({
         >
           {results?.length ? (
             results.map((anime) => (
-              <Link key={anime.id} to={infoPathFor(anime)}>
+              <Link key={anime.id} to={cardPath(anime)}>
                 <Preview anime={anime} />
               </Link>
             ))

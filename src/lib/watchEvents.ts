@@ -14,10 +14,7 @@
 
 import { LOCAL_HISTORY_KEYS, publishWatchHistory } from './watchHistory';
 import { episodeTimeKey, stampEpisodeWatch } from './episodeWatchTimes';
-import {
-  deriveStatusAfterWatch,
-  type ListStatus,
-} from './listStatus';
+import { deriveStatusAfterWatch, type ListStatus } from './listStatus';
 import { readLocalBookmarks, writeLocalBookmarks } from './bookmarks';
 
 export interface WatchEpisodeLike {
@@ -96,9 +93,8 @@ export function recordWatchEvent(
           entry &&
           typeof entry === 'object' &&
           (String((entry as Record<string, unknown>).id ?? '') === epId ||
-            Math.floor(
-              Number((entry as Record<string, unknown>).number),
-            ) === number),
+            Math.floor(Number((entry as Record<string, unknown>).number)) ===
+              number),
       )
     ) {
       unifiedList.push({ ...episode, id: epId, number });
@@ -124,9 +120,8 @@ export function recordWatchEvent(
           entry &&
           typeof entry === 'object' &&
           (String((entry as Record<string, unknown>).id ?? '') === epId ||
-            Math.floor(
-              Number((entry as Record<string, unknown>).number),
-            ) === number),
+            Math.floor(Number((entry as Record<string, unknown>).number)) ===
+              number),
       )
     ) {
       suffixed.push({ ...episode, id: epId, number });
@@ -139,7 +134,23 @@ export function recordWatchEvent(
   // Per-episode timestamp (Continue Watching / History "latest")
   stampEpisodeWatch(idKey, number, now);
 
-  // Bookmark status advance (hidden mechanism)
+  syncListProgress(idKey, number, 0, options.totalEpisodes);
+
+  // Wake same-tab subscribers (History, Continue Watching, checkmarks) —
+  // previously only cross-tab `storage` events did, so guests saw stale UI
+  // until remount.
+  publishWatchHistory({ type: 'upsert', keys: [`${idKey}:${number}`] });
+
+  return true;
+}
+
+export function syncListProgress(
+  idKey: string,
+  number: number,
+  currentProgress: number,
+  totalEpisodes?: number | null,
+) {
+  // Only a saved title can advance. Keep ordinary history independent.
   // `total` MUST be the authoritative SERIES total (AniList `episodes`),
   // never a loaded-list length: a truncated/ongoing list (6 aired of 12)
   // would otherwise derive COMPLETED at 6 watched and export it to every
@@ -148,25 +159,39 @@ export function recordWatchEvent(
   // larger stored one, and derivation uses max(observed, stored) so old
   // truncated rows self-heal the moment a correct total is seen.
   try {
+    const prefs = JSON.parse(
+      localStorage.getItem('aniraku:settings') || '{}',
+    )?.settings;
+    if (prefs?.autoSync === false || isHistoryRecordingPaused()) return;
+    const threshold = Math.max(
+      0,
+      Math.min(100, Number(prefs?.syncThreshold ?? 80)),
+    );
     const bookmarks = readLocalBookmarks();
     const bookmark = bookmarks.find((entry) => String(entry.id) === idKey);
     if (bookmark) {
       const watchedNumbers = new Set<number>();
       try {
+        const playback = JSON.parse(
+          localStorage.getItem('all_episode_times') || '{}',
+        );
         const unified = readJSONRecord(LOCAL_HISTORY_KEYS.WATCHED_EPISODES);
         for (const entry of unified[idKey] ?? []) {
           const n = Math.floor(
             Number((entry as Record<string, unknown>)?.number),
           );
-          if (Number.isFinite(n) && n > 0) watchedNumbers.add(n);
+          if (!Number.isFinite(n) || n <= 0) continue;
+          const progress =
+            n === number
+              ? currentProgress
+              : playback[episodeTimeKey(idKey, n)]?.playbackPercentage;
+          // Historical records without a resume point predate progress tracking.
+          if (progress == null || progress >= threshold) watchedNumbers.add(n);
         }
       } catch {
-        watchedNumbers.add(number);
+        if (currentProgress >= threshold) watchedNumbers.add(number);
       }
-      const observed = Math.max(
-        0,
-        Math.floor(Number(options.totalEpisodes ?? 0)) || 0,
-      );
+      const observed = Math.max(0, Math.floor(Number(totalEpisodes ?? 0)) || 0);
       const stored = Math.max(
         0,
         Math.floor(Number(bookmark.total_episodes ?? 0)) || 0,
@@ -194,11 +219,4 @@ export function recordWatchEvent(
   } catch {
     // status advance is best-effort; the watch itself is recorded
   }
-
-  // Wake same-tab subscribers (History, Continue Watching, checkmarks) —
-  // previously only cross-tab `storage` events did, so guests saw stale UI
-  // until remount.
-  publishWatchHistory({ type: 'upsert', keys: [`${idKey}:${number}`] });
-
-  return true;
 }

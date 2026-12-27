@@ -1,3 +1,4 @@
+import { useSettings } from '../providers/SettingsProvider';
 import { stripHtml } from '../lib/stripHtml';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -8,7 +9,7 @@ import { isNsfw } from '../hooks/useNsfw';
 import type { Anime } from '../hooks/animeInterface';
 import { ensureTrackCounts, useTrackCounts } from '../lib/audioTracks';
 import { resolveDisplayTitle } from '../lib/displayLanguage';
-import { infoPathFor } from '../utils/animePaths';
+import { useCardPath } from '../hooks/useCardPath';
 import { useSeo, breadcrumbLd } from '../utils/seo';
 import { ListButton } from '../components/Cards/ListButton';
 import { PageArt, PageControls } from '../components/ExploreShared';
@@ -23,7 +24,9 @@ const compact = new Intl.NumberFormat('en', {
 });
 
 function ChartRow({ item }: { item: Anime }) {
-  const name = resolveDisplayTitle(item.title);
+  const cardPath = useCardPath();
+  const { settings } = useSettings();
+  const name = resolveDisplayTitle(item.title, settings.titleLanguage);
   const counts = useTrackCounts(item.id);
   useEffect(() => {
     void ensureTrackCounts(item.id);
@@ -33,7 +36,7 @@ function ChartRow({ item }: { item: Anime }) {
   const airing = /ongoing|releasing/i.test(item.status);
   return (
     <article className='chartRow' role='listitem'>
-      <Link to={infoPathFor(item)}>
+      <Link to={cardPath(item)}>
         <img src={item.image} alt='' loading='lazy' />
         <div>
           <h2>{name}</h2>

@@ -11,7 +11,7 @@ import React, {
 // Centralizes every preference in ONE namespaced JSON record:
 //
 //   localStorage['aniraku:settings'] = {
-//     schemaVersion: 3,
+//     schemaVersion: 4,
 //     theme: <ThemeName>,   // written by ThemeContext (not this provider)
 //     settings: { ...user settings }
 //   }
@@ -28,10 +28,27 @@ import React, {
 
 const SETTINGS_RECORD = 'aniraku:settings';
 const LEGACY_LIVE_USER_SETTINGS = 'aniraku:settings:user';
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
-/** Stored settings payload plus one local-only field. */
-type StoredSettings = {
+const destinations = ['auto', 'watch', 'info'] as const;
+const layouts = ['auto', 'list', 'grid', 'imageList'] as const;
+const scoreModes = [
+  'auto',
+  'ten',
+  'decimal',
+  'hundred',
+  'stars',
+  'smiley',
+] as const;
+type ViewingOptions = {
+  watchOrInfo: (typeof destinations)[number];
+  listLayout: (typeof layouts)[number];
+  scoring: (typeof scoreModes)[number];
+  personalized: boolean;
+  pinPlayer: boolean;
+  showHistory: boolean;
+};
+type StoredSettings = Omit<ViewingOptions, 'showHistory'> & {
   langDefault: string;
   langTitle: string;
   langCharacter: string;
@@ -45,12 +62,10 @@ type StoredSettings = {
   autoPlay: boolean;
   autoNext: boolean;
   defaultProvider: string;
-  watchOrInfo: string;
   accentColor: string;
   borderRadius: number;
   cardLayout: string;
   cardSize: string;
-  listLayout: string;
   /** Local-only extension: no default-server preference exists in the schema. */
   defaultServers: string;
 };
@@ -77,7 +92,10 @@ const LIVE_DEFAULTS: StoredSettings = {
   autoPlay: true,
   autoNext: true,
   defaultProvider: '',
-  watchOrInfo: 'watch',
+  watchOrInfo: 'auto',
+  personalized: false,
+  pinPlayer: false,
+  scoring: 'auto',
   accentColor: '#ff5c3d',
   borderRadius: isCoarsePointer ? 1 : 0.5,
   cardLayout: 'classic',
@@ -89,7 +107,6 @@ const LIVE_DEFAULTS: StoredSettings = {
 // Valid value sets enforced by the provider.
 const CARD_LAYOUTS = ['classic', 'anichart', 'cardlist'];
 const CARD_SIZES = ['large', 'medium'];
-const LIST_LAYOUTS = ['auto', 'list', 'grid', 'imageList'];
 
 function readRecord(): Record<string, unknown> {
   try {
@@ -170,6 +187,10 @@ function migrateSettingsRecord(): Record<string, unknown> {
       }
       record.settings = base;
     }
+    // Previous builds always wrote "watch" even though the user could not choose it.
+    if (record.schemaVersion === 3 && isPlainObject(record.settings)) {
+      record.settings.watchOrInfo = 'auto';
+    }
     record.schemaVersion = SCHEMA_VERSION;
     try {
       localStorage.setItem(SETTINGS_RECORD, JSON.stringify(record));
@@ -198,8 +219,7 @@ function buildStoredSettings(): StoredSettings {
       ? stored.cardSize
       : LIVE_DEFAULTS.cardSize;
   const listLayout =
-    typeof stored.listLayout === 'string' &&
-    LIST_LAYOUTS.includes(stored.listLayout)
+    typeof stored.listLayout === 'string' && layouts.includes(stored.listLayout)
       ? stored.listLayout
       : LIVE_DEFAULTS.listLayout;
   const borderRadius =
@@ -218,14 +238,26 @@ function buildStoredSettings(): StoredSettings {
     ...LIVE_DEFAULTS,
     ...stored,
     // validated / coerced fields win over the raw spread
+    langTitle: toLangTitle(stored.langTitle),
+    langCharacter: toLangCharacter(stored.langCharacter),
     langDefault: stored.langDefault === 'dub' ? 'dub' : 'sub',
     accentColor,
     borderRadius,
     cardLayout,
     cardSize,
     listLayout,
+    personalized: stored.personalized === true,
+    pinPlayer: stored.pinPlayer === true,
+    watchOrInfo:
+      stored.watchOrInfo && destinations.includes(stored.watchOrInfo)
+        ? stored.watchOrInfo
+        : 'auto',
+    scoring:
+      stored.scoring && scoreModes.includes(stored.scoring)
+        ? stored.scoring
+        : 'auto',
     syncThreshold: Number.isFinite(threshold)
-      ? threshold
+      ? Math.min(100, Math.max(0, threshold))
       : LIVE_DEFAULTS.syncThreshold,
     hideSpoiler: normBool(stored.hideSpoiler, LIVE_DEFAULTS.hideSpoiler),
     autoSync: normBool(stored.autoSync, LIVE_DEFAULTS.autoSync),
@@ -234,7 +266,8 @@ function buildStoredSettings(): StoredSettings {
     autoPlay: normBool(stored.autoPlay, LIVE_DEFAULTS.autoPlay),
     autoNext: normBool(stored.autoNext, LIVE_DEFAULTS.autoNext),
     defaultServers:
-      typeof stored.defaultServers === 'string' && stored.defaultServers
+      typeof stored.defaultServers === 'string' &&
+      ['Default', 'Direct', 'Embed'].includes(stored.defaultServers)
         ? stored.defaultServers
         : LIVE_DEFAULTS.defaultServers,
   } as StoredSettings;
@@ -245,6 +278,13 @@ function toStoredPatch(
   patch: Partial<SettingsContextType['settings']>,
 ): Partial<StoredSettings> {
   const stored: Partial<StoredSettings> = {};
+  if (patch.watchOrInfo) stored.watchOrInfo = patch.watchOrInfo;
+  if (patch.listLayout) stored.listLayout = patch.listLayout;
+  if (patch.scoring) stored.scoring = patch.scoring;
+  if ('personalized' in patch) stored.personalized = patch.personalized;
+  if ('pinPlayer' in patch) stored.pinPlayer = patch.pinPlayer;
+  if ('showHistory' in patch)
+    stored.watchOnHome = patch.showHistory ? 'Show' : 'Hide';
   if ('autoSkip' in patch)
     stored.autoSkip = normBool(patch.autoSkip, LIVE_DEFAULTS.autoSkip);
   if ('autoPlay' in patch)
@@ -289,7 +329,7 @@ function toLangCharacter(value: unknown): string {
 
 // Define the type for the context state
 interface SettingsContextType {
-  settings: {
+  settings: ViewingOptions & {
     autoSkip: boolean;
     autoPlay: boolean;
     autoNext: boolean;
@@ -357,6 +397,12 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({
   };
 
   const settings: SettingsContextType['settings'] = {
+    watchOrInfo: stored.watchOrInfo,
+    listLayout: stored.listLayout,
+    scoring: stored.scoring,
+    personalized: stored.personalized,
+    pinPlayer: stored.pinPlayer,
+    showHistory: stored.watchOnHome !== 'Hide',
     autoSkip: stored.autoSkip,
     autoPlay: stored.autoPlay,
     autoNext: stored.autoNext,

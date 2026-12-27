@@ -1,3 +1,6 @@
+import { useSettings } from '../providers/SettingsProvider';
+import { useTheme } from '../components/ThemeContext';
+import { playerAccent } from '../lib/appearance';
 import PlaybackTools from '../components/Watch/PlaybackTools';
 import {picks} from '../lib/spotlight';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
@@ -813,6 +816,8 @@ const RatingSpinner = styled(FaSpinner)`
 
 // Main Component
 const WatchInner: React.FC = () => {
+  const { settings } = useSettings();
+  const { appearance } = useTheme();
   const videoPlayerContainerRef = useRef<HTMLDivElement>(null);
   const [videoPlayerWidth, setVideoPlayerWidth] = useState('100%');
   const updateVideoPlayerWidth = useCallback(() => {
@@ -933,7 +938,7 @@ const WatchInner: React.FC = () => {
   const [language, setLanguage] = useState(
     () =>
       requestedAudio || readStoredPref(getLanguageKey(animeId), legacyLanguageKey(animeId)) ||
-      'sub',
+      settings.defaultLanguage,
   );
   // Auto language fallback: when pools settle for an episode and the
   // current language has zero playable servers while the other one does,
@@ -1271,9 +1276,8 @@ const WatchInner: React.FC = () => {
     return '';
   })();
 
-  // No Auto provider mode: always resolve to an explicit backend server.
-  // Pre-select the first direct server of the current lang; re-resolve when
-  // the episode changes and the stored key no longer exists.
+  // A manual pick wins until a new server preference is selected.
+  const preferredServer = useRef(settings.defaultServers);
   useEffect(() => {
     const list = language === 'dub' ? serversDub : serversSub;
     if (list.length === 0) return;
@@ -1281,7 +1285,9 @@ const WatchInner: React.FC = () => {
     const stillThere = list.some(
       (s: any) => keyOf(language, s) === selectedServer,
     );
-    if (selectedServer && stillThere) {
+    const preferenceChanged = preferredServer.current !== settings.defaultServers;
+    preferredServer.current = settings.defaultServers;
+    if (selectedServer && stillThere && !preferenceChanged) {
       // Reconcile the playback MODE with the (possibly refreshed) row — a
       // direct server that comes back embed-typed must flip the shell, and
       // vice versa, instead of leaving iframe/direct pointed at the wrong one.
@@ -1295,13 +1301,15 @@ const WatchInner: React.FC = () => {
       return;
     }
     const first =
+      (settings.defaultServers === 'Default' ? list.find((s: any) => s?.name)
+        : list.find((s: any) => !!s?.name && serverIsEmbed(s) === (settings.defaultServers === 'Embed'))) ??
       list.find((s: any) => !serverIsEmbed(s) && s?.name) ??
       list.find((s: any) => s?.name);
     if (first?.name) {
       setSelectedServer(keyOf(language, first));
       setSourceType(serverIsEmbed(first) ? 'embed' : 'default');
     }
-  }, [serversSub, serversDub, language, selectedServer, sourceType]);
+  }, [serversSub, serversDub, language, selectedServer, sourceType, settings.defaultServers]);
 
   // Language availability rule: once the pools settle for THIS episode, a
   // language with zero playable servers is not a real choice. If the
@@ -1577,11 +1585,11 @@ const WatchInner: React.FC = () => {
     }
   }, [theaterMode]);
 
-  // TODO SETS DEFAULT SOURCE TYPE AND LANGUGAE TO DEFAULT AND SUB
+  // A title-specific track takes precedence over the default audio.
   // Legacy 'vidstreaming'/'gogo' stored prefs now mean 'embed' (kept fallback).
   useEffect(() => {
     const defaultSourceType = 'default';
-    const defaultLanguage = 'sub';
+    const defaultLanguage = settings.defaultLanguage;
     const storedSource =
       readStoredPref(
         getSourceTypeKey(animeId || ''),
@@ -1598,7 +1606,7 @@ const WatchInner: React.FC = () => {
         legacyLanguageKey(animeId || ''),
       ) || defaultLanguage,
     );
-  }, [animeId, requestedAudio]);
+  }, [animeId, requestedAudio, settings.defaultLanguage]);
 
   // Persist the language preference to localStorage (current + legacy
   // keys). Skipped once after an automatic fallback flip (see above) so a
@@ -2533,6 +2541,8 @@ const WatchInner: React.FC = () => {
 
   return (
     <WatchContainer
+      style={{ '--watch-accent': playerAccent(appearance, animeInfo?.color) } as React.CSSProperties}
+      data-pin={settings.pinPlayer}
       className={`watchContainer${lightsOn ? ' dimmed-background' : ''}`}
     >
       <LightsGlobalStyle />

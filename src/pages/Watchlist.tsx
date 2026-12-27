@@ -4,7 +4,7 @@ import { FaBookmark } from 'react-icons/fa6';
 import { ListButton } from '../components/Cards/ListButton';
 import { useBookmarks } from '../hooks/useBookmarks';
 import { LIST_STATUSES, LIST_STATUS_LABELS } from '../lib/listStatus';
-import { infoPathFor } from '../utils/animePaths';
+import { useCardPath } from '../hooks/useCardPath';
 import { useSeo } from '../utils/seo';
 
 export default function Watchlist() {
@@ -14,6 +14,7 @@ export default function Watchlist() {
     canonicalPath: '/lists',
     noindex: true,
   });
+  const cardPath = useCardPath();
   const { bookmarks } = useBookmarks();
   const [filter, setFilter] = useState('');
   const entries = bookmarks
@@ -50,7 +51,7 @@ export default function Watchlist() {
           {entries.map((item) => (
             <article key={item.id} className='posterTile'>
               <Link
-                to={infoPathFor({
+                to={cardPath({
                   id: item.id,
                   title: { english: item.title },
                 })}

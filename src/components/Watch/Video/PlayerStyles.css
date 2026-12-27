@@ -255,14 +255,13 @@
 
 /* ── Player tokens ────────────────────────────────────────────────────────
    Brand tokens live on the mount (not just the player element) so sibling
-   overlays (skip buttons) can use them too. Primary follows the site
-   theme accent — Aniraku violet, deliberately NOT the reference embed's
-   blue — and the secondary amber highlights skip chapters on the bar. */
+   overlays (skip buttons) can use them too. Use the selected player color for direct playback. */
 .watch-art-mount {
-  --player-primary-color: var(--primary-accent, #ff5c3d);
+  --player-primary-color: var(--watch-accent, #f5f5f5);
   --player-secondary-color: #facc15;
 }
 .watch-art-mount .art-video-player {
+  --art-theme: var(--player-primary-color) !important;
   --art-control-height: 40px;
   --art-control-icon-size: 24px;
   --art-padding: 12px;

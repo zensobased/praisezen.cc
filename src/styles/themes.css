@@ -3,10 +3,8 @@
    Independent identity: moss-charcoal surfaces, torii-vermilion
    accent, Outfit type. NOT derived from any other client.
 
-   Three themes switched via [data-theme] on <html>:
-     dark (default) | anilist | catppuccin
-   The retired light/system entries migrate to dark in ThemeContext.
-   A `dark-mode` class is kept on <html> for compat.
+   ThemeProvider resolves System to light or dark. Shared palette and
+   transparency overrides are applied in appearance.css.
 
    Contrast notes (WCAG):
    - text #F2F5F3 on #0B100D ≈ 17.3:1 (AAA)

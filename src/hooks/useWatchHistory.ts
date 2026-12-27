@@ -269,8 +269,13 @@ export function useWatchHistory(): UseWatchHistoryResult {
         refresh();
       }
     };
+    const onPause = (event: Event) => setPausedState((event as CustomEvent<boolean>).detail);
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener('zen:history-paused', onPause);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('zen:history-paused', onPause);
+    };
   }, [refresh]);
 
   // Same-tab history events from Watch/Player writes — the `storage`
@@ -325,7 +330,7 @@ export function useWatchHistory(): UseWatchHistoryResult {
   );
 
   const setHistoryPaused = useCallback((paused: boolean) => {
-    setPausedState(paused);
+    window.dispatchEvent(new CustomEvent('zen:history-paused', { detail: paused }));
     writePref<boolean>(
       PREF_RECORDS.WATCHING,
       'historyPaused',

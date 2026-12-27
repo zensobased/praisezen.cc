@@ -5,19 +5,24 @@ import {
   FiArrowLeft,
   FiCheck,
   FiMonitor,
-  FiPlayCircle,
-  FiTrash2,
+  FiFilm,
+  FiClock,
+  FiSettings,
+  FiDatabase,
   FiType,
   FiCommand,
   FiSearch,
   FiX,
 } from 'react-icons/fi';
-import { FaMoon, FaCat, FaLeaf } from 'react-icons/fa6';
+import { LuPalette, LuLanguages } from 'react-icons/lu';
+import { defaultAppearance, themes, type Theme } from '../lib/appearance';
+import { PreferenceMenu } from '../components/PreferenceMenu';
+import { useWatchHistory } from '../hooks/useWatchHistory';
+import '../styles/preferences.css';
 import { useSettings } from '../providers/SettingsProvider';
 import { useTheme } from '../components/ThemeContext';
 import { useNsfw } from '../hooks/useNsfw';
 import { showToast } from '../components/Toaster';
-import { BRAND_LOGO } from '../lib/brand';
 import { useSeo } from '../utils/seo';
 import { clearWatchHistory } from '../lib/watchHistory';
 import {
@@ -36,198 +41,210 @@ import {
 } from '../lib/subtitlePreferences';
 import { detectDeviceClass, readDeviceSignals } from '../lib/deviceClass';
 
-type PaneId = 'appearance' | 'playback' | 'captions' | 'shortcuts' | 'data';
-type ThemeName = 'dark' | 'anilist' | 'catppuccin';
-
-const THEMES: { id: ThemeName; label: string; hint: string; icon: React.ReactNode; swatch: string }[] = [
-  { id: 'dark', label: 'Dark', hint: 'Charcoal glass and white', icon: <FaMoon />, swatch: '#eef2f8' },
-  { id: 'anilist', label: 'AniList', hint: 'Deep navy and blue', icon: <FaLeaf />, swatch: '#3db4f2' },
-  { id: 'catppuccin', label: 'Catppuccin', hint: 'Soft mocha pastels', icon: <FaCat />, swatch: '#cba6f7' },
-];
-
-const NAV_GROUPS: { label: string; items: { id: PaneId; label: string; icon: React.ReactNode }[] }[] = [
-  {
-    label: 'General',
-    items: [
-      { id: 'appearance', label: 'Appearance', icon: <FiMonitor /> },
-      { id: 'playback', label: 'Playback', icon: <FiPlayCircle /> },
-    ],
+const sections = {
+  appearance: {
+    label: 'Appearance',
+    icon: <LuPalette />,
+    keywords:
+      'theme system dark black light full glass backdrop artwork player color',
   },
-  {
-    label: 'Player',
-    items: [
-      { id: 'captions', label: 'Captions', icon: <FiType /> },
-      { id: 'shortcuts', label: 'Shortcuts', icon: <FiCommand /> },
-    ],
+  browsing: {
+    label: 'Browsing',
+    icon: <FiSettings />,
+    keywords:
+      'anime cards watch info scoring rating spoiler protection personalized discovery',
   },
-  {
-    label: 'Local data',
-    items: [{ id: 'data', label: 'Storage', icon: <FiTrash2 /> }],
+  language: {
+    label: 'Language',
+    icon: <LuLanguages />,
+    keywords:
+      'title character names romaji native english default audio dub sub',
   },
-];
-
-const PANE_META: Record<PaneId, { title: string; hint: string }> = {
-  appearance: { title: 'Appearance', hint: 'Choose how Zen looks, and what appears while you browse.' },
-  playback: { title: 'Playback', hint: 'Set autoplay, skipping, audio and title language defaults.' },
-  captions: { title: 'Captions', hint: 'Tune subtitle style, size and placement for the player.' },
-  shortcuts: { title: 'Shortcuts', hint: 'Keyboard controls available anywhere in Zen.' },
-  data: { title: 'Storage', hint: 'Manage watch history and local preferences on this device.' },
+  playback: {
+    label: 'Watching',
+    icon: <FiFilm />,
+    keywords:
+      'playback preferred server pin player autoplay auto next skip intro outro episode list layout grid',
+  },
+  history: {
+    label: 'History & progress',
+    icon: <FiClock />,
+    keywords: 'pause continue watching home watchlist sync threshold',
+  },
+  captions: {
+    label: 'Captions',
+    icon: <FiType />,
+    keywords: 'subtitles size outline opacity font background',
+  },
+  shortcuts: {
+    label: 'Keyboard shortcuts',
+    icon: <FiCommand />,
+    keywords: 'player hotkeys controls keys',
+  },
+  data: {
+    label: 'Data management',
+    icon: <FiDatabase />,
+    keywords: 'storage clear history reset restore defaults',
+  },
 };
 
-const Page = styled.main`
-  width: min(100%, 74rem);
-  margin: 0 auto;
-  padding: 1.25rem 0 4rem;
-  color: var(--global-text);
-`;
+type PaneId = keyof typeof sections;
+const groups: { label: string; items: PaneId[] }[] = [
+  {
+    label: 'Preferences',
+    items: ['browsing', 'appearance', 'language', 'playback', 'history'],
+  },
+  { label: 'Player', items: ['captions', 'shortcuts'] },
+  { label: 'This device', items: ['data'] },
+];
 
-const Header = styled.header`
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-`;
+function Preference({
+  label,
+  hint,
+  children,
+  device = false,
+}: {
+  label: string;
+  hint: string;
+  children: React.ReactNode;
+  device?: boolean;
+}) {
+  return (
+    <div className='prefRow'>
+      <div>
+        <strong>
+          {label}
+          {device && <FiMonitor aria-label='This device' role='img' />}
+        </strong>
+        <p>{hint}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
 
-const BackButton = styled.button`
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 2.75rem;
-  height: 2.75rem;
-  margin-top: 0.15rem;
-  color: var(--global-text);
-  cursor: pointer;
-  background: var(--global-div);
-  border: 1px solid var(--global-border-color);
-  border-radius: 50%;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+function Switch({
+  label,
+  checked,
+  change,
+}: {
+  label: string;
+  checked: boolean;
+  change: (value: boolean) => void;
+}) {
+  return (
+    <button
+      type='button'
+      role='switch'
+      aria-label={label}
+      aria-checked={checked}
+      onClick={() => change(!checked)}
+    >
+      <span />
+    </button>
+  );
+}
 
-  &:hover {
-    background: var(--global-div-tr);
-    border-color: var(--primary-accent);
-  }
-  &:active {
-    transform: scale(0.95);
-  }
-`;
-
-const Kicker = styled.p`
-  margin: 0 0 0.3rem;
-  color: var(--primary-accent);
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-`;
-
-const Title = styled.h1`
-  margin: 0;
-  font-size: clamp(1.9rem, 4vw, 2.7rem);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-`;
-
-const Lede = styled.p`
-  max-width: 60ch;
-  margin: 0.55rem 0 0;
-  color: var(--global-text-muted-strong);
-  font-size: 0.92rem;
-  line-height: 1.6;
-`;
-
-const Layout = styled.div`
-  display: grid;
-  grid-template-columns: 14.5rem minmax(0, 1fr);
-  gap: clamp(1rem, 2.5vw, 2rem);
-  align-items: start;
-
-  @media (max-width: 820px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const NavRail = styled.nav`
-  position: sticky;
-  top: 5.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 0.85rem;
-  background: var(--global-div);
-  border: 1px solid var(--global-border-color);
-  border-radius: 1rem;
-
-  @media (max-width: 820px) {
-    position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding: 0.45rem;
-  }
-`;
-
-const NavGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-
-  @media (max-width: 820px) {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-`;
-
-const NavGroupLabel = styled.span`
-  padding: 0 0.55rem 0.35rem;
-  color: var(--global-text-muted);
-  font-size: 0.65rem;
-  font-weight: 750;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-
-  @media (max-width: 820px) {
-    display: none;
-  }
-`;
-
-const NavItem = styled.button<{ $active: boolean }>`
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 2.65rem;
-  padding: 0.55rem 0.75rem;
-  color: ${({ $active }) => ($active ? 'var(--global-text)' : 'var(--global-text-muted-strong)')};
-  font-family: inherit;
-  font-size: 0.86rem;
-  font-weight: ${({ $active }) => ($active ? 700 : 550)};
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-  background: ${({ $active }) => ($active ? 'var(--primary-accent-tr)' : 'transparent')};
-  border: 1px solid ${({ $active }) => ($active ? 'var(--primary-accent)' : 'transparent')};
-  border-radius: 0.65rem;
-  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
-
-  svg {
-    flex: 0 0 auto;
-    font-size: 1rem;
-    color: ${({ $active }) => ($active ? 'var(--primary-accent)' : 'var(--global-text-muted)')};
-  }
-
-  &:hover {
-    color: var(--global-text);
-    background: var(--global-div-tr);
-  }
-`;
-
-const Content = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-`;
+function AppearancePane() {
+  const { appearance, setTheme, updateAppearance } = useTheme();
+  return (
+    <>
+      <section aria-label='Theme'>
+        <h3>Theme</h3>
+        <div className='prefGroup'>
+          <Preference
+            label='Appearance'
+            hint='Choose your preferred color scheme.'
+            device
+          >
+            <PreferenceMenu
+              label='Appearance mode'
+              value={appearance.theme}
+              onChange={setTheme}
+              options={
+                Object.fromEntries(
+                  Object.entries(themes).map(([key, entry]) => [
+                    key,
+                    entry.label,
+                  ]),
+                ) as Record<Theme, string>
+              }
+            />
+          </Preference>
+          <Preference
+            label='Full Glass'
+            hint='Let more of the artwork show through navigation, menus, and dialogs.'
+            device
+          >
+            <Switch
+              label='Full Glass'
+              checked={appearance.fullGlass}
+              change={(fullGlass) => updateAppearance({ fullGlass })}
+            />
+          </Preference>
+          <Preference
+            label='Player color'
+            hint='Choose the color of the video controls.'
+            device
+          >
+            <div className='prefColor'>
+              <PreferenceMenu
+                label='Player color'
+                value={appearance.playerColor}
+                options={{
+                  default: 'Default',
+                  anime: 'Anime accent',
+                  custom: 'Custom',
+                }}
+                onChange={(playerColor) => updateAppearance({ playerColor })}
+              />
+              <input
+                type='color'
+                aria-label='Custom player color'
+                value={appearance.customColor}
+                onChange={(event) =>
+                  updateAppearance({
+                    customColor: event.currentTarget.value,
+                    playerColor: 'custom',
+                  })
+                }
+              />
+            </div>
+          </Preference>
+        </div>
+      </section>
+      <section aria-label='Artwork'>
+        <h3>Artwork</h3>
+        <div className='prefGroup'>
+          <Preference
+            label='Artwork backdrop'
+            hint='Show background artwork while you browse.'
+            device
+          >
+            <Switch
+              label='Artwork backdrop'
+              checked={appearance.artwork}
+              change={(artwork) => updateAppearance({ artwork })}
+            />
+          </Preference>
+          <Preference
+            label='Backdrop darkening'
+            hint='Blend artwork into your theme. Higher levels make the background less visible.'
+            device
+          >
+            <PreferenceMenu
+              label='Backdrop darkening'
+              value={appearance.darkening}
+              disabled={!appearance.artwork}
+              options={{ light: 'Light', medium: 'Medium', heavy: 'Heavy' }}
+              onChange={(darkening) => updateAppearance({ darkening })}
+            />
+          </Preference>
+        </div>
+      </section>
+    </>
+  );
+}
 
 const Card = styled.section`
   padding: clamp(1rem, 2.5vw, 1.5rem);
@@ -289,91 +306,6 @@ const RowDesc = styled.div`
   line-height: 1.5;
 `;
 
-const ThemeGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.7rem;
-
-  @media (max-width: 620px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const ThemeCard = styled.button<{ $active: boolean }>`
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.8rem;
-  color: var(--global-text);
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  background: ${({ $active }) => ($active ? 'var(--primary-accent-tr)' : 'var(--global-secondary-bg)')};
-  border: 1px solid ${({ $active }) => ($active ? 'var(--primary-accent)' : 'var(--global-border-color)')};
-  border-radius: 0.8rem;
-  transition: border-color 160ms ease, transform 160ms ease, background 160ms ease;
-
-  &:hover {
-    border-color: var(--primary-accent);
-    transform: translateY(-1px);
-  }
-`;
-
-const ThemeIcon = styled.span<{ $color: string }>`
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 2.35rem;
-  height: 2.35rem;
-  color: ${({ $color }) => $color};
-  font-size: 1.05rem;
-  background: var(--global-primary-bg);
-  border: 1px solid var(--global-border-color);
-  border-radius: 0.65rem;
-`;
-
-const ThemeCopy = styled.span`
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-  min-width: 0;
-
-  strong {
-    font-size: 0.86rem;
-  }
-  small {
-    color: var(--global-text-muted);
-    font-size: 0.72rem;
-    line-height: 1.35;
-  }
-`;
-
-const Toggle = styled.button<{ $on: boolean }>`
-  position: relative;
-  flex: 0 0 auto;
-  width: 2.85rem;
-  height: 1.6rem;
-  padding: 0;
-  cursor: pointer;
-  background: ${({ $on }) => ($on ? 'var(--primary-accent)' : 'var(--global-border-color)')};
-  border: none;
-  border-radius: 999px;
-  transition: background 160ms ease;
-
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0.18rem;
-    left: ${({ $on }) => ($on ? '1.43rem' : '0.18rem')};
-    width: 1.24rem;
-    height: 1.24rem;
-    background: #fff;
-    border-radius: 50%;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
-    transition: left 160ms ease;
-  }
-`;
-
 const Segmented = styled.div`
   display: inline-flex;
   flex-wrap: wrap;
@@ -393,9 +325,12 @@ const Segment = styled.button<{ $active: boolean }>`
   font-weight: 650;
   cursor: pointer;
   background: ${({ $active }) => ($active ? 'var(--primary-accent-tr)' : 'transparent')};
-  border: 1px solid ${({ $active }) => ($active ? 'var(--primary-accent)' : 'transparent')};
+  border: 1px solid
+    ${({ $active }) => ($active ? 'var(--primary-accent)' : 'transparent')};
   border-radius: 0.45rem;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 
   &:hover {
     color: var(--global-text);
@@ -499,12 +434,23 @@ const Button = styled.button<{ $danger?: boolean; $primary?: boolean }>`
   font-weight: 700;
   cursor: pointer;
   background: ${({ $primary, $danger }) =>
-    $primary ? 'var(--primary-accent)' : $danger ? 'rgb(255 92 61 / 10%)' : 'var(--global-secondary-bg)'};
+    $primary
+      ? 'var(--primary-accent)'
+      : $danger
+        ? 'rgb(255 92 61 / 10%)'
+        : 'var(--global-secondary-bg)'};
   border: 1px solid
     ${({ $danger, $primary }) =>
-      $primary ? 'var(--primary-accent)' : $danger ? 'rgb(255 92 61 / 45%)' : 'var(--global-border-color)'};
+      $primary
+        ? 'var(--primary-accent)'
+        : $danger
+          ? 'rgb(255 92 61 / 45%)'
+          : 'var(--global-border-color)'};
   border-radius: 0.6rem;
-  transition: transform 150ms ease, filter 150ms ease, border-color 150ms ease;
+  transition:
+    transform 150ms ease,
+    filter 150ms ease,
+    border-color 150ms ease;
 
   &:hover {
     filter: brightness(1.08);
@@ -559,6 +505,7 @@ const SHORTCUTS: { label: string; keys: string[] }[] = [
   { label: 'Next / previous episode', keys: ['N', 'B'] },
   { label: 'Playback speed', keys: [',', '.'] },
   { label: 'Focus search', keys: ['/'] },
+  { label: 'Cycle appearance modes', keys: ['Shift', 'D'] },
   { label: 'Open settings', keys: ['Ctrl', ','] },
 ];
 
@@ -577,17 +524,24 @@ function SettingsMetadata() {
 const Settings = ({ onClose }: { onClose?: () => void }) => {
   const navigate = useNavigate();
   const { settings, setSettings } = useSettings();
-  const { theme, setTheme } = useTheme();
-  const { nsfwEnabled, updateNsfw } = useNsfw();
+  const { updateAppearance } = useTheme();
+  const { updateNsfw } = useNsfw();
   const [activePane, setActivePane] = useState<PaneId>('appearance');
   const [paneQuery, setPaneQuery] = useState('');
   const filteredNavGroups = useMemo(() => {
     const needle = paneQuery.trim().toLowerCase();
-    if (!needle) return NAV_GROUPS;
-    return NAV_GROUPS.map((group) => ({
-      ...group,
-      items: group.items.filter((item) => item.label.toLowerCase().includes(needle)),
-    })).filter((group) => group.items.length > 0);
+    if (!needle) return groups;
+    return groups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((id) =>
+          [sections[id].label, sections[id].keywords, group.label]
+            .join(' ')
+            .toLowerCase()
+            .includes(needle),
+        ),
+      }))
+      .filter((group) => group.items.length > 0);
   }, [paneQuery]);
   const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() =>
     readSubtitlePreferences(),
@@ -657,8 +611,17 @@ const Settings = ({ onClose }: { onClose?: () => void }) => {
       titleLanguage: 'English',
       characterNameLanguage: 'Romaji',
       hideSpoiler: false,
+      personalized: false,
+      pinPlayer: false,
+      listLayout: 'auto',
+      defaultServers: 'Default',
+      showHistory: true,
+      watchOrInfo: 'auto',
+      scoring: 'auto',
+      autoSync: true,
+      syncThreshold: 80,
     });
-    setTheme('dark');
+    updateAppearance(defaultAppearance);
     void updateNsfw(false);
     const defaults = deviceSubtitleDefaults(
       detectDeviceClass(readDeviceSignals()),
@@ -668,437 +631,597 @@ const Settings = ({ onClose }: { onClose?: () => void }) => {
     showToast('Settings restored to defaults', { type: 'success' });
   };
 
-  const renderToggleRow = (
-    title: string,
-    desc: string,
-    on: boolean,
-    onToggle: () => void,
-  ) => (
-    <Row>
-      <RowCopy>
-        <RowTitle>{title}</RowTitle>
-        <RowDesc>{desc}</RowDesc>
-      </RowCopy>
-      <Toggle
-        type='button'
-        $on={on}
-        role='switch'
-        aria-checked={on}
-        aria-label={title}
-        onClick={onToggle}
-      />
-    </Row>
-  );
+  const [showSections, setShowSections] = useState(false);
+  const { historyPaused, setHistoryPaused } = useWatchHistory();
+  const close =
+    onClose ??
+    (() =>
+      window.history.state?.idx
+        ? navigate(-1)
+        : navigate('/', { replace: true }));
+  const mainHeading = useRef<HTMLHeadingElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  function selectSection(id: PaneId) {
+    setActivePane(id);
+    setShowSections(false);
+    requestAnimationFrame(() =>
+      mainHeading.current?.focus({ preventScroll: true }),
+    );
+  }
 
   return (
-    <Page className='settingsPage'>
+    <div
+      className={'preferences' + (onClose ? '' : ' prefsPage')}
+      data-index={showSections}
+    >
       {!onClose && <SettingsMetadata />}
-      <Header className='settingsHeader'>
-        <BackButton className='settingsBack' type='button' onClick={onClose ?? (() => navigate(-1))} aria-label='Go back'>
-          <FiArrowLeft />
-        </BackButton>
-        <div>
-          <Kicker className='settingsKicker'>Preferences</Kicker>
-          <Title className='settingsTitle'>Settings</Title>
-          <Lede className='settingsLede'>
-            Customize playback, captions and appearance. Zen saves your settings in this browser.
-          </Lede>
-        </div>
-      </Header>
-
-      <Layout className='settingsLayout'>
-        <button
-          className='settingsClose'
-          type='button'
-          onClick={onClose ?? (() => navigate(-1))}
-          aria-label='Close settings'
-        >
-          <FiX aria-hidden='true' />
-        </button>
-        <NavRail className='settingsRail' aria-label='Settings sections'>
-          {onClose && (
-            <div className='settingsIdentity'>
-              <img src={BRAND_LOGO} alt='' width='36' height='36' />
-              <strong>Settings</strong>
-            </div>
-          )}
-          <label className='settingsSearch'>
-            <FiSearch aria-hidden='true' />
+      <button
+        className='prefsClose'
+        type='button'
+        onClick={close}
+        aria-label='Close settings'
+      >
+        <FiX aria-hidden />
+      </button>
+      <nav className='prefsNav' aria-label='Settings sections'>
+        <div className='prefsScroll'>
+          <h2>Settings</h2>
+          <label className='prefsSearch'>
+            <FiSearch aria-hidden />
             <input
               type='search'
-              value={paneQuery}
-              onChange={(event) => setPaneQuery(event.target.value)}
+              ref={search}
+              aria-label='Search settings'
               placeholder='Search settings'
-              aria-label='Search settings sections'
+              value={paneQuery}
+              onChange={(e) => setPaneQuery(e.currentTarget.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && filteredNavGroups.length)
+                  selectSection(filteredNavGroups[0].items[0]);
+              }}
             />
           </label>
-          {filteredNavGroups.length === 0 ? (
-            <p className='settingsRailEmpty'>No matching sections.</p>
-          ) : (
-            filteredNavGroups.map((group) => (
-              <NavGroup key={group.label}>
-                <NavGroupLabel>{group.label}</NavGroupLabel>
-                {group.items.map((item) => (
-                  <NavItem
-                    className='settingsNavItem'
-                    key={item.id}
-                    type='button'
-                    $active={activePane === item.id}
-                    aria-current={activePane === item.id ? 'page' : undefined}
-                    onClick={() => setActivePane(item.id)}
+          {!filteredNavGroups.length && (
+            <p role='status'>No matching settings</p>
+          )}
+          {filteredNavGroups.map((group) => (
+            <div role='group' aria-label={group.label} key={group.label}>
+              <p>{group.label}</p>
+              {group.items.map((id) => (
+                <button
+                  type='button'
+                  key={id}
+                  aria-pressed={activePane === id}
+                  onClick={() => selectSection(id)}
+                >
+                  {sections[id].icon}
+                  {sections[id].label}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className='prefsFoot'>Zen · Saved on this device</div>
+      </nav>
+      <div className='prefsBody'>
+        <button
+          type='button'
+          className='prefsBack'
+          onClick={() => {
+            setShowSections(true);
+            requestAnimationFrame(() =>
+              search.current
+                ?.closest('nav')
+                ?.querySelector('button')
+                ?.focus({ preventScroll: true }),
+            );
+          }}
+        >
+          <FiArrowLeft />
+          Settings
+        </button>
+        <div className='prefsMain' key={activePane}>
+          <section
+            aria-label={sections[activePane].label}
+            className='prefsColumn'
+          >
+            <h2 tabIndex={-1} ref={mainHeading}>
+              {sections[activePane].label}
+            </h2>
+            {activePane === 'appearance' && <AppearancePane />}
+            {activePane === 'browsing' && (
+              <section aria-label='Content preferences'>
+                <div className='prefGroup'>
+                  <Preference
+                    label='Watch or Info page'
+                    hint='Auto opens Watch from the player and Info elsewhere. Latest episodes still open the selected episode.'
+                    device
                   >
-                    {item.icon}
-                    {item.label}
-                  </NavItem>
-                ))}
-              </NavGroup>
-            ))
-          )}
-          <span className='settingsRailFoot'>Zen · Saved on this device</span>
-        </NavRail>
-
-        <Content key={activePane} className='settingsContent'>
-          <div className='settingsPaneHead'>
-            <h2>{PANE_META[activePane].title}</h2>
-            <p>{PANE_META[activePane].hint}</p>
-          </div>
-          {activePane === 'appearance' && (
-            <>
-              <Card className='settingsCard'>
-                <CardTitle>Theme</CardTitle>
-                <CardHint>Pick the colour palette that feels best to you.</CardHint>
-                <ThemeGrid>
-                  {THEMES.map((item) => (
-                    <ThemeCard
-                      className='settingsThemeCard'
-                      key={item.id}
-                      type='button'
-                      $active={theme === item.id}
-                      aria-pressed={theme === item.id}
-                      onClick={() => setTheme(item.id)}
+                    <PreferenceMenu
+                      label='Watch or Info page'
+                      value={settings.watchOrInfo}
+                      options={{ auto: 'Auto', watch: 'Watch', info: 'Info' }}
+                      onChange={(watchOrInfo) => setSettings({ watchOrInfo })}
+                    />
+                  </Preference>
+                  <Preference
+                    label='Scoring system'
+                    hint='Choose how to rate titles in your library.'
+                  >
+                    <PreferenceMenu
+                      label='Scoring system'
+                      value={settings.scoring}
+                      options={{
+                        auto: 'Automatic',
+                        ten: '10 Point',
+                        decimal: '10 Point Decimal',
+                        hundred: '100 Point',
+                        stars: '5 Star',
+                        smiley: '3 Point Smiley',
+                      }}
+                      onChange={(scoring) => setSettings({ scoring })}
+                    />
+                  </Preference>
+                  <Preference
+                    label='Spoiler protection'
+                    hint='Hide episode titles, descriptions and preview images on episode lists.'
+                  >
+                    <Switch
+                      label='Spoiler protection'
+                      checked={settings.hideSpoiler}
+                      change={(hideSpoiler) => setSettings({ hideSpoiler })}
+                    />
+                  </Preference>
+                  <Preference
+                    label='Personalized discovery'
+                    hint='Start Discover with suggestions based on your watch history or saved titles.'
+                  >
+                    <Switch
+                      label='Personalized discovery'
+                      checked={settings.personalized}
+                      change={(personalized) => setSettings({ personalized })}
+                    />
+                  </Preference>
+                </div>
+              </section>
+            )}
+            {activePane === 'language' && (
+              <div className='prefGroup'>
+                <Preference
+                  label='Title language'
+                  hint='Choose how anime titles appear on cards and pages.'
+                >
+                  <PreferenceMenu
+                    label='Title language'
+                    value={settings.titleLanguage}
+                    options={{
+                      English: 'English',
+                      Romaji: 'Romaji',
+                      Native: 'Native',
+                    }}
+                    onChange={(titleLanguage) => setSettings({ titleLanguage })}
+                  />
+                </Preference>
+                <Preference
+                  label='Character name language'
+                  hint='Choose how names appear in cast lists.'
+                >
+                  <PreferenceMenu
+                    label='Character name language'
+                    value={settings.characterNameLanguage}
+                    options={{ Romaji: 'Romaji', Native: 'Native' }}
+                    onChange={(characterNameLanguage) =>
+                      setSettings({ characterNameLanguage })
+                    }
+                  />
+                </Preference>
+                <Preference
+                  label='Default audio'
+                  hint='Use this audio track when starting a new title.'
+                >
+                  <PreferenceMenu
+                    label='Default audio'
+                    value={settings.defaultLanguage}
+                    options={{ sub: 'Subtitled', dub: 'Dubbed' }}
+                    onChange={(defaultLanguage) =>
+                      setSettings({ defaultLanguage })
+                    }
+                  />
+                </Preference>
+              </div>
+            )}
+            {activePane === 'playback' && (
+              <>
+                <section>
+                  <h3>Playback</h3>
+                  <div className='prefGroup'>
+                    <Preference
+                      label='Preferred server'
+                      hint='Choose which type of player to try first when available.'
                     >
-                      <ThemeIcon className='settingsThemeIcon' $color={item.swatch}>{item.icon}</ThemeIcon>
-                      <ThemeCopy>
-                        <strong>{item.label}</strong>
-                        <small>{item.hint}</small>
-                      </ThemeCopy>
-                    </ThemeCard>
-                  ))}
-                </ThemeGrid>
-              </Card>
-
+                      <PreferenceMenu
+                        label='Preferred server'
+                        value={settings.defaultServers}
+                        options={{
+                          Default: 'Automatic',
+                          Direct: 'Direct',
+                          Embed: 'Embedded',
+                        }}
+                        onChange={(defaultServers) =>
+                          setSettings({ defaultServers })
+                        }
+                      />
+                    </Preference>
+                    <Preference
+                      label='Pin player'
+                      hint='Keep the video in view while scrolling through episode details.'
+                    >
+                      <Switch
+                        label='Pin player'
+                        checked={settings.pinPlayer}
+                        change={(pinPlayer) => setSettings({ pinPlayer })}
+                      />
+                    </Preference>
+                    <Preference
+                      label='Autoplay'
+                      hint='Start the video when the episode loads.'
+                    >
+                      <Switch
+                        label='Autoplay'
+                        checked={settings.autoPlay}
+                        change={(autoPlay) => setSettings({ autoPlay })}
+                      />
+                    </Preference>
+                    <Preference
+                      label='Autoplay next'
+                      hint='Play the next episode when this one ends.'
+                    >
+                      <Switch
+                        label='Autoplay next'
+                        checked={settings.autoNext}
+                        change={(autoNext) => setSettings({ autoNext })}
+                      />
+                    </Preference>
+                    <Preference
+                      label='Auto-skip intro and outro'
+                      hint='Skip opening and ending sequences when timings are available.'
+                    >
+                      <Switch
+                        label='Auto-skip intro and outro'
+                        checked={settings.autoSkip}
+                        change={(autoSkip) => setSettings({ autoSkip })}
+                      />
+                    </Preference>
+                  </div>
+                </section>
+                <section>
+                  <h3>Watch page</h3>
+                  <div className='prefGroup'>
+                    <Preference
+                      label='Episode list layout'
+                      hint='Auto uses the available episode artwork and remembers your choice per title.'
+                    >
+                      <PreferenceMenu
+                        label='Episode list layout'
+                        value={settings.listLayout}
+                        options={{
+                          auto: 'Auto',
+                          grid: 'Grid',
+                          list: 'List',
+                          imageList: 'Image list',
+                        }}
+                        onChange={(listLayout) => setSettings({ listLayout })}
+                      />
+                    </Preference>
+                  </div>
+                </section>
+              </>
+            )}
+            {activePane === 'history' && (
+              <>
+                <section>
+                  <h3>Watch history</h3>
+                  <div className='prefGroup'>
+                    <Preference
+                      label='Pause watch history'
+                      hint='Stop saving playback progress and hide Continue Watching until you resume.'
+                    >
+                      <Switch
+                        label='Pause watch history'
+                        checked={historyPaused}
+                        change={setHistoryPaused}
+                      />
+                    </Preference>
+                    <Preference
+                      label='Watch history on home page'
+                      hint='Show Continue Watching on the home page when history is active.'
+                    >
+                      <Switch
+                        label='Watch history on home page'
+                        checked={settings.showHistory}
+                        change={(showHistory) => setSettings({ showHistory })}
+                      />
+                    </Preference>
+                  </div>
+                </section>
+                <section>
+                  <h3>Watchlist progress</h3>
+                  <div className='prefGroup'>
+                    <Preference
+                      label='Auto Sync'
+                      hint='Update the status of titles in My List as you watch on this device.'
+                    >
+                      <Switch
+                        label='Auto Sync'
+                        checked={settings.autoSync}
+                        change={(autoSync) => setSettings({ autoSync })}
+                      />
+                    </Preference>
+                    <Preference
+                      label='Sync threshold'
+                      hint='Count an episode toward completion after this much has played.'
+                    >
+                      <label className='prefThreshold'>
+                        <input
+                          type='range'
+                          aria-label='Sync threshold'
+                          min='0'
+                          max='100'
+                          step='5'
+                          disabled={!settings.autoSync}
+                          value={settings.syncThreshold}
+                          onChange={(e) =>
+                            setSettings({
+                              syncThreshold: Number(e.currentTarget.value),
+                            })
+                          }
+                        />
+                        {settings.syncThreshold}%
+                      </label>
+                    </Preference>
+                  </div>
+                </section>
+              </>
+            )}
+            {activePane === 'captions' && (
               <Card className='settingsCard'>
-                <CardTitle>Content</CardTitle>
-                <CardHint>Control what appears while you browse.</CardHint>
-                {renderToggleRow(
-                  'Show mature titles',
-                  'Include titles marked as adult in search, rails and schedules.',
-                  nsfwEnabled,
-                  () => void updateNsfw(!nsfwEnabled),
-                )}
-                {renderToggleRow(
-                  'Hide spoilers',
-                  'Blur episode previews and descriptions on title pages.',
-                  settings.hideSpoiler,
-                  () => setSettings({ hideSpoiler: !settings.hideSpoiler }),
-                )}
-              </Card>
-            </>
-          )}
+                <CardTitle>Captions</CardTitle>
+                <CardHint>
+                  Style subtitles for every episode. Changes apply the next time
+                  a player opens, and you can also adjust them inside the
+                  player.
+                </CardHint>
+                <PreviewStage
+                  className='settingsPreview'
+                  aria-label='Caption preview'
+                >
+                  <PreviewCaption style={previewStyle}>
+                    This is how your captions will look.
+                  </PreviewCaption>
+                </PreviewStage>
 
-          {activePane === 'playback' && (
-            <>
-              <Card className='settingsCard'>
-                <CardTitle>Playback</CardTitle>
-                <CardHint>These choices apply to every episode you open.</CardHint>
-                {renderToggleRow(
-                  'Auto play',
-                  'Start the episode as soon as the player is ready.',
-                  settings.autoPlay,
-                  () => setSettings({ autoPlay: !settings.autoPlay }),
-                )}
-                {renderToggleRow(
-                  'Auto next episode',
-                  'Move to the next episode when the current one ends.',
-                  settings.autoNext,
-                  () => setSettings({ autoNext: !settings.autoNext }),
-                )}
-                {renderToggleRow(
-                  'Auto skip intro and outro',
-                  'Jump past openings and endings when skip times are known.',
-                  settings.autoSkip,
-                  () => setSettings({ autoSkip: !settings.autoSkip }),
-                )}
-              </Card>
+                <SliderRow>
+                  <SliderLabel>Text size</SliderLabel>
+                  <Slider
+                    type='range'
+                    min={SUBTITLE_SIZE_RANGE[1]}
+                    max={SUBTITLE_SIZE_RANGE[2]}
+                    step={SUBTITLE_SIZE_RANGE[3]}
+                    value={subtitlePrefs.size}
+                    onChange={(event) =>
+                      updateSubtitle({ size: event.target.value })
+                    }
+                    aria-label='Caption text size'
+                  />
+                  <SliderValue>{subtitlePrefs.size}%</SliderValue>
+                </SliderRow>
+                <SliderRow>
+                  <SliderLabel>Position</SliderLabel>
+                  <Slider
+                    type='range'
+                    min={positionRange[1]}
+                    max={positionRange[2]}
+                    step={positionRange[3]}
+                    value={subtitlePrefs.position}
+                    onChange={(event) =>
+                      updateSubtitle({ position: event.target.value })
+                    }
+                    aria-label='Caption position'
+                  />
+                  <SliderValue>
+                    {subtitlePrefs.position}
+                    {fixedScale ? 'px' : '%'}
+                  </SliderValue>
+                </SliderRow>
+                <SliderRow>
+                  <SliderLabel>Outline</SliderLabel>
+                  <Slider
+                    type='range'
+                    min={SUBTITLE_OUTLINE_RANGE[1]}
+                    max={SUBTITLE_OUTLINE_RANGE[2]}
+                    step={SUBTITLE_OUTLINE_RANGE[3]}
+                    value={subtitlePrefs.outlineThickness}
+                    onChange={(event) =>
+                      updateSubtitle({ outlineThickness: event.target.value })
+                    }
+                    aria-label='Caption outline thickness'
+                  />
+                  <SliderValue>{subtitlePrefs.outlineThickness}</SliderValue>
+                </SliderRow>
 
-              <Card className='settingsCard'>
-                <CardTitle>Language</CardTitle>
-                <CardHint>Choose the default audio and how titles are shown.</CardHint>
                 <Row>
                   <RowCopy>
-                    <RowTitle>Preferred audio</RowTitle>
-                    <RowDesc>Pick subtitled or dubbed audio when both exist.</RowDesc>
+                    <RowTitle>Text colour</RowTitle>
+                    <RowDesc>
+                      Pick a colour with strong contrast against video.
+                    </RowDesc>
                   </RowCopy>
-                  <Segmented role='group' aria-label='Preferred audio'>
-                    {(['sub', 'dub'] as const).map((lang) => (
+                  <Select
+                    aria-label='Caption text colour'
+                    value={subtitlePrefs.color}
+                    onChange={(event) =>
+                      updateSubtitle({ color: event.target.value })
+                    }
+                  >
+                    {SUBTITLE_COLOR_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Row>
+                <Row>
+                  <RowCopy>
+                    <RowTitle>Background</RowTitle>
+                    <RowDesc>
+                      Add a box behind captions for bright scenes.
+                    </RowDesc>
+                  </RowCopy>
+                  <Segmented role='group' aria-label='Caption background'>
+                    {SUBTITLE_BACKGROUND_OPTIONS.map((option) => (
                       <Segment
-                        key={lang}
+                        key={option.value}
                         type='button'
-                        $active={settings.defaultLanguage === lang}
-                        aria-pressed={settings.defaultLanguage === lang}
-                        onClick={() => setSettings({ defaultLanguage: lang })}
+                        $active={subtitlePrefs.background === option.value}
+                        aria-pressed={subtitlePrefs.background === option.value}
+                        onClick={() =>
+                          updateSubtitle({ background: option.value })
+                        }
                       >
-                        {lang === 'sub' ? 'Sub' : 'Dub'}
+                        {option.label}
                       </Segment>
                     ))}
                   </Segmented>
                 </Row>
                 <Row>
                   <RowCopy>
-                    <RowTitle>Title language</RowTitle>
-                    <RowDesc>Used for posters, cards and page headings.</RowDesc>
-                  </RowCopy>
-                  <Select
-                    aria-label='Title language'
-                    value={settings.titleLanguage}
-                    onChange={(event) =>
-                      setSettings({ titleLanguage: event.target.value })
-                    }
-                  >
-                    <option value='English'>English</option>
-                    <option value='Romaji'>Romaji</option>
-                    <option value='Native'>Native</option>
-                  </Select>
-                </Row>
-                <Row>
-                  <RowCopy>
-                    <RowTitle>Character names</RowTitle>
-                    <RowDesc>Used in episode details and cast lists.</RowDesc>
-                  </RowCopy>
-                  <Select
-                    aria-label='Character name language'
-                    value={settings.characterNameLanguage}
-                    onChange={(event) =>
-                      setSettings({ characterNameLanguage: event.target.value })
-                    }
-                  >
-                    <option value='Romaji'>Romaji</option>
-                    <option value='Native'>Native</option>
-                  </Select>
-                </Row>
-              </Card>
-            </>
-          )}
-
-          {activePane === 'captions' && (
-            <Card className='settingsCard'>
-              <CardTitle>Captions</CardTitle>
-              <CardHint>
-                Style subtitles for every episode. Changes apply the next time a
-                player opens, and you can also adjust them inside the player.
-              </CardHint>
-              <PreviewStage className='settingsPreview' aria-label='Caption preview'>
-                <PreviewCaption style={previewStyle}>
-                  This is how your captions will look.
-                </PreviewCaption>
-              </PreviewStage>
-
-              <SliderRow>
-                <SliderLabel>Text size</SliderLabel>
-                <Slider
-                  type='range'
-                  min={SUBTITLE_SIZE_RANGE[1]}
-                  max={SUBTITLE_SIZE_RANGE[2]}
-                  step={SUBTITLE_SIZE_RANGE[3]}
-                  value={subtitlePrefs.size}
-                  onChange={(event) => updateSubtitle({ size: event.target.value })}
-                  aria-label='Caption text size'
-                />
-                <SliderValue>{subtitlePrefs.size}%</SliderValue>
-              </SliderRow>
-              <SliderRow>
-                <SliderLabel>Position</SliderLabel>
-                <Slider
-                  type='range'
-                  min={positionRange[1]}
-                  max={positionRange[2]}
-                  step={positionRange[3]}
-                  value={subtitlePrefs.position}
-                  onChange={(event) =>
-                    updateSubtitle({ position: event.target.value })
-                  }
-                  aria-label='Caption position'
-                />
-                <SliderValue>
-                  {subtitlePrefs.position}
-                  {fixedScale ? 'px' : '%'}
-                </SliderValue>
-              </SliderRow>
-              <SliderRow>
-                <SliderLabel>Outline</SliderLabel>
-                <Slider
-                  type='range'
-                  min={SUBTITLE_OUTLINE_RANGE[1]}
-                  max={SUBTITLE_OUTLINE_RANGE[2]}
-                  step={SUBTITLE_OUTLINE_RANGE[3]}
-                  value={subtitlePrefs.outlineThickness}
-                  onChange={(event) =>
-                    updateSubtitle({ outlineThickness: event.target.value })
-                  }
-                  aria-label='Caption outline thickness'
-                />
-                <SliderValue>{subtitlePrefs.outlineThickness}</SliderValue>
-              </SliderRow>
-
-              <Row>
-                <RowCopy>
-                  <RowTitle>Text colour</RowTitle>
-                  <RowDesc>Pick a colour with strong contrast against video.</RowDesc>
-                </RowCopy>
-                <Select
-                  aria-label='Caption text colour'
-                  value={subtitlePrefs.color}
-                  onChange={(event) => updateSubtitle({ color: event.target.value })}
-                >
-                  {SUBTITLE_COLOR_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </Row>
-              <Row>
-                <RowCopy>
-                  <RowTitle>Background</RowTitle>
-                  <RowDesc>Add a box behind captions for bright scenes.</RowDesc>
-                </RowCopy>
-                <Segmented role='group' aria-label='Caption background'>
-                  {SUBTITLE_BACKGROUND_OPTIONS.map((option) => (
-                    <Segment
-                      key={option.value}
-                      type='button'
-                      $active={subtitlePrefs.background === option.value}
-                      aria-pressed={subtitlePrefs.background === option.value}
-                      onClick={() => updateSubtitle({ background: option.value })}
-                    >
-                      {option.label}
-                    </Segment>
-                  ))}
-                </Segmented>
-              </Row>
-              <Row>
-                <RowCopy>
-                  <RowTitle>Font</RowTitle>
-                  <RowDesc>Choose the typeface used for subtitle lines.</RowDesc>
-                </RowCopy>
-                <Select
-                  aria-label='Caption font'
-                  value={subtitlePrefs.font}
-                  onChange={(event) => updateSubtitle({ font: event.target.value })}
-                >
-                  {SUBTITLE_FONT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </Row>
-              <Row>
-                <RowCopy>
-                  <RowTitle>Opacity</RowTitle>
-                  <RowDesc>Lower this if captions feel too bright.</RowDesc>
-                </RowCopy>
-                <Slider
-                  style={{ maxWidth: '12rem' }}
-                  type='range'
-                  min={40}
-                  max={100}
-                  step={5}
-                  value={subtitlePrefs.opacity}
-                  onChange={(event) => updateSubtitle({ opacity: event.target.value })}
-                  aria-label='Caption opacity'
-                />
-              </Row>
-              <ButtonRow>
-                <Button
-                  type='button'
-                  onClick={() => {
-                    const defaults = deviceSubtitleDefaults(
-                      detectDeviceClass(readDeviceSignals()),
-                    );
-                    persistSubtitlePreferences(defaults);
-                    setSubtitlePrefs(defaults);
-                    showToast('Caption style reset', { type: 'success' });
-                  }}
-                >
-                  Reset caption style
-                </Button>
-              </ButtonRow>
-            </Card>
-          )}
-
-          {activePane === 'shortcuts' && (
-            <Card className='settingsCard'>
-              <CardTitle>Keyboard shortcuts</CardTitle>
-              <CardHint>Use these keys on any page or while watching.</CardHint>
-              <ShortcutGrid>
-                {SHORTCUTS.map((item) => (
-                  <ShortcutRow className='settingsShortcutRow' key={item.label}>
-                    <span>{item.label}</span>
-                    <span style={{ display: 'inline-flex', gap: '0.3rem' }}>
-                      {item.keys.map((key) => (
-                        <Kbd className='settingsKbd' key={key}>{key}</Kbd>
-                      ))}
-                    </span>
-                  </ShortcutRow>
-                ))}
-              </ShortcutGrid>
-            </Card>
-          )}
-
-          {activePane === 'data' && (
-            <>
-              <Card className='settingsCard'>
-                <CardTitle>Local data</CardTitle>
-                <CardHint>
-                  Watch history, ratings and preferences stay in this browser.
-                  Clear them whenever you like.
-                </CardHint>
-                <Row>
-                  <RowCopy>
-                    <RowTitle>Watch history</RowTitle>
+                    <RowTitle>Font</RowTitle>
                     <RowDesc>
-                      Remove every watched episode, progress marker and continue
-                      watching card on this device.
+                      Choose the typeface used for subtitle lines.
                     </RowDesc>
                   </RowCopy>
+                  <Select
+                    aria-label='Caption font'
+                    value={subtitlePrefs.font}
+                    onChange={(event) =>
+                      updateSubtitle({ font: event.target.value })
+                    }
+                  >
+                    {SUBTITLE_FONT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Row>
+                <Row>
+                  <RowCopy>
+                    <RowTitle>Opacity</RowTitle>
+                    <RowDesc>Lower this if captions feel too bright.</RowDesc>
+                  </RowCopy>
+                  <Slider
+                    style={{ maxWidth: '12rem' }}
+                    type='range'
+                    min={40}
+                    max={100}
+                    step={5}
+                    value={subtitlePrefs.opacity}
+                    onChange={(event) =>
+                      updateSubtitle({ opacity: event.target.value })
+                    }
+                    aria-label='Caption opacity'
+                  />
+                </Row>
+                <ButtonRow>
                   <Button
                     type='button'
-                    $danger
-                    onClick={() => armClear('history')}
+                    onClick={() => {
+                      const defaults = deviceSubtitleDefaults(
+                        detectDeviceClass(readDeviceSignals()),
+                      );
+                      persistSubtitlePreferences(defaults);
+                      setSubtitlePrefs(defaults);
+                      showToast('Caption style reset', { type: 'success' });
+                    }}
                   >
-                    {armedClear === 'history' ? 'Click again to clear' : 'Clear history'}
-                  </Button>
-                </Row>
-              </Card>
-
-              <Card className='settingsCard'>
-                <CardTitle>Reset preferences</CardTitle>
-                <CardHint>
-                  Restore the default theme, playback options and caption style.
-                  Your watch history is not touched.
-                </CardHint>
-                <ButtonRow>
-                  <Button type='button' $primary onClick={restoreDefaults}>
-                    <FiCheck /> Restore defaults
+                    Reset caption style
                   </Button>
                 </ButtonRow>
               </Card>
-            </>
-          )}
-        </Content>
-      </Layout>
-    </Page>
+            )}
+
+            {activePane === 'shortcuts' && (
+              <Card className='settingsCard'>
+                <CardTitle>Keyboard shortcuts</CardTitle>
+                <CardHint>
+                  Use these keys on any page or while watching.
+                </CardHint>
+                <ShortcutGrid>
+                  {SHORTCUTS.map((item) => (
+                    <ShortcutRow
+                      className='settingsShortcutRow'
+                      key={item.label}
+                    >
+                      <span>{item.label}</span>
+                      <span style={{ display: 'inline-flex', gap: '0.3rem' }}>
+                        {item.keys.map((key) => (
+                          <Kbd className='settingsKbd' key={key}>
+                            {key}
+                          </Kbd>
+                        ))}
+                      </span>
+                    </ShortcutRow>
+                  ))}
+                </ShortcutGrid>
+              </Card>
+            )}
+
+            {activePane === 'data' && (
+              <>
+                <Card className='settingsCard'>
+                  <CardTitle>Local data</CardTitle>
+                  <CardHint>
+                    Watch history, ratings and preferences stay in this browser.
+                    Clear them whenever you like.
+                  </CardHint>
+                  <Row>
+                    <RowCopy>
+                      <RowTitle>Watch history</RowTitle>
+                      <RowDesc>
+                        Remove every watched episode, progress marker and
+                        continue watching card on this device.
+                      </RowDesc>
+                    </RowCopy>
+                    <Button
+                      type='button'
+                      $danger
+                      onClick={() => armClear('history')}
+                    >
+                      {armedClear === 'history'
+                        ? 'Click again to clear'
+                        : 'Clear history'}
+                    </Button>
+                  </Row>
+                </Card>
+
+                <Card className='settingsCard'>
+                  <CardTitle>Reset preferences</CardTitle>
+                  <CardHint>
+                    Restore the default theme, playback options and caption
+                    style. Your watch history is not touched.
+                  </CardHint>
+                  <ButtonRow>
+                    <Button type='button' $primary onClick={restoreDefaults}>
+                      <FiCheck /> Restore defaults
+                    </Button>
+                  </ButtonRow>
+                </Card>
+              </>
+            )}
+          </section>
+        </div>
+      </div>
+    </div>
   );
 };
 

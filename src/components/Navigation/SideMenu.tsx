@@ -17,11 +17,14 @@ interface SideMenuProps {
   onClose: () => void;
 }
 
-const THEMES = ['dark', 'anilist', 'catppuccin'] as const;
+const THEMES = ['light', 'dark', 'black', 'system', 'anilist', 'catppuccin'] as const;
 type ThemeName = (typeof THEMES)[number];
 
 const THEME_LABELS: Record<ThemeName, string> = {
+  light: 'Light',
   dark: 'Dark',
+  black: 'Black',
+  system: 'System',
   anilist: 'AniList',
   catppuccin: 'Catppuccin',
 };

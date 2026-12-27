@@ -44,16 +44,8 @@ export function isListStatus(value: unknown): value is ListStatus {
 export function normalizeListStatus(value: unknown): ListStatus | null {
   if (typeof value !== 'string') return null;
   const upper = value.trim().toUpperCase();
-  // Legacy backend lowercase canonical (`watching`, `planning`, …).
-  const legacy: Record<string, ListStatus> = {
-    WATCHING: 'CURRENT',
-    PLANNING: 'PLANNING',
-    COMPLETED: 'COMPLETED',
-    PAUSED: 'PAUSED',
-    DROPPED: 'DROPPED',
-    REPEATING: 'REPEATING',
-  };
-  return legacy[upper] ?? null;
+  if (upper === 'WATCHING') return 'CURRENT';
+  return isListStatus(upper) ? upper : null;
 }
 
 export interface StatusDerivationInput {

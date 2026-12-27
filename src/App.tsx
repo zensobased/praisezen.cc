@@ -31,6 +31,7 @@ import './styles/catalog.css';
 import './styles/pages.css';
 import './styles/explore.css';
 import './styles/playback.css';
+import './styles/appearance.css';
 // Global crash boundary (wraps everything below the nav so a caught crash
 // still leaves the navbar alive for the resetKey route change), the AniList
 // outage banner, and the rich 404 used on the catch-all route.

@@ -1,0 +1,413 @@
+/* Color scheme, translucency and artwork are independent preferences. */
+html:root[data-theme] {
+  --scene: 8 8 8;
+  --panel: 20 20 20;
+  --ink: 232 232 232;
+  --layer: 33 33 33;
+  --dialog-fill: rgb(var(--panel) / 62%);
+  --control-fill: rgb(var(--panel) / 37%);
+  --menu-fill: rgb(var(--panel) / 92%);
+  --rail-fill: rgb(var(--panel) / 28%);
+  --pref-fill: rgb(var(--panel) / 56%);
+  --scrim: #0006;
+  --dialog-blur: blur(30px) saturate(1.2);
+  --panel-fill: rgb(var(--panel) / 48%);
+  --panel-border: 1px solid rgb(var(--ink) / 13%);
+  --art-blend: 0;
+}
+html:root[data-theme='dark'] {
+  --scene: 30 30 30;
+  --panel: 45 45 45;
+  --ink: 250 250 250;
+  --layer: 58 58 58;
+}
+html:root[data-theme='anilist'] {
+  --scene: 10 20 32;
+  --panel: 16 34 54;
+}
+html:root[data-theme='catppuccin'] {
+  --scene: 27 27 39;
+  --panel: 46 45 66;
+}
+html:root[data-theme='light'] {
+  color-scheme: light;
+  --scene: 245 245 245;
+  --ink: 22 22 22;
+  --panel: 255 255 255;
+  --layer: 228 228 228;
+  --scrim: rgb(245 245 245 / 43%);
+  --panel-fill: rgb(255 255 255 / 71%);
+  --dialog-fill: rgb(248 248 248 / 80%);
+  --rail-fill: rgb(255 255 255 / 32%);
+  --pref-fill: rgb(255 255 255 / 60%);
+  --control-fill: rgb(60 60 60 / 6%);
+  --panel-shadow: inset 0 1px #fff6, 0 8px 28px #00000012;
+  --global-shadow: #0002;
+  --global-button-shadow: #0002;
+  --global-card-shadow: #0002;
+  --glass-shadow-soft: 0 12px 28px -12px #0003;
+  --glass-shadow: var(--panel-shadow);
+  --art-blend: 0.12;
+}
+html:root:is([data-theme='dark'], [data-theme='black'], [data-theme='light']) {
+  --global-primary-bg: rgb(var(--scene));
+  --global-primary-bg-tr: rgb(var(--scene) / 90%);
+  --global-secondary-bg: rgb(var(--panel));
+  --global-tertiary-bg: rgb(var(--layer));
+  --global-div: rgb(var(--panel));
+  --global-div-tr: rgb(var(--layer));
+  --global-div-tr-2: rgb(var(--layer) / 32%);
+  --global-border-color: rgb(var(--ink) / 13%);
+  --global-text: rgb(var(--ink));
+  --global-text-muted: color-mix(
+    in srgb,
+    var(--global-text) 70%,
+    var(--global-primary-bg)
+  );
+  --global-text-muted-strong: rgb(var(--ink) / 79%);
+  --global-card-bg: var(--global-div);
+  --global-card-title-bg: var(--global-primary-bg);
+  --global-primary-skeleton: rgb(var(--ink) / 6%);
+  --global-secondary-skeleton: rgb(var(--ink) / 12%);
+  --global-button-bg: var(--global-div);
+  --global-button-text: var(--global-text);
+  --global-button-bg-light: var(--global-tertiary-bg);
+  --global-button-hover-bg: var(--global-tertiary-bg);
+  --surface-1: var(--global-div);
+  --surface-2: var(--global-tertiary-bg);
+  --surface-3: color-mix(
+    in srgb,
+    var(--global-tertiary-bg) 94%,
+    var(--global-text)
+  );
+  --surface-glass: var(--panel-fill);
+  --ink-soft: var(--global-text-muted-strong);
+  --line-soft: rgb(var(--ink) / 8%);
+  --line-strong: rgb(var(--ink) / 18%);
+  --glass-border: var(--global-border-color);
+  --glass-border-strong: rgb(var(--ink) / 25%);
+  --glass-bg: rgb(var(--panel) / 62%);
+  --glass-bg-soft: rgb(var(--ink) / 9%);
+  --glass-bg-strong: var(--menu-fill);
+  --primary-accent: var(--global-text);
+  --primary-accent-contrast: var(--global-primary-bg);
+  --primary-accent-tr: rgb(var(--ink) / 18%);
+  --primary-accent-dk-tr: rgb(var(--ink) / 10%);
+  --primary-accent-bg: rgb(var(--ink) / 14%);
+  --accent-soft: var(--primary-accent-dk-tr);
+  --zen-gradient-accent: linear-gradient(
+    var(--global-text),
+    var(--global-text)
+  );
+  --ongoing: #adff00;
+}
+html:root[data-glass='full'] {
+  --dialog-blur: blur(20px) saturate(1.5);
+  --dialog-fill: rgb(128 128 128 / 18%);
+  --pref-fill: rgb(128 128 128 / 18%);
+  --control-fill: rgb(128 128 128 / 18%);
+  --rail-fill: rgb(128 128 128 / 14%);
+  --panel-fill: rgb(var(--panel) / 25%);
+  --glass-bg: var(--panel-fill);
+  --menu-fill: rgb(var(--panel) / 55%);
+  --glass-blur: var(--dialog-blur);
+  --scrim: rgb(0 0 0 / 52%);
+}
+html:root[data-glass='full'][data-theme='light'] {
+  --scrim: rgb(245 245 245 / 60%);
+  --panel-fill: rgb(255 255 255 / 45%);
+}
+html[data-theme] body {
+  background-color: var(--global-primary-bg) !important;
+  color: var(--global-text) !important;
+}
+html[data-theme] :is(.siteMenu, .headerSuggestions, .filterMenu, .zenOverlay) {
+  color: var(--global-text);
+  background: var(--menu-fill);
+  border: var(--panel-border);
+  backdrop-filter: var(--dialog-blur);
+  -webkit-backdrop-filter: var(--dialog-blur);
+}
+html[data-glass='full'] :is(.desktopDock, .mobileDock, .headerSearch)::before,
+html[data-glass='full']
+  :is(
+    .phoneTools .glass,
+    .spotlightControls .glass,
+    .announcement,
+    .zenOverlay
+  ) {
+  backdrop-filter: var(--dialog-blur);
+  -webkit-backdrop-filter: var(--dialog-blur);
+}
+html[data-glass='full'] .announcement.amber {
+  background: rgb(80 62 35 / 46%);
+}
+html[data-theme] .desktopDock nav {
+  color: var(--global-text);
+}
+html[data-theme] :is(.headerSearch:focus-within, .headerSearch.expanded) {
+  background: var(--menu-fill);
+}
+html[data-theme] .headerSearch input::placeholder {
+  color: var(--global-text-muted);
+}
+html[data-theme] .zenOverlay::backdrop {
+  background: var(--scrim);
+}
+
+/* Keep imagery and video in their original colors. Fade the surroundings into the palette. */
+html:root[data-artwork='medium'] {
+  --art-blend: 0.38;
+}
+html:root[data-artwork='heavy'] {
+  --art-blend: 0.75;
+}
+html:root[data-artwork='off'] {
+  --art-blend: 1;
+}
+html[data-artwork='off']
+  :is(.spotlightScene, .pageArt, .infoBannerImg, .watchBackdrop) {
+  display: none !important;
+}
+html[data-artwork='off'] .spotlight {
+  height: auto;
+  padding-top: clamp(32px, 6svh, 80px);
+}
+html[data-theme] :is(.ambientArt, .pageArt) {
+  background: var(--global-primary-bg);
+}
+html[data-theme] :is(.ambientArt, .pageArt) img,
+html[data-theme] :is(.featureArt, .infoBannerImg) {
+  opacity: calc(1 - var(--art-blend));
+}
+html[data-theme] :is(.ambientArt, .pageArt)::after {
+  background: linear-gradient(
+    120deg,
+    rgb(var(--scene) / 86%),
+    rgb(var(--scene) / 57%) 55%,
+    rgb(var(--scene) / 76%)
+  );
+}
+html[data-theme] .featureArt::after {
+  background:
+    linear-gradient(to right, rgb(var(--scene) / 70%), transparent 144px),
+    linear-gradient(
+      to top,
+      rgb(var(--scene) / 90%) 3%,
+      rgb(var(--scene) / 76%) 30%,
+      rgb(var(--scene) / 38%) 49%,
+      transparent 76%
+    );
+}
+html[data-theme] body .appMain .infoHeroScrim {
+  background: linear-gradient(
+    0deg,
+    var(--global-primary-bg),
+    rgb(var(--scene) / 75%) 40%,
+    rgb(var(--scene) / 12%)
+  ) !important;
+}
+html[data-theme] .featureInfo p {
+  text-shadow: 0 1px 5px var(--global-primary-bg);
+}
+html[data-theme] .featureInfo ul {
+  color: var(--global-text);
+}
+html[data-theme] .featureInfo li + li::before,
+.navRule {
+  background: var(--glass-border-strong);
+}
+html[data-theme] .sectionLink svg {
+  color: var(--global-text-muted);
+}
+html[data-theme] .audioSwitch button {
+  color: var(--global-text-muted-strong);
+}
+html[data-theme] .audioSwitch button[aria-pressed='true'] {
+  background: var(--global-text);
+  color: var(--global-primary-bg);
+}
+html[data-theme]
+  .watchContainer[data-pin='true']:not(.dimmed-background)
+  .watchStage:not(:has([data-theater-mode='true'])) {
+  position: sticky !important;
+  top: var(--top-space);
+  z-index: 9;
+  align-self: start;
+  width: 100%;
+  background: var(--global-primary-bg);
+}
+
+/* Light surfaces with dark controls. Overlays drawn inside posters and video stay dark. */
+html[data-theme='light'] :focus-visible {
+  outline-color: #181818;
+}
+html[data-theme='light'] :is(.wordmark, .siteFooter) img {
+  filter: invert(1) drop-shadow(0 1px 4px #fffc);
+}
+html[data-theme='light'] .announcement.amber {
+  background: rgb(255 246 220 / 78%);
+  color: #3a3023;
+  border-color: #9d70004a;
+}
+html[data-theme='light'][data-glass='full'] .announcement.amber {
+  background: rgb(255 246 220 / 53%);
+}
+html[data-theme='light'] .announcement :is(a, button, .announcementIcon) {
+  color: inherit;
+  background: #46380c12;
+}
+html[data-theme='light'] .mobileDock :is(a, .menuAnchor > button),
+html[data-theme='light'] .phoneTools .glass,
+html[data-theme='light'] .siteFooter,
+html[data-theme='light'] .siteFooter :is(a, button),
+html[data-theme='light'] .headerSuggestions small {
+  color: var(--global-text-muted-strong);
+}
+html[data-theme='light']
+  :is(.desktopDock nav, .mobileDock, .siteMenu, .headerSearch)
+  :is(a, button):hover,
+html[data-theme='light'] .headerSuggestions a:hover,
+html[data-theme='light']
+  :is(.listChoices, .filterMenu)
+  button[aria-pressed='true'] {
+  background: #0001;
+}
+html[data-theme='light']
+  :is(.desktopDock nav, .mobileDock, .siteMenu)
+  :is(a, button).active,
+html[data-theme='light']
+  :is(
+    .homeFeed .playEpisode,
+    .exploreUI .softBtn.bright,
+    .weekNav button[aria-pressed='true']
+  ),
+html[data-theme='light']
+  .exploreUI
+  .segments
+  :is([aria-selected='true'], [aria-pressed='true'], .selected),
+html[data-theme='light']
+  body
+  .appMain
+  :is(.infoTabBar button[aria-selected='true'], .infoActions > a:first-child) {
+  color: #fff !important;
+  background: #161616 !important;
+}
+html[data-theme='light'] .spotlightSteps button::after {
+  background: #16161644;
+}
+html[data-theme='light'] .spotlightSteps button[aria-pressed='true']::after,
+html[data-theme='light'] .pageScroll::-webkit-slider-thumb {
+  background: #161616;
+}
+html[data-theme='light'] .featureInfo h1 {
+  text-shadow: none;
+}
+html[data-theme='light'] .featureInfo h1 img {
+  filter: drop-shadow(0 3px 8px #0005);
+}
+html[data-theme='light'] .featureArt::after {
+  background:
+    linear-gradient(to right, #f5f5f5a8, transparent 75%),
+    linear-gradient(
+      to top,
+      #f5f5f5 5%,
+      #f5f5f5d9 30%,
+      #f5f5f555 60%,
+      transparent 85%
+    );
+}
+html[data-theme='light'] .spotlightActions .saveTitle,
+html[data-theme='light'] .railViewport > button,
+html[data-theme='light']
+  :is(.watchlist select, .exploreUI select, .filterMenu select)
+  option,
+html[data-theme='light'] .zenOverlay :is(input, textarea, select),
+html[data-theme='light'] .filterMenu :is(input, select) {
+  background: var(--menu-fill);
+  color: var(--global-text);
+}
+html[data-theme='light']
+  :is(
+    .tileMeta,
+    .tileTitle,
+    .catalogEmpty,
+    .catalogEmpty a,
+    .weekNav button,
+    .weekRange button,
+    .scheduleDayBar,
+    .chartRow p,
+    .chartRow .tileMeta span,
+    .discoverHeader p,
+    .discoveryInfo > div:first-of-type,
+    .filterCell > .softBtn span,
+    .peopleResults span,
+    .exploreUI .segments button,
+    .playbackTools,
+    .infoActions .infoControl
+  ),
+html[data-theme='light']
+  body
+  .appMain
+  :is(
+    .infoHeroInfo .detailMetadata a,
+    .detailPlot .detailDescription,
+    .detailPlot button,
+    .scheduleSlotCard .scheduleEpisodeLabel,
+    .scheduleEpisodeLabel small,
+    .historyToolbar button,
+    .infoTabBar button
+  ) {
+  color: var(--global-text) !important;
+}
+html[data-theme='light']
+  body
+  .appMain
+  :is(
+    .weekNav,
+    .scheduleDayBar,
+    .scheduleSlotCard,
+    .catalogEmpty,
+    .infoTabBar,
+    .historyToolbar .historySearch,
+    .historyToolbar .historyPauseRow,
+    .historyToolbar .historyDirBtn,
+    .historyToolbar button[aria-label='Sort'],
+    .watchEpisodeRail,
+    .watchAbout,
+    .playbackTools,
+    .infoActions .infoControl,
+    .weekRange button
+  ),
+html[data-theme='light']
+  .exploreUI
+  :is(.filterChips, .filterCell)
+  .softBtn:not(.bright) {
+  background: var(--panel-fill) !important;
+  border-color: var(--global-border-color) !important;
+}
+html[data-theme='light'] body .appMain .weekNav button[aria-pressed='true'],
+html[data-theme='light'] body .appMain .infoTabBar button[aria-selected='true'],
+html[data-theme='light']
+  body
+  .appMain
+  .exploreUI
+  .segments
+  :is([aria-selected='true'], [aria-pressed='true'], .selected) {
+  color: white !important;
+}
+html[data-theme='light'] .tileTitle i.airing {
+  background: #5ca300;
+}
+html[data-theme='light'] .tileTitle i.upcoming {
+  background: #ce7300;
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  html:root[data-theme] {
+    --panel-fill: var(--global-div);
+    --dialog-fill: var(--global-div);
+    --menu-fill: var(--global-div);
+  }
+}

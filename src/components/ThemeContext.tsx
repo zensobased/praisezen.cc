@@ -1,166 +1,109 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-
-type Theme = 'dark' | 'anilist' | 'catppuccin';
+import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import {
+  normalizeAppearance,
+  resolveTheme,
+  themes,
+  type Appearance,
+  type Theme,
+} from '../lib/appearance';
 
 interface ThemeContextType {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  appearance: Appearance;
+  updateAppearance: (patch: Partial<Appearance>) => void;
 }
-
-const THEME_META_COLORS: Record<string, string> = {
-  dark: '#070908',
-  anilist: '#0b1622',
-  catppuccin: '#1e1e2e',
-};
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
-// Storage consistency
-//
-// The theme lives in the unified record written by both this context and
-// SettingsProvider (merge-writes, so neither clobbers the other):
-//
-//   localStorage['aniraku:settings'] = { schemaVersion, theme, settings }
-//
-// Read chain (presence-based, matching the pre-paint bootstrap):
-//   1. record field `theme`       (aniraku:settings JSON)
-//   2. legacy key                 (aniraku:settings:theme, JSON-encoded)
-//   3. legacy local key           (themePreference, {"mode": ...})
-//
-// Valid values: dark | anilist | catppuccin. The old 'light' and 'system'
-// values are retired; existing profiles migrate to dark on the next load.
-
 const SETTINGS_RECORD = 'aniraku:settings';
-const LEGACY_LIVE_THEME_KEY = 'aniraku:settings:theme';
-const LEGACY_LOCAL_THEME_KEY = 'themePreference';
-const DEFAULT_THEME: Theme = 'dark';
-const VALID_THEMES: string[] = ['dark', 'anilist', 'catppuccin'];
 
-function readRecordTheme(): string | undefined {
+function read(key: string) {
   try {
-    const raw = localStorage.getItem(SETTINGS_RECORD);
-    if (!raw) return undefined;
-    const parsed = JSON.parse(raw);
-    const value =
-      parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-        ? parsed.theme
-        : undefined;
-    return typeof value === 'string' && value ? value : undefined;
+    return JSON.parse(localStorage.getItem(key) || 'null');
   } catch {
-    return undefined;
+    return null;
   }
 }
 
-function readLegacyTheme(): string | undefined {
-  try {
-    // Legacy key: JSON-encoded string, e.g. `"dark"`.
-    const raw = localStorage.getItem(LEGACY_LIVE_THEME_KEY);
-    if (raw !== null) {
-      const value = JSON.parse(raw);
-      if (typeof value === 'string' && value) return value;
-    }
-  } catch {
-    // ignore malformed legacy value
-  }
-  try {
-    // local legacy key: {"mode":"dark"}
-    const raw = localStorage.getItem(LEGACY_LOCAL_THEME_KEY);
-    if (raw !== null) {
-      const parsed = JSON.parse(raw);
-      const mode =
-        parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-          ? parsed.mode
-          : undefined;
-      if (typeof mode === 'string' && mode) return mode;
-    }
-  } catch {
-    // ignore malformed legacy value
-  }
-  return undefined;
+function loadAppearance(): Appearance {
+  const record = read(SETTINGS_RECORD);
+  return normalizeAppearance({
+    ...record?.appearance,
+    theme:
+      record?.theme ??
+      read('aniraku:settings:theme') ??
+      read('themePreference')?.mode,
+  });
 }
 
-/** Presence chain first, then the validity check with the default. */
-function resolveStoredTheme(): Theme {
-  const candidate = readRecordTheme() ?? readLegacyTheme();
-  if (candidate === 'light' || candidate === 'system') return DEFAULT_THEME;
-  return candidate && VALID_THEMES.includes(candidate)
-    ? (candidate as Theme)
-    : DEFAULT_THEME;
-}
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [appearance, setAppearance] = useState(loadAppearance);
+  const { theme, fullGlass, artwork, darkening } = appearance;
 
-/** Merge-write `theme` into `aniraku:settings`, preserving settings/schemaVersion. */
-function writeRecordTheme(theme: Theme) {
-  try {
-    let record: Record<string, unknown> = {};
-    try {
-      const raw = localStorage.getItem(SETTINGS_RECORD);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          record = parsed;
-        }
-      }
-    } catch {
-      // corrupt record — start clean
-    }
-    record.theme = theme;
-    localStorage.setItem(SETTINGS_RECORD, JSON.stringify(record));
-  } catch {
-    // storage unavailable
-  }
-}
-
-export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<Theme>(resolveStoredTheme);
-
-  useEffect(() => {
-    const applyTheme = (t: Theme) => {
-      const root = document.documentElement;
-      root.setAttribute('data-theme', t);
-      root.classList.toggle('dark-mode', t === 'dark');
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: light)');
+    const apply = () => {
+      const palette = resolveTheme(theme, media.matches);
+      const color = themes[palette].color;
       root.classList.remove(
-        'light-mode',
-        'dark-mode-lit',
-        'anilist-mode',
-        'catppuccin-mode',
+        ...Object.keys(themes).map((name) => name + '-mode'),
       );
-      root.classList.add(`${t}-mode`);
-
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) {
-        meta.setAttribute('content', THEME_META_COLORS[t] || '#070908');
-      }
+      root.classList.add(palette + '-mode');
+      root.dataset.theme = palette;
+      root.dataset.glass = fullGlass ? 'full' : 'normal';
+      root.dataset.artwork = artwork ? darkening : 'off';
+      root.style.backgroundColor = color;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', color);
     };
+    apply();
+    if (theme !== 'system') return;
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [theme, fullGlass, artwork, darkening]);
 
-    applyTheme(theme);
-    // Persist on every change (and on mount), so legacy-only values
-    // (themePreference / flat keys) land in the record for the pre-paint
-    // bootstrap to read next load.
-    writeRecordTheme(theme);
-  }, [theme]);
+  useLayoutEffect(() => {
+    // Merge immediately with the latest preferences from SettingsProvider.
+    const record = read(SETTINGS_RECORD);
+    const { theme: mode, ...options } = appearance;
+    try {
+      localStorage.setItem(
+        SETTINGS_RECORD,
+        JSON.stringify({
+          ...(record && typeof record === 'object' && !Array.isArray(record)
+            ? record
+            : {}),
+          theme: mode,
+          appearance: options,
+        }),
+      );
+    } catch {
+      // In private browsing the active page can still change themes.
+    }
+  }, [appearance]);
 
-  const setTheme = (t: Theme) => {
-    setThemeState(t);
-  };
-
+  const updateAppearance = (patch: Partial<Appearance>) =>
+    setAppearance((current) => normalizeAppearance({ ...current, ...patch }));
+  const setTheme = (theme: Theme) => updateAppearance({ theme });
   const toggleTheme = () => {
-    const order: Theme[] = ['dark', 'anilist', 'catppuccin'];
-    const next = order[(order.indexOf(theme) + 1) % order.length];
-    setTheme(next);
+    const order = Object.keys(themes) as Theme[];
+    setTheme(order[(order.indexOf(theme) + 1) % order.length]);
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme, toggleTheme, appearance, updateAppearance }}
+    >
       {children}
     </ThemeContext.Provider>
   );
-};
+}
 
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
+  if (!context) throw new Error('useTheme must be used within a ThemeProvider');
   return context;
 };

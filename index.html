@@ -108,31 +108,27 @@
     <link rel="stylesheet" href="/src/styles/interactions.css" />
 
     <script>
-      var t = "dark";
-      try {
-        var s = JSON.parse(localStorage.getItem("aniraku:settings") || "null");
-        t = (s && s.theme) || JSON.parse(localStorage.getItem("aniraku:settings:theme")) || null;
-      } catch (e) {}
-      if (!t) {
-        /* local legacy fallback: pre-migration installs stored the theme here
-           (ThemeContext's read chain mirrors this exact order) */
-        try {
-          var p = localStorage.getItem("themePreference");
-          if (p) t = p === "dark" ? p : (JSON.parse(p) || {}).mode;
-        } catch (e) {}
-      }
-      if (!["dark", "anilist", "catppuccin"].includes(t)) t = "dark";
-      var h = document.documentElement;
-      h.classList.add(t + "-mode");
-      h.style.backgroundColor =
-        {
-          dark: "#070908",
-          anilist: "#0b1622",
-          catppuccin: "#1e1e2e",
-        }[t] || "#070908";
-      /* local-only: themes.css selects palettes via [data-theme] (live selects
-         its palettes via the t-mode classes above) — same resolved value */
-      h.setAttribute("data-theme", t);
+      // Match ThemeProvider before the first paint, including when System is selected.
+      (function () {
+        function read(key) {
+          try { return JSON.parse(localStorage.getItem(key) || "null"); }
+          catch (e) { return null; }
+        }
+        var record = read("aniraku:settings") || {};
+        var options = record.appearance || {};
+        var mode = record.theme || read("aniraku:settings:theme") || (read("themePreference") || {}).mode;
+        if (mode === "system") mode = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        var colors = { light: "#f5f5f5", dark: "#1e1e1e", black: "#080808", anilist: "#0a1420", catppuccin: "#1b1b27" };
+        if (typeof mode !== "string" || !Object.prototype.hasOwnProperty.call(colors, mode)) mode = "black";
+        var root = document.documentElement;
+        root.classList.add(mode + "-mode");
+        root.style.backgroundColor = colors[mode];
+        root.dataset.theme = mode;
+        root.dataset.glass = options.fullGlass === true ? "full" : "normal";
+        root.dataset.artwork = options.artwork === false ? "off" :
+          (["medium", "heavy"].includes(options.darkening) ? options.darkening : "light");
+        document.querySelector('meta[name="theme-color"]').content = colors[mode];
+      })();
     </script>
 
     <!-- Speculative navigation for info/watch -->

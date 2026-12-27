@@ -25,45 +25,7 @@ import type { Episode } from '../../hooks/animeInterface';
 import { subscribeToWatchHistory } from '../../lib/watchHistory';
 import ThemedSelect from '../ThemedSelect';
 
-// "Hide Spoilers" preference — blocks episode images behind a HIDDEN SPOILER
-// overlay. StoredSettings keeps it internal to the settings record (the
-// public useSettings shape doesn't expose it), so EpisodeList reads and
-// merge-writes `aniraku:settings` → .settings.hideSpoiler directly, using
-// the same record and key the provider persists.
-function readHideSpoilerPref(): boolean {
-  try {
-    const raw = localStorage.getItem('aniraku:settings');
-    if (raw) {
-      const record = JSON.parse(raw);
-      const value = record?.settings?.hideSpoiler;
-      if (typeof value === 'boolean') return value;
-    }
-  } catch {
-    // Malformed record — fall through to the default.
-  }
-  return false; // LIVE_DEFAULTS.hideSpoiler = !1
-}
-
-function writeHideSpoilerPref(value: boolean): void {
-  try {
-    const raw = localStorage.getItem('aniraku:settings');
-    const record = (raw ? JSON.parse(raw) : {}) || {};
-    if (typeof record !== 'object') return;
-    const settings =
-      record.settings && typeof record.settings === 'object'
-        ? record.settings
-        : {};
-    record.settings = { ...settings, hideSpoiler: value };
-    localStorage.setItem('aniraku:settings', JSON.stringify(record));
-    // Tell the rest of the watch page (episode title/description) so the
-    // spoiler toggle hides text too, not just the thumbnails.
-    window.dispatchEvent(
-      new CustomEvent('aniraku:hide-spoiler', { detail: { value } }),
-    );
-  } catch {
-    // Storage unavailable — the toggle still applies in-session.
-  }
-}
+import { useSettings } from '../../providers/SettingsProvider';
 
 // Pause contract: the unified writer (lib/watchEvents) owns the
 // history-paused check — checkmark state still updates in-session while
@@ -448,17 +410,7 @@ export const EpisodeList: React.FC<Props> = ({
   const episodeGridRef = useRef<HTMLDivElement>(null);
   const episodeRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
   const [interval, setInterval] = useState<[number, number]>([0, 99]);
-  // Persisted user layout preference (listLayout-[{animeId}]) — read on
-  // init, updated + persisted by toggleLayoutPreference below.
-  const [userLayoutPreference, setUserLayoutPreference] = useState<
-    boolean | null
-  >(() => {
-    const savedMode = animeId
-      ? localStorage.getItem(`listLayout-[${animeId}]`)
-      : null;
-    if (savedMode === null) return null;
-    return savedMode !== 'grid';
-  });
+  const { settings, setSettings } = useSettings();
   const [descending,setDescending]=useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [watchedEpisodes, setWatchedEpisodes] = useState<Episode[]>([]);
@@ -468,18 +420,17 @@ export const EpisodeList: React.FC<Props> = ({
     : episodes.every((episode) => episode.title)
       ? 'list'
       : 'grid';
-  const [displayMode, setDisplayMode] = useState<'list' | 'grid' | 'imageList'>(
-    () => {
-      const savedMode = animeId
-        ? localStorage.getItem(`listLayout-[${animeId}]`)
-        : null;
-      if (savedMode) return savedMode as 'list' | 'grid' | 'imageList';
-      if (userLayoutPreference !== null) {
-        return userLayoutPreference ? 'list' : 'grid';
-      }
-      return defaultLayoutMode;
-    },
-  );
+  const layoutKey = animeId + ':' + settings.listLayout;
+  const [override, setOverride] = useState<{ key: string; mode: 'list' | 'grid' | 'imageList' }>();
+  const displayMode = useMemo(() => {
+    if (override?.key === layoutKey) return override.mode;
+    if (settings.listLayout !== 'auto') return settings.listLayout;
+    try {
+      const saved = animeId && localStorage.getItem(`listLayout-[${animeId}]`);
+      if (saved === 'grid' || saved === 'list' || saved === 'imageList') return saved;
+    } catch { /* use available artwork */ }
+    return defaultLayoutMode;
+  }, [override, layoutKey, animeId, settings.listLayout, defaultLayoutMode]);
   // Row vs grid view — the toggle is driven purely by displayMode (grid ⇄
   // everything else).
   const isRowLayout = displayMode !== 'grid';
@@ -549,30 +500,17 @@ export const EpisodeList: React.FC<Props> = ({
 
   // Controls-bar spoiler toggle (`title="Toggle Spoilers"`): blocks
   // episode images behind the HIDDEN SPOILER overlay.
-  const [hideSpoiler, setHideSpoiler] = useState(readHideSpoilerPref);
-  const toggleHideSpoiler = useCallback(() => {
-    setHideSpoiler((prev) => {
-      const next = !prev;
-      writeHideSpoilerPref(next);
-      return next;
-    });
-  }, []);
-
-  // Toggle layout preference — persists both displayMode and the derived
-  // boolean user preference under listLayout-[{animeId}].
-  const toggleLayoutPreference = useCallback(() => {
-    const nextMode =
-      displayMode === 'list'
-        ? 'grid'
-        : displayMode === 'grid'
-          ? 'imageList'
-          : 'list';
-    setDisplayMode(nextMode);
-    setUserLayoutPreference(nextMode !== 'grid');
-    if (animeId) {
-      localStorage.setItem(`listLayout-[${animeId}]`, nextMode);
+  const { hideSpoiler } = settings;
+  const toggleHideSpoiler = () => setSettings({ hideSpoiler: !hideSpoiler });
+  const toggleLayoutPreference = () => {
+    const mode = displayMode === 'list' ? 'grid' : displayMode === 'grid' ? 'imageList' : 'list';
+    setOverride({ key: layoutKey, mode });
+    if (animeId && settings.listLayout === 'auto') {
+      try { localStorage.setItem(`listLayout-[${animeId}]`, mode); } catch { /* session only */ }
+    } else {
+      setSettings({ listLayout: mode });
     }
-  }, [displayMode, animeId]);
+  };
 
   // Filter episodes based on search input
   const filteredEpisodes = useMemo(() => {

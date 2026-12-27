@@ -2,6 +2,6 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-VNBZua9LxSBilae85NunzkfMFR3c5ighEj9CbTMlgBc=' 'sha256-KpcUaHdXMU5JUXGVkxosf8e2qJltIzZbsGqb5RPQK68=' 'sha256-V09suJF90YOBnd4AuDm/dqRRmFsnqM92p+sF5UjoohI=' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; media-src 'self' blob: data: https:; connect-src 'self' https: data: blob:; frame-src 'self' https:; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-VNBZua9LxSBilae85NunzkfMFR3c5ighEj9CbTMlgBc=' 'sha256-dQHSg1XMdT50jumqDSaNYd9yGCfLAUw1qFacmmPuuXA=' 'sha256-V09suJF90YOBnd4AuDm/dqRRmFsnqM92p+sF5UjoohI=' https://www.googletagmanager.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; media-src 'self' blob: data: https:; connect-src 'self' https: data: blob:; frame-src 'self' https:; worker-src 'self' blob:; frame-ancestors 'none'; form-action 'self'
 /assets/*
   Cache-Control: public, max-age=31536000, immutable

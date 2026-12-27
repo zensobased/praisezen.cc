@@ -1055,90 +1055,9 @@
     gap: 1rem 0.5rem !important;
   }
 
-  body .settingsLayout {
-    gap: 0.85rem !important;
-  }
-
-  body .settingsRail {
-    padding: 0.35rem !important;
-    border-radius: 999px !important;
-  }
-
-  body .settingsNavItem {
-    min-height: 2.2rem !important;
-    padding: 0.35rem 0.75rem !important;
-    font-size: 0.76rem !important;
-  }
-
-  body .settingsThemeCard {
-    border-radius: 0.95rem !important;
-  }
-
   body .scheduleShell,
   body .schedulePage {
     gap: 0.9rem !important;
-  }
-
-  /* ---------- Settings: compact header + white-pill active section ---------- */
-  body .settingsPage {
-    padding-top: 0.85rem !important;
-  }
-
-  body .settingsHeader {
-    gap: 0.65rem !important;
-    align-items: flex-start !important;
-  }
-
-  body .settingsBack {
-    flex: 0 0 auto;
-    width: 2.35rem !important;
-    height: 2.35rem !important;
-    color: #f5f1e9 !important;
-    background: rgba(255, 255, 255, 0.055) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  }
-
-  body .settingsKicker {
-    display: none !important;
-  }
-
-  body .settingsTitle {
-    font-size: 1.85rem !important;
-    font-weight: 750 !important;
-    line-height: 1.05 !important;
-    letter-spacing: -0.045em !important;
-  }
-
-  body .settingsLede {
-    max-width: 100% !important;
-    margin-top: 0.2rem !important;
-    font-size: 0.8rem !important;
-    line-height: 1.45 !important;
-    color: var(--global-text-muted) !important;
-  }
-
-  body .settingsRail {
-    border-radius: 1.15rem !important;
-  }
-
-  body .settingsRail > div > span {
-    display: none !important;
-  }
-
-  body .settingsNavItem[aria-current='page'] {
-    color: #0b0b0b !important;
-    background: #f2efe9 !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
-  }
-
-  body .settingsNavItem[aria-current='page'] svg {
-    color: #0b0b0b !important;
-  }
-
-  body .settingsThemeCard[aria-pressed='true'] {
-    background: rgba(255, 255, 255, 0.07) !important;
-    border-color: rgba(255, 255, 255, 0.42) !important;
-    box-shadow: none !important;
   }
 
   /* ---------- Trending: compact chart header, Miruro-style feature + ranks ---------- */

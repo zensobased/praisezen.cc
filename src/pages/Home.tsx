@@ -1,3 +1,4 @@
+import { useSettings } from '../providers/SettingsProvider';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import styled from 'styled-components';
 import { IoChevronForward } from 'react-icons/io5';
@@ -121,6 +122,7 @@ function deferNonCritical(work: () => void): () => void {
 }
 
 const Home = () => {
+  const { settings } = useSettings();
   // Match the grid breakpoints so full pages end on a complete row.
   const pageSize = () => {
     const w = window.innerWidth;
@@ -336,7 +338,7 @@ const Home = () => {
             </button>
           </HomeNotice>
         )}
-        {!historyPaused && historyEntries.length > 0 && (
+        {settings.showHistory && !historyPaused && historyEntries.length > 0 && (
           <ContinueWatching entries={historyEntries} />
         )}
 

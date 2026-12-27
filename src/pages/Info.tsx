@@ -1,3 +1,4 @@
+import { useSettings } from '../providers/SettingsProvider';
 import {picks} from '../lib/spotlight';
 import {Overlay} from '../components/ExploreShared';
 import RateTitle from '../components/RateTitle';
@@ -3091,53 +3092,14 @@ const Info: React.FC = () => {
   const [artFilter, setArtFilter] = useState('all');
   const [artIndex, setArtIndex] = useState<number | null>(null);
   const [characterLanguage, setCharacterLanguage] = useState('Japanese');
-  // Episodes toolbar — spoiler toggle persists in the `aniraku:settings`
-  // record (our useSettings subset has no hideSpoiler), default false.
-  const [hideSpoiler, setHideSpoiler] = useState<boolean>(() => {
-    try {
-      const raw = localStorage.getItem('aniraku:settings');
-      const record = raw ? JSON.parse(raw) : null;
-      return !!record?.settings?.hideSpoiler;
-    } catch {
-      return false;
-    }
-  });
+  const { settings, setSettings } = useSettings();
+  const { hideSpoiler } = settings;
+  const toggleSpoilers = () => setSettings({ hideSpoiler: !hideSpoiler });
   // Interval state — [start, end] bounds of the 100-page slice.
   const [episodeInterval, setEpisodeInterval] = useState<[number, number]>([
     0,
     99,
   ]);
-
-  // Spoiler toggle: flips `settings.hideSpoiler` in the unified
-  // `aniraku:settings` record with a merge-write preserving theme and
-  // schemaVersion (our useSettings subset doesn't expose hideSpoiler —
-  // pattern copied from SettingsProvider's record writer).
-  const toggleSpoilers = () => {
-    const next = !hideSpoiler;
-    setHideSpoiler(next);
-    try {
-      const raw = localStorage.getItem('aniraku:settings');
-      const record: Record<string, unknown> = raw ? JSON.parse(raw) : {};
-      const base =
-        record && typeof record === 'object' ? (record as Record<string, unknown>) : {};
-      const settings =
-        base.settings && typeof base.settings === 'object'
-          ? { ...(base.settings as Record<string, unknown>) }
-          : {};
-      localStorage.setItem(
-        'aniraku:settings',
-        JSON.stringify({
-          ...base,
-          settings: { ...settings, hideSpoiler: next },
-          // seed only when missing — SettingsProvider stamps SCHEMA_VERSION 3
-          schemaVersion:
-            typeof base.schemaVersion === 'number' ? base.schemaVersion : 3,
-        }),
-      );
-    } catch {
-      // storage unavailable — in-session toggle still applies
-    }
-  };
 
   // Mount: read the stored section, validate it against the tab
   // set (readInfoSection falls back to Overview) and write the resolution
@@ -3472,7 +3434,7 @@ const Info: React.FC = () => {
     );
   }
 
-  const title = displayTitle(animeInfo);
+  const title = resolveDisplayTitle(animeInfo.title, settings.titleLanguage) || 'No Title';
   const fullDesc = sanitizeText(animeInfo.description || '');
   const accentColor = animeInfo.color || 'grey';
   const score = animeInfo.rating ? Math.round(animeInfo.rating * 10) : 0;
@@ -3633,7 +3595,7 @@ const Info: React.FC = () => {
   // Episodes tab — stored preference wins, else the heuristic (episodes are
   // loaded by this point, so the loading arm can't trigger).
   const episodeMode: EpisodeMode =
-    storedEpisodeMode ?? episodeHeuristic(episodes);
+    settings.listLayout === 'auto' ? storedEpisodeMode ?? episodeHeuristic(episodes) : settings.listLayout;
   const episodeQuery = episodeSearch.trim().toLowerCase();
   // 100-episode interval options for the toolbar range box.
   const intervalOptions = episodes.reduce<{ start: number; end: number }[]>(
@@ -4448,7 +4410,7 @@ const Info: React.FC = () => {
                               ? characterLanguage
                               : characterLanguages[0]),
                         );
-                        const characterName = resolveCharacterName(character.name);
+                        const characterName = resolveCharacterName(character.name, settings.characterNameLanguage);
                         const characterUrl = `/search?mode=anime&characters=${character.id}`;
                         const staffUrl = actor
                           ? `/search?mode=anime&staff=${actor.id}`
@@ -4474,19 +4436,19 @@ const Info: React.FC = () => {
                                 <>
                                   <CharDetails $right>
                                     <Link to={staffUrl}>
-                                      {resolveCharacterName(actor.name) ||
+                                      {resolveCharacterName(actor.name, settings.characterNameLanguage) ||
                                         'Unknown Voice Actor'}
                                     </Link>
                                     <CharMuted>{actor.language}</CharMuted>
                                   </CharDetails>
                                   <CharActorLink
                                     href={staffUrl}
-                                    aria-label={resolveCharacterName(actor.name)}
+                                    aria-label={resolveCharacterName(actor.name, settings.characterNameLanguage)}
                                   >
                                     <CharImage
                                       src={actor.image || POSTER_PLACEHOLDER}
                                       alt={
-                                        resolveCharacterName(actor.name) ||
+                                        resolveCharacterName(actor.name, settings.characterNameLanguage) ||
                                         'Voice Actor Image'
                                       }
                                     />
@@ -4651,6 +4613,10 @@ const Info: React.FC = () => {
                       type='button'
                       onClick={() => {
                         const next = nextListLayout(episodeMode);
+                        if (settings.listLayout !== 'auto') {
+                          setSettings({ listLayout: next });
+                          return;
+                        }
                         setStoredEpisodeMode(next);
                         try {
                           if (animeId) {
@@ -4685,8 +4651,8 @@ const Info: React.FC = () => {
                           key={ep.id}
                           $row={row}
                           data-episode-id={ep.id}
-                          title={`EP ${ep.number}: ${ep.title}`}
-                          aria-label={`EP ${ep.number}: ${ep.title}`}
+                          title={hideSpoiler ? `EP ${ep.number}` : `EP ${ep.number}: ${ep.title}`}
+                          aria-label={hideSpoiler ? `EP ${ep.number}` : `EP ${ep.number}: ${ep.title}`}
                           aria-describedby={`episode-description-${ep.id}`}
                           tabIndex={0}
                           style={episodeVars(
@@ -4730,13 +4696,13 @@ const Info: React.FC = () => {
                                 <EpDescriptionWrapper>
                                   <EpImageListHeader>
                                     <EpEpisodeNumber $strong>
-                                      {ep.title}
+                                      {hideSpoiler ? `Episode ${ep.number}` : ep.title}
                                     </EpEpisodeNumber>
                                   </EpImageListHeader>
                                   <EpDescription
                                     id={`episode-description-${ep.id}`}
                                   >
-                                    {ep.description}
+                                    {hideSpoiler ? null : ep.description}
                                   </EpDescription>
                                   <EpImageListFooter>
                                     <EpMetaIcons>
@@ -4793,7 +4759,7 @@ const Info: React.FC = () => {
                                     </EpEpisodeNumber>
                                   </div>
                                   <EpEpisodeNumber>
-                                    {ep.title || `EP ${ep.number}`}
+                                    {hideSpoiler ? 'Hidden spoiler' : ep.title || `EP ${ep.number}`}
                                   </EpEpisodeNumber>
                                 </EpListTitleGroup>
                                 <EpMetaIcons>
