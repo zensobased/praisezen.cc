@@ -338,6 +338,11 @@ html:root[data-glass='full'][data-theme='light']
   color: var(--glass-ink-soft) !important;
 }
 
+/* The wrapper's black corners would show against the backdrop. */
+html:root[data-glass='full'] body .watchStage > div:first-child {
+  background: none;
+}
+
 /* Honor system requests for solid surfaces. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html:root[data-glass='full'] {
