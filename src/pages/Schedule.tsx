@@ -71,7 +71,7 @@ const MonthLabel = styled.span`
   text-align: center;
 `;
 
-const NavButton = styled.button`
+const NavButton = styled.button.attrs({ className: 'glassPanel' })`
   display: inline-flex;
   gap: 0.4rem;
   align-items: center;

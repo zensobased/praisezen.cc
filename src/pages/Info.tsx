@@ -1,6 +1,6 @@
 import { useSettings } from '../providers/SettingsProvider';
 import {picks} from '../lib/spotlight';
-import {Overlay} from '../components/ExploreShared';
+import { Overlay, PageArt } from '../components/ExploreShared';
 import RateTitle from '../components/RateTitle';
 import {FiFilm} from 'react-icons/fi';
 import { ListButton } from '../components/Cards/ListButton';
@@ -1056,7 +1056,7 @@ const StatsRow = styled.div`
   gap: 0.45rem;
 `;
 
-const StatsLink = styled.a`
+const StatsLink = styled.a.attrs({ className: 'glassArt' })`
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1409,7 +1409,7 @@ const EmptyState = styled.div`
 `;
 
 // Adds max-height: 100% and a min-width reset ≤1199px.
-const EpisodeListContainer = styled.div`
+const EpisodeListContainer = styled.div.attrs({ className: 'glassPanel' })`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -1774,7 +1774,7 @@ const EpAirDate = styled.div`
 // options gave no sense of scale for long-running series; a prev/next pager
 // with a live "1–100 / 1122" readout is thumb-friendly (big touch targets)
 // and shows exactly where you are in the episode list.
-const EpRangeNav = styled.div`
+const EpRangeNav = styled.div.attrs({ className: 'glassPanel' })`
   display: inline-flex;
   flex-shrink: 0;
   gap: 0.15rem;
@@ -2159,7 +2159,7 @@ const SeasonsRow = styled.div`
   gap: 0.75rem;
 `;
 
-const SeasonCard = styled(Link)`
+const SeasonCard = styled(Link).attrs({ className: 'glassPanel' })`
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -2353,7 +2353,7 @@ const SectionBarLabel = styled.span`
 `;
 
 // Genres & tags section — its own full-width surface below the tab body.
-const TagSection = styled.section`
+const TagSection = styled.section.attrs({ className: 'glassPanel' })`
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -2446,7 +2446,7 @@ const RelatedContent = styled.div`
 
 // Scroll button for the related/recommendations drag list. Side and
 // visibility are driven by data attributes, with a container-hover reveal.
-const DragListScrollBtn = styled.button<{ $side: 'left' | 'right' }>`
+const DragListScrollBtn = styled.button.attrs({ className: 'glassArt' })<{ $side: 'left' | 'right' }>`
   position: absolute;
   top: 45%;
   z-index: var(--z-index-sticky);
@@ -2630,7 +2630,7 @@ const CharCardWrap = styled.div`
   height: 5.35rem;
 `;
 
-const CharCard = styled.div`
+const CharCard = styled.div.attrs({ className: 'glassPanel' })`
   z-index: var(--z-index-base);
   display: flex;
   gap: 0.9rem;
@@ -2821,7 +2821,7 @@ const LightboxNav = styled.div.attrs({ className: 'animFadeIn' })`
   }
 `;
 
-const LightboxBtn = styled.button`
+const LightboxBtn = styled.button.attrs({ className: 'glassArt' })`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2860,7 +2860,7 @@ const EpToolbar = styled.div`
 `;
 
 // Magnifier styling lives in EpFilterIcon, scoped to its own wrapper.
-const EpFilter = styled.div`
+const EpFilter = styled.div.attrs({ className: 'glassPanel' })`
   display: flex;
   flex: 1;
   gap: 0.25rem;
@@ -2901,7 +2901,7 @@ const EpFilterInput = styled.input`
   }
 `;
 
-const EpToolBtn = styled.button`
+const EpToolBtn = styled.button.attrs({ className: 'glassPanel' })`
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -3747,6 +3747,7 @@ const Info: React.FC = () => {
                     </TrailerBox>
                   </OverviewSection>
                 </Overlay>}
+      <PageArt src={animeInfo.image || (hasBanner ? bannerImage : undefined)} />
       <HeroStage className='infoHeroStage'>
         <BannerImg
           className='infoBannerImg'

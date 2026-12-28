@@ -55,7 +55,7 @@ const SidebarContainer = styled.div`
 
 // Rail card: poster + quiet meta, hover lifts the surface — no margin
 // slide, no brightness filters, no pill chips.
-const Card = styled.div`
+const Card = styled.div.attrs({ className: 'glassPanel' })`
   position: relative;
   display: flex;
   align-items: stretch;

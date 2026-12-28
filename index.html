@@ -124,7 +124,7 @@
         root.classList.add(mode + "-mode");
         root.style.backgroundColor = colors[mode];
         root.dataset.theme = mode;
-        root.dataset.glass = options.fullGlass === true ? "full" : "normal";
+        root.dataset.glass = options.version === 2 && options.fullGlass === false ? "normal" : "full";
         root.dataset.artwork = options.artwork === false ? "off" :
           (["medium", "heavy"].includes(options.darkening) ? options.darkening : "light");
         document.querySelector('meta[name="theme-color"]').content = colors[mode];

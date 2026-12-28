@@ -6,6 +6,7 @@ import {
   normalizeAppearance,
   playerAccent,
   resolveTheme,
+  savedAppearance,
   themes,
   type Theme,
 } from '../appearance';
@@ -36,6 +37,14 @@ describe('Appearance', () => {
       theme: 'black',
     });
   });
+  it('turns Full Glass on by default but keeps a choice made since', () => {
+    const load = (saved?: object) =>
+      normalizeAppearance(savedAppearance(saved)).fullGlass;
+    expect(load()).toBe(true);
+    // Older versions stored "off" without the person choosing it.
+    expect(load({ fullGlass: false })).toBe(true);
+    expect(load({ fullGlass: false, version: 2 })).toBe(false);
+  });
   it('uses the selected accent without inheriting an unreadable light-mode text color', () => {
     const custom = normalizeAppearance({
       theme: 'light',
@@ -56,6 +65,27 @@ describe('Appearance', () => {
     expect(resolveTheme('system', false)).toBe('dark');
     expect(resolveTheme('black', true)).toBe('black');
     expect(resolveTheme('light', false)).toBe('light');
+  });
+  it.each([
+    [undefined, 'full'],
+    [{ fullGlass: false }, 'full'],
+    [{ fullGlass: false, version: 2 }, 'normal'],
+  ])('paints the saved glass choice first: %j', (appearance, glass) => {
+    const html = readFileSync('index.html', 'utf8');
+    const source = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(
+      (m) => m[1].includes('aniraku:settings'),
+    )![1];
+    const root = {
+      dataset: {} as Record<string, string>,
+      style: {},
+      classList: { add() {} },
+    };
+    runInNewContext(source, {
+      document: { documentElement: root, querySelector: () => ({}) },
+      matchMedia: () => ({ matches: false }),
+      localStorage: { getItem: () => JSON.stringify({ appearance }) },
+    });
+    expect(root.dataset.glass).toBe(glass);
   });
   it.each(Object.keys(themes) as Theme[])(
     'matches the first paint and mounted theme for %s',

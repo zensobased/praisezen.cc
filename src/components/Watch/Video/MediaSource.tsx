@@ -81,7 +81,7 @@ const UpdatedContainer = styled.div`
 `;
 
 // lyfa9_7 — infoColumn.
-const EpisodeInfoColumn = styled.div`
+const EpisodeInfoColumn = styled.div.attrs({ className: 'glassPanel' })`
   position: relative;
   display: flex;
   flex-direction: column;
@@ -173,7 +173,7 @@ const CopyStatus = styled.p`
 `;
 
 // lyfa9_96/120 — linkButton + dateButton (non-interactive chip).
-const LinkButton = styled.button`
+const LinkButton = styled.button.attrs({ className: 'glassInner' })`
   display: inline-flex;
   align-items: center;
   flex: 0;
@@ -215,7 +215,7 @@ const DateButton = styled(LinkButton).attrs({ className: 'dateButton' })`
 `;
 
 // lyfa9_135 — fillerTag (amber border/icon).
-const FillerTag = styled.span`
+const FillerTag = styled.span.attrs({ className: 'glassInner' })`
   display: inline-flex;
   gap: 0.25rem;
   align-items: center;
@@ -240,7 +240,7 @@ const LangCountGroup = styled.span`
   gap: 0.5rem;
 `;
 
-const LangCountPill = styled.span<{ $unavailable?: boolean }>`
+const LangCountPill = styled.span.attrs({ className: 'glassInner' })<{ $unavailable?: boolean }>`
   display: inline-flex;
   gap: 0.35rem;
   align-items: center;
@@ -307,7 +307,7 @@ const DropdownLabelIcon = styled.span`
   font-size: 0.85rem;
 `;
 
-const DropdownGroup = styled.div`
+const DropdownGroup = styled.div.attrs({ className: 'glassInner' })`
   position: relative;
   display: grid;
   grid-area: 2 / 1 / 3 / 4;
@@ -429,7 +429,7 @@ const Caret = styled.span`
   opacity: 0.65;
 `;
 
-const Menu = styled.div<{ $open: boolean; $align: 'left' | 'right' }>`
+const Menu = styled.div.attrs({ className: 'glassMenu' })<{ $open: boolean; $align: 'left' | 'right' }>`
   position: absolute;
   top: calc(100% + 0.375rem);
   right: 0;

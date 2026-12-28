@@ -1,0 +1,365 @@
+/* Full Glass: one clear material for every surface, over blurred artwork. */
+html:root[data-glass='full'] {
+  --glass-tint: 116 116 116;
+  --glass-fill: rgb(var(--glass-tint) / 18%);
+  --glass-fill-hover: rgb(var(--glass-tint) / 26%);
+  --glass-stroke: rgb(128 128 128 / 30%);
+  --glass-edge: inset 0 1px rgb(255 255 255 / 5%);
+  --glass-filter: blur(20px) saturate(1.5);
+  --glass-art-filter: blur(20px) brightness(0.3);
+  --glass-ink: #fafafa;
+  --glass-ink-soft: #e5e5e5;
+
+  --panel-fill: var(--glass-fill);
+  --panel-border: 1px solid var(--glass-stroke);
+  --panel-shadow: var(--glass-edge), 0 12px 40px rgb(0 0 0 / 18%);
+  --dialog-fill: var(--glass-fill);
+  --pref-fill: var(--glass-fill);
+  --control-fill: var(--glass-fill);
+  --menu-fill: var(--glass-fill);
+  --rail-fill: rgb(var(--glass-tint) / 8%);
+  --glass-bg: var(--glass-fill);
+  --glass-border: var(--glass-stroke);
+  --dialog-blur: var(--glass-filter);
+  --glass-blur: var(--glass-filter);
+  --scrim: rgb(0 0 0 / 56%);
+}
+html:root[data-glass='full'][data-theme='light'] {
+  --glass-ink: #161616;
+  --glass-ink-soft: #2b2b2b;
+  --scrim: rgb(245 245 245 / 24%);
+}
+/* With artwork off there is nothing to see through, so use the palette. */
+html:root[data-glass='full'][data-artwork='off'] {
+  --glass-tint: var(--panel);
+  --glass-fill: rgb(var(--panel) / 60%);
+  --glass-fill-hover: rgb(var(--layer) / 80%);
+}
+
+/* Surfaces that sit directly on the page. */
+html:root[data-glass='full']
+  body
+  :is(
+    .glass:not(.desktopDock, .headerSearch, .mobileDock, .saveTitle),
+    .announcement,
+    .siteMenu,
+    .headerSuggestions,
+    .filterMenu,
+    .zenOverlay,
+    .glassPanel,
+    .glassMenu,
+    .segments,
+    .softBtn:not(.bright),
+    .roundBtn,
+    .resetFilters,
+    .chartRow,
+    .weekNav,
+    .scheduleSlotCard,
+    .catalogEmpty,
+    .historySearch,
+    .historyPauseRow,
+    .historyDirBtn,
+    .infoTabBar,
+    .infoControl,
+    .saveTitle:not(.glass),
+    .watchEpisodeRail,
+    .watchNowPlaying,
+    .watchAbout,
+    .playbackTools,
+    [data-sonner-toast]
+  ) {
+  background: var(--glass-fill) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: var(--panel-shadow) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  color: var(--glass-ink);
+}
+/* The bars blur in a pseudo-element so their menus can see the page too. */
+html:root[data-glass='full']
+  :is(.desktopDock, .mobileDock, .headerSearch)::before {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+html:root[data-glass='full']
+  :is(.headerSearch:focus-within, .headerSearch.expanded) {
+  background: none;
+  border-color: rgb(128 128 128 / 55%);
+}
+html:root[data-glass='full'] :is(.desktopDock nav, .headerSearch, .mobileDock) {
+  color: var(--glass-ink);
+}
+html:root[data-glass='full']
+  :is(.headerSearch input, .historySearch)::placeholder {
+  color: var(--glass-ink-soft);
+}
+
+/* Inside another glass surface: tint only. A second blur would go muddy. */
+html:root[data-glass='full']
+  body
+  :is(
+    .glassInner,
+    .tileMeta span,
+    .announcement :is(a, button),
+    .epSearch,
+    .epLayoutToggle,
+    .watchDetailsButton
+  ),
+html:root[data-glass='full']
+  body
+  :is(
+    .glassPanel,
+    .watchEpisodeRail,
+    .watchNowPlaying,
+    .watchAbout,
+    .zenOverlay,
+    .preferences,
+    .chartRow,
+    .catalogEmpty
+  )
+  :is(
+    .glass,
+    .glassPanel,
+    .glassInner,
+    .softBtn:not(.bright),
+    .roundBtn,
+    .segments
+  ) {
+  background: var(--glass-fill) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: var(--glass-edge) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--glass-ink);
+}
+
+/* Small controls drawn over a poster or the player keep a dark lens. */
+html:root[data-glass='full']
+  body
+  :is(
+    .posterTile .saveTitle,
+    .chartRow > .saveTitle,
+    .spotlightActions .saveTitle,
+    .railViewport > button,
+    .previewPlay,
+    .glassArt
+  ) {
+  background: var(--glass-fill) !important;
+  border-color: rgb(255 255 255 / 18%) !important;
+  box-shadow:
+    inset 0 1px rgb(232 232 232 / 8%),
+    0 2px 6px rgb(0 0 0 / 18%) !important;
+  -webkit-backdrop-filter: var(--glass-art-filter) !important;
+  backdrop-filter: var(--glass-art-filter) !important;
+  color: #fff !important;
+}
+/* Title actions sit on the banner but use the clear material. */
+html:root[data-glass='full'] body .infoActions .saveTitle {
+  background: var(--glass-fill) !important;
+  border-color: var(--glass-stroke) !important;
+  box-shadow: var(--glass-edge) !important;
+  -webkit-backdrop-filter: var(--glass-filter) !important;
+  backdrop-filter: var(--glass-filter) !important;
+  color: var(--glass-ink);
+}
+
+/* Hover adds light, never opacity. */
+@media (hover: hover) {
+  html:root[data-glass='full']
+    body
+    :is(
+      button.glass,
+      .saveTitle,
+      .softBtn:not(.bright),
+      .roundBtn,
+      .infoControl,
+      .glassInner,
+      button.glassPanel,
+      a.glassPanel,
+      .glassArt,
+      .chartRow,
+      .scheduleSlotCard,
+      .watchDetailsButton,
+      .announcement :is(a, button),
+      .railViewport > button
+    ):not(:disabled):hover {
+    background: var(--glass-fill-hover) !important;
+  }
+}
+html:root[data-glass='full']
+  body
+  :is(.softBtn, .infoControl, .saveTitle)[aria-expanded='true'] {
+  background: var(--glass-fill-hover) !important;
+}
+
+html:root[data-glass='full'] body .resetFilters :is(.softBtn, .roundBtn) {
+  background: none !important;
+  border: 0;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html:root[data-glass='full'] body .watchNowPlaying {
+  box-sizing: border-box;
+  padding: 12px 16px !important;
+  border: var(--panel-border);
+  border-radius: 18px;
+}
+/* Clear glass over bright art still needs an edge on white lettering. */
+html:root[data-glass='full']:not([data-theme='light'])
+  :is(
+    .desktopDock nav > :is(a, button):not(.active),
+    .desktopDock .menuAnchor > button:not(.active),
+    .siteMenu a:not(.active),
+    .announcement
+  ) {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 45%);
+}
+html:root[data-glass='full']:not([data-theme='light'])
+  :is(.desktopDock, .mobileDock, .siteMenu)
+  :is(a, button):not(.active)
+  svg {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 35%));
+}
+html:root[data-glass='full']
+  .mobileDock
+  :is(a, .menuAnchor > button):not(.active) {
+  color: var(--glass-ink-soft);
+}
+
+/* Notices keep their colored outline; the fill is clear. */
+html:root[data-glass='full'] body .announcement {
+  border-color: oklab(0.755987 -0.142843 0.09123 / 0.516) !important;
+}
+html:root[data-glass='full'] body .announcement.amber {
+  border-color: oklab(0.834911 0.0206774 0.126539 / 0.516) !important;
+}
+
+/* Secondary text is lighter on glass. */
+html:root[data-glass='full']
+  body
+  :is(
+    .segments button,
+    .audioSwitch button,
+    .chartRow p,
+    .weekNav button,
+    .infoTabBar button,
+    .playbackTools button,
+    .prefsNav button,
+    .prefsNav p,
+    .prefRow p,
+    .prefsFoot,
+    .prefsClose,
+    .prefsSearch
+  ):not([aria-pressed='true'], [aria-selected='true'], .selected) {
+  color: var(--glass-ink-soft) !important;
+}
+html:root[data-glass='full'] .filterMenu :is(input, select) {
+  background: var(--glass-fill);
+}
+
+/* Title and watch pages float over blurred art, as the browse pages do. */
+html:root:not([data-glass='full'])
+  :is(.watchContainer, .animFadeIn)
+  > .pageArt {
+  display: none;
+}
+html:root[data-glass='full']:not([data-artwork='off']) body .infoHeroStage {
+  background: none;
+}
+html:root[data-glass='full']:not([data-artwork='off']) body .infoBannerImg {
+  background: none;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent 96%);
+  mask-image: linear-gradient(#000 35%, transparent 96%);
+}
+html:root[data-glass='full']:not([data-artwork='off'])
+  body
+  .appMain
+  .infoHeroScrim {
+  background:
+    linear-gradient(
+      0deg,
+      transparent,
+      rgb(var(--scene) / 45%) 30%,
+      rgb(var(--scene) / 12%)
+    ),
+    linear-gradient(90deg, rgb(var(--scene) / 45%), transparent 80%) !important;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+html:root[data-glass='full'] body :is(.infoFactPanel, .infoCoverCard) {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:root[data-glass='full']
+  body
+  :is(.watchEpisodeRailHead, .watchEpisodeRail .epControls) {
+  background: none;
+}
+html:root[data-glass='full']
+  body
+  .watchEpisodeRail
+  .epItem:not([aria-selected='true']) {
+  background: rgb(20 20 20 / 6%);
+}
+
+html:root[data-glass='full']
+  body
+  .watchEpisodeRail
+  .epGrid
+  .epItem[aria-selected='true'] {
+  background: var(--global-text) !important;
+  color: var(--global-primary-bg) !important;
+  box-shadow: none !important;
+}
+html:root[data-glass='full']
+  .watchEpisodeRail
+  .epItem[aria-selected='true']
+  :is(p, h3, svg, time, div) {
+  color: inherit;
+}
+html:root[data-glass='full'][data-theme='light']
+  .playbackTools
+  [aria-checked='true']
+  i {
+  background: #161616;
+}
+html:root[data-glass='full'][data-theme='light']
+  .playbackTools
+  [aria-checked='true']
+  i::before {
+  background: #fff;
+}
+
+html:root[data-glass='full'][data-theme='light']
+  :is(.slotState, .airingSlot > div:first-child) {
+  color: var(--glass-ink-soft) !important;
+}
+
+/* The wrapper's black corners would show against the backdrop. */
+html:root[data-glass='full'] body .watchStage > div:first-child {
+  background: none;
+}
+
+/* Honor system requests for solid surfaces. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:root[data-glass='full'] {
+    --glass-fill: color-mix(in srgb, rgb(116 116 116) 18%, rgb(var(--scene)));
+    --glass-fill-hover: color-mix(
+      in srgb,
+      rgb(116 116 116) 26%,
+      rgb(var(--scene))
+    );
+    --glass-filter: none;
+    --glass-art-filter: none;
+  }
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  html:root[data-glass='full'] {
+    --glass-fill: color-mix(in srgb, rgb(116 116 116) 18%, rgb(var(--scene)));
+  }
+}

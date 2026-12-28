@@ -19,12 +19,25 @@ export type Appearance = {
 
 export const defaultAppearance: Appearance = {
   theme: 'black',
-  fullGlass: false,
+  fullGlass: true,
   artwork: true,
   darkening: 'light',
   playerColor: 'default',
   customColor: '#f5f5f5',
 };
+
+// Earlier versions saved Full Glass as off for everyone, whether or not they
+// had chosen it. Only trust a saved value that carries this version.
+export const APPEARANCE_VERSION = 2;
+
+export function savedAppearance(
+  saved?: Partial<Appearance> & { version?: number },
+): Partial<Appearance> {
+  if (!saved || typeof saved !== 'object') return {};
+  const { version, ...options } = saved;
+  if (version !== APPEARANCE_VERSION) delete options.fullGlass;
+  return options;
+}
 
 const hex = /^#[\da-f]{6}$/i;
 
@@ -36,7 +49,7 @@ export function normalizeAppearance(input: Partial<Appearance>): Appearance {
       typeof theme === 'string' && Object.hasOwn(themes, theme)
         ? theme
         : 'black',
-    fullGlass: fullGlass === true,
+    fullGlass: fullGlass !== false,
     artwork: artwork !== false,
     darkening:
       darkening === 'medium' || darkening === 'heavy' ? darkening : 'light',
