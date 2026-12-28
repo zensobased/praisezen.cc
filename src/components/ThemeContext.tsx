@@ -1,7 +1,9 @@
 import { createContext, useContext, useLayoutEffect, useState } from 'react';
 import {
+  APPEARANCE_VERSION,
   normalizeAppearance,
   resolveTheme,
+  savedAppearance,
   themes,
   type Appearance,
   type Theme,
@@ -29,7 +31,7 @@ function read(key: string) {
 function loadAppearance(): Appearance {
   const record = read(SETTINGS_RECORD);
   return normalizeAppearance({
-    ...record?.appearance,
+    ...savedAppearance(record?.appearance),
     theme:
       record?.theme ??
       read('aniraku:settings:theme') ??
@@ -77,7 +79,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             ? record
             : {}),
           theme: mode,
-          appearance: options,
+          appearance: { ...options, version: APPEARANCE_VERSION },
         }),
       );
     } catch {

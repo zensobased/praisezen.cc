@@ -83,7 +83,7 @@ const Backdrop = styled.div`
   @media (max-width: 520px) { align-items: end; padding: 12px; }
 `;
 
-const Sheet = styled.section`
+const Sheet = styled.section.attrs({ className: 'glassMenu' })`
   position: relative; width: min(100%, 520px); max-height: min(82vh, 720px); padding: clamp(18px, 4vw, 26px); overflow-y: auto; color: var(--global-text);
   border: 1px solid var(--line-strong); border-radius: 1.15rem;
   background: var(--surface-1); box-shadow: 0 24px 70px rgba(0,0,0,.62);

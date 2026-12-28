@@ -37,7 +37,7 @@ const Root = styled.div<{ $fullWidth: boolean }>`
   ${({ $fullWidth }) => ($fullWidth ? 'flex: 1; min-width: 0;' : '')}
 `;
 
-const Trigger = styled.button`
+const Trigger = styled.button.attrs({ className: 'glassInner' })`
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
@@ -89,7 +89,7 @@ const Caret = styled.span<{ $open: boolean }>`
   transform: rotate(${({ $open }) => ($open ? '180deg' : '0deg')});
 `;
 
-const Menu = styled.div<{ $open: boolean; $align: 'left' | 'right' }>`
+const Menu = styled.div.attrs({ className: 'glassMenu' })<{ $open: boolean; $align: 'left' | 'right' }>`
   position: absolute;
   top: calc(100% + 0.375rem);
   ${({ $align }) => ($align === 'left' ? 'left: 0;' : 'right: 0;')}

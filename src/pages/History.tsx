@@ -353,7 +353,7 @@ const DateGroupSection = styled.section`
   gap: 1rem;
 `;
 
-const DateGroupHeader = styled.div`
+const DateGroupHeader = styled.div.attrs({ className: 'glassPanel' })`
   position: sticky;
   top: 3.5rem;
   z-index: 1;
@@ -614,7 +614,7 @@ const WrapperWithHover = styled(CardWrapper)`
 `;
 
 /* Toast (no toast dependency exists locally). */
-const Toast = styled.div`
+const Toast = styled.div.attrs({ className: 'glassPanel' })`
   position: fixed;
   bottom: 1.5rem;
   left: 50%;
@@ -633,7 +633,7 @@ const Toast = styled.div`
 `;
 
 /* Bulk toolbar (Aniraku Profile history tab header row) */
-const BulkToolbar = styled.div`
+const BulkToolbar = styled.div.attrs({ className: 'glassPanel' })`
   box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
@@ -715,7 +715,7 @@ const BulkButton = styled.button<{ $danger?: boolean; $armed?: boolean }>`
 `;
 
 /* Page-local undo bar (Aniraku Settings undoSnapshot bar, inline variant) */
-const UndoBar = styled.div`
+const UndoBar = styled.div.attrs({ className: 'glassPanel' })`
   display: flex;
   align-items: center;
   justify-content: space-between;

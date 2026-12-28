@@ -1,6 +1,7 @@
 import { useSettings } from '../providers/SettingsProvider';
 import { useTheme } from '../components/ThemeContext';
 import { playerAccent } from '../lib/appearance';
+import { PageArt } from '../components/ExploreShared';
 import PlaybackTools from '../components/Watch/PlaybackTools';
 import {picks} from '../lib/spotlight';
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
@@ -2546,6 +2547,7 @@ const WatchInner: React.FC = () => {
       className={`watchContainer${lightsOn ? ' dimmed-background' : ''}`}
     >
       <LightsGlobalStyle />
+      <PageArt src={animeInfo?.image || selectedBackgroundImage} />
       {lightsOn && (
         <div
           className='dimmed-overlay'

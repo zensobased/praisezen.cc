@@ -101,22 +101,6 @@ html:root:is([data-theme='dark'], [data-theme='black'], [data-theme='light']) {
   );
   --ongoing: #adff00;
 }
-html:root[data-glass='full'] {
-  --dialog-blur: blur(20px) saturate(1.5);
-  --dialog-fill: rgb(128 128 128 / 18%);
-  --pref-fill: rgb(128 128 128 / 18%);
-  --control-fill: rgb(128 128 128 / 18%);
-  --rail-fill: rgb(128 128 128 / 14%);
-  --panel-fill: rgb(var(--panel) / 25%);
-  --glass-bg: var(--panel-fill);
-  --menu-fill: rgb(var(--panel) / 55%);
-  --glass-blur: var(--dialog-blur);
-  --scrim: rgb(0 0 0 / 52%);
-}
-html:root[data-glass='full'][data-theme='light'] {
-  --scrim: rgb(245 245 245 / 60%);
-  --panel-fill: rgb(255 255 255 / 45%);
-}
 html[data-theme] body {
   background-color: var(--global-primary-bg) !important;
   color: var(--global-text) !important;
@@ -127,20 +111,6 @@ html[data-theme] :is(.siteMenu, .headerSuggestions, .filterMenu, .zenOverlay) {
   border: var(--panel-border);
   backdrop-filter: var(--dialog-blur);
   -webkit-backdrop-filter: var(--dialog-blur);
-}
-html[data-glass='full'] :is(.desktopDock, .mobileDock, .headerSearch)::before,
-html[data-glass='full']
-  :is(
-    .phoneTools .glass,
-    .spotlightControls .glass,
-    .announcement,
-    .zenOverlay
-  ) {
-  backdrop-filter: var(--dialog-blur);
-  -webkit-backdrop-filter: var(--dialog-blur);
-}
-html[data-glass='full'] .announcement.amber {
-  background: rgb(80 62 35 / 46%);
 }
 html[data-theme] .desktopDock nav {
   color: var(--global-text);
@@ -249,9 +219,6 @@ html[data-theme='light'] .announcement.amber {
   background: rgb(255 246 220 / 78%);
   color: #3a3023;
   border-color: #9d70004a;
-}
-html[data-theme='light'][data-glass='full'] .announcement.amber {
-  background: rgb(255 246 220 / 53%);
 }
 html[data-theme='light'] .announcement :is(a, button, .announcementIcon) {
   color: inherit;
